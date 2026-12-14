@@ -175,6 +175,8 @@ function frame(){
   raf = requestAnimationFrame(frame);
   const now = performance.now(), s = seal, c = cx2, R = s.R;
   // 상태 업데이트
+  const TL = (window.WF && WF.tilt) || {x:0, y:0}; s.tx = (s.tx || 0) + (TL.x - (s.tx || 0)) * 0.1; s.ty = (s.ty || 0) + (TL.y - (s.ty || 0)) * 0.1;
+  const lm = Math.hypot(s.tx, s.ty), ldx = lm > 0.02 ? -s.tx / lm : 0, ldy = lm > 0.02 ? -s.ty / lm : -1, lk = Math.min(1, lm);
   if (!stroke) s.joy = Math.max(0, s.joy - 0.0012);
   s.lean += ((stroke ? s.leanT : 0) - s.lean) * 0.08;
   s.sq += ((stroke ? 0.035 : 0) - s.sq) * 0.15;
@@ -238,7 +240,7 @@ function frame(){
   for (let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (!i) c.moveTo(m[0], m[1]); else c.quadraticCurveTo(a[0], a[1], m[0], m[1]); }
   c.quadraticCurveTo(P[0][0], P[0][1], (P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2);
   c.closePath();
-  const [gx, gy] = toScreen(-R * 0.25, -R * 0.35);
+  const [gx, gy] = toScreen(-R * (0.25 + s.tx * 0.55), -R * (0.35 + s.ty * 0.5));
   const bg = c.createRadialGradient(gx, gy, R * 0.1, s.cx, s.cy, R * 1.25); bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(0.7, '#F7FAFD'); bg.addColorStop(1, '#DCE7F2');
   c.fillStyle = bg; c.fill();
   
@@ -247,12 +249,19 @@ function frame(){
   // 털 한 올: 그림자 + 윤기. 쓸린 털은 결이 바뀌어 반짝여서 손가락 자국이 남아요
   for (const f of fur){
     const [x0, y0] = toScreen(f.x, f.y), L = Math.hypot(f.dx, f.dy), bm = Math.min(1, Math.hypot(f.bx, f.by) / L);
-    const x1 = x0 + f.dx + f.bx, y1 = y0 + f.dy + f.by;
-    c.strokeStyle = 'rgba(150,176,204,' + (0.07 + bm * 0.16).toFixed(2) + ')'; c.lineWidth = f.w + 1;
+    const x1 = x0 + f.dx + f.bx, y1 = y0 + f.dy + f.by, sh = ((f.dx + f.bx) * ldx + (f.dy + f.by) * ldy) / (L * 1.2) * lk;
+    c.strokeStyle = 'rgba(150,176,204,' + (0.07 + bm * 0.16 + Math.max(0, -sh) * 0.14).toFixed(2) + ')'; c.lineWidth = f.w + 1;
     c.beginPath(); c.moveTo(x0, y0 + 1); c.quadraticCurveTo(x0 + f.dx * 0.5, y0 + f.dy * 0.5 + 1, x1, y1 + 1); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,' + (0.4 + bm * 0.6).toFixed(2) + ')'; c.lineWidth = f.w * 0.7;
+    c.strokeStyle = 'rgba(255,255,255,' + Math.min(1, 0.4 + bm * 0.6 + Math.max(0, sh) * 0.5).toFixed(2) + ')'; c.lineWidth = f.w * 0.7;
     c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + f.dx * 0.5, y0 + f.dy * 0.5, x1, y1); c.stroke();
   }
+  // 기울기에 따라 빛이 들어오는 쪽은 밝게, 반대쪽은 그늘지게
+  { const lg = c.createLinearGradient(s.cx - ldx * R * 1.2, s.cy - ldy * R * 1.2, s.cx + ldx * R * 1.2, s.cy + ldy * R * 1.2);
+    lg.addColorStop(0, 'rgba(110,145,190,' + (0.1 + lk * 0.14).toFixed(2) + ')'); lg.addColorStop(0.55, 'rgba(110,145,190,0)'); lg.addColorStop(1, 'rgba(255,255,255,' + (0.15 + lk * 0.35).toFixed(2) + ')');
+    c.fillStyle = lg; c.fillRect(s.cx - R * 1.4, s.cy - R * 1.4, R * 2.8, R * 2.8);
+    const [hx, hy] = toScreen(-R * (0.2 + s.tx * 0.6), -R * (0.55 + s.ty * 0.45));
+    const hg = c.createRadialGradient(hx, hy, 0, hx, hy, R * 0.55); hg.addColorStop(0, 'rgba(255,255,255,' + (0.35 + lk * 0.4).toFixed(2) + ')'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = hg; c.fillRect(hx - R, hy - R, R * 2, R * 2); }
   // 손가락 자국 (쓸린 자리 그림자)
   if (stroke){ const rg = c.createRadialGradient(stroke.x, stroke.y, 0, stroke.x, stroke.y, R * 0.35); rg.addColorStop(0, 'rgba(120,150,185,.18)'); rg.addColorStop(1, 'rgba(120,150,185,0)'); c.fillStyle = rg; c.fillRect(stroke.x - R, stroke.y - R, R * 2, R * 2); }
   c.restore();
@@ -268,7 +277,7 @@ function frame(){
     } else {
       c.save(); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.28); c.clip();
       c.fillStyle = '#1E2430'; c.fillRect(x - rx, y - ry, rx * 2, ry * 2);
-      const px = x + s.look.x * rx * 0.3, py = y + s.look.y * ry * 0.3;
+      const px = x + s.look.x * rx * 0.3 - s.tx * rx * 0.25, py = y + s.look.y * ry * 0.3 - s.ty * ry * 0.2;
       c.fillStyle = '#fff'; c.beginPath(); c.arc(px + rx * 0.32, py - ry * 0.38, rx * 0.36, 0, 6.28); c.fill();
       c.beginPath(); c.arc(px - rx * 0.3, py + ry * 0.4, rx * 0.15, 0, 6.28); c.fill();
       if (s.close > 0.02){ c.fillStyle = '#F5F8FC'; c.fillRect(x - rx - 2, y - ry - 2, rx * 2 + 4, (ry * 2 + 2) * s.close); c.strokeStyle = '#1E2430'; c.lineWidth = R * 0.03; c.beginPath(); c.moveTo(x - rx, y - ry + ry * 2 * s.close); c.lineTo(x + rx, y - ry + ry * 2 * s.close); c.stroke(); }
@@ -283,7 +292,7 @@ function frame(){
   c.moveTo(nx, ny + R * 0.09); c.quadraticCurveTo(nx - R * 0.06, ny + R * 0.15 + s.joy * R * 0.02, nx - R * 0.12, ny + R * 0.1);
   c.moveTo(nx, ny + R * 0.09); c.quadraticCurveTo(nx + R * 0.06, ny + R * 0.15 + s.joy * R * 0.02, nx + R * 0.12, ny + R * 0.1); c.stroke();
   c.fillStyle = '#1E2430'; c.beginPath(); c.ellipse(nx, ny, R * 0.075, R * 0.05, 0, 0, 6.28); c.fill();
-  c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(nx - R * 0.02, ny - R * 0.015, R * 0.025, R * 0.012, 0, 0, 6.28); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(nx - R * (0.02 + s.tx * 0.025), ny - R * (0.015 + s.ty * 0.01), R * 0.025, R * 0.012, 0, 0, 6.28); c.fill();
   c.fillStyle = '#AFC0D1'; for (const [dx, dy] of [[-0.2, 0.04], [-0.26, 0.0], [0.2, 0.04], [0.26, 0.0]]){ const [wx, wy] = faceAt(dx, dy); c.beginPath(); c.arc(wx, wy, R * 0.018, 0, 6.28); c.fill(); }
 
   // 파티클

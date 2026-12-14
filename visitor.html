@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=13">
-<link rel="stylesheet" href="nowa.css?v=13">
-<link rel="stylesheet" href="wf.css?v=13">
+<link rel="stylesheet" href="tossface.css?v=14">
+<link rel="stylesheet" href="nowa.css?v=14">
+<link rel="stylesheet" href="wf.css?v=14">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -30,9 +30,9 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=13"></script>
-<script src="game.js?v=13"></script>
-<script src="pet.js?v=13"></script>
+<script src="wf.js?v=14"></script>
+<script src="game.js?v=14"></script>
+<script src="pet.js?v=14"></script>
 <script>
 (function(){
 'use strict';
@@ -123,6 +123,12 @@ function funHtml(seat, mine){
   return cpH + '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><button class="funcard gamecard petcard" data-act="petroom"><span class="petbox"><img src="seal.svg" alt=""></span><div><h3>' + (seat ? '기다리는 동안 물범이랑 놀기' : '물범이랑 놀기') + '</h3><p>쓰다듬고 간식 주기 · 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div><span class="gm-go">놀기</span></button>' +
     '<div class="funcard tmi"><span class="te">' + t[0] + '</span><div><h3>하프물범 TMI</h3><p id="tmi">' + t[1] + '</p></div></div></div>';
 }
+/* ---------- 폰 기울기 → 빛 반사 ---------- */
+WF.tiltStart();
+(function tiltLoop(){
+  const r = document.documentElement.style, t = WF.tilt; let x = 0, y = 0;
+  (function f(){ const nx = x + (t.x - x) * 0.12, ny = y + (t.y - y) * 0.12; if (Math.abs(nx - x) + Math.abs(ny - y) > 0.002){ r.setProperty('--tx', nx.toFixed(3)); r.setProperty('--ty', ny.toFixed(3)); } x = nx; y = ny; if (!document.hidden) requestAnimationFrame(f); else setTimeout(f, 500); })();
+})();
 /* ---------- 물범 쓰다듬기: 문지르는 만큼 반응해요 ---------- */
 const SEAL = '<svg class="seal" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#CFE8FF"/><g class="s-body"><ellipse cx="64" cy="76" rx="46" ry="40" fill="#fff"/><ellipse cx="64" cy="70" rx="40" ry="34" fill="#fff"/><path d="M26 84c-6 6-10 14-8 20 6 0 13-6 17-13z" fill="#EEF4FA"/><path d="M102 84c6 6 10 14 8 20-6 0-13-6-17-13z" fill="#EEF4FA"/>' +
   '<g class="s-open"><ellipse cx="47" cy="64" rx="8.5" ry="9.5" fill="#1E2430"/><ellipse cx="81" cy="64" rx="8.5" ry="9.5" fill="#1E2430"/><circle cx="50" cy="60" r="3" fill="#fff"/><circle cx="84" cy="60" r="3" fill="#fff"/><circle cx="44.5" cy="67.5" r="1.4" fill="#fff"/><circle cx="78.5" cy="67.5" r="1.4" fill="#fff"/></g>' +

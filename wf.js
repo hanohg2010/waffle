@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '13';
+const WV = '14';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -308,6 +308,34 @@ function boot(onData){
 }
 
 
+
+/* ---------- 폰 기울기 → 빛 반사 ---------- */
+const tilt = {x:0, y:0, on:false, asked:false};
+let tb = null, tAsk = false;
+function onOri(e){
+  if (e.gamma == null || e.beta == null) return;
+  let g = e.gamma, b = e.beta;
+  const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  if (ang === 90){ [g, b] = [b, -g]; } else if (ang === -90 || ang === 270){ [g, b] = [-b, g]; }
+  if (!tb) tb = {g, b};
+  tb.g += (g - tb.g) * 0.004; tb.b += (b - tb.b) * 0.004; // 들고 있는 자세에 천천히 맞춰져요
+  tilt.x = Math.max(-1, Math.min(1, (g - tb.g) / 25));
+  tilt.y = Math.max(-1, Math.min(1, (b - tb.b) / 25));
+  tilt.on = true;
+}
+function tiltStart(){
+  if (tAsk) return; tAsk = true;
+  const listen = () => window.addEventListener('deviceorientation', onOri);
+  const D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === 'function'){
+    // 아이폰은 한 번 눌러야 허락을 물어볼 수 있어요
+    const ask = () => { document.removeEventListener('click', ask, true); document.removeEventListener('touchend', ask, true); D.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {}); };
+    document.addEventListener('click', ask, true); document.addEventListener('touchend', ask, true);
+  } else if (D) listen();
+  // 컴퓨터에선 마우스 위치로 대신해요
+  window.addEventListener('pointermove', e => { if (tilt.on || e.pointerType !== 'mouse') return; tilt.x = (e.clientX / innerWidth) * 2 - 1; tilt.y = (e.clientY / innerHeight) * 2 - 1; }, {passive:true});
+}
+
 /* ---------- 안정화 도우미 ---------- */
 function timeout(p, ms, msg){ let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(msg || 'timeout')), ms); })]).finally(() => clearTimeout(t)); }
 function needOnline(){ return Data.mode === 'demo' || conn.online; }
@@ -428,5 +456,5 @@ const optLabel = it => it.opts && it.opts.length ? ' (' + it.opts.join(', ') + '
 function kings(scores){ return [['catch','🧇 와플 받기'],['stack','🥞 와플 쌓기'],['jump','🦭 물범 점프']].map(([k, n]) => { const b = (scores || {})[k] || {}; const l = Object.keys(b).map(id => Object.assign({id}, b[id])).sort((a, c) => c.score - a.score || (a.at || 0) - (c.at || 0)); return l[0] ? {game:k, label:n, top:l[0]} : null; }).filter(Boolean); }
 g.WF = {MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
   derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail, splashShow, splashHide,
-  SEAL, hdrHtml, conn, onConn, timeout, needOnline, keepAwake, freshen, errLog, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
+  SEAL, hdrHtml, conn, onConn, tilt, tiltStart, timeout, needOnline, keepAwake, freshen, errLog, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
 })(window);
