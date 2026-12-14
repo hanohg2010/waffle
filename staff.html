@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 운영자">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=14">
-<link rel="stylesheet" href="nowa.css?v=14">
-<link rel="stylesheet" href="wf.css?v=14">
+<link rel="stylesheet" href="tossface.css?v=15">
+<link rel="stylesheet" href="nowa.css?v=15">
+<link rel="stylesheet" href="wf.css?v=15">
 </head>
 <body class="op">
 <div class="wrap">
@@ -25,7 +25,7 @@
 </div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=14"></script>
+<script src="wf.js?v=15"></script>
 <script>
 (function(){
 'use strict';
@@ -51,7 +51,7 @@ function firstSetup(){ // 처음 쓰는 날: 기본 가게 정보와 와플 메�
   Data.setShop(Object.assign({}, WF.SHOP_DEFAULT)).then(() => { if (!raw.menu.length) return Data.seedMenu(MENU_DEFAULT); }).catch(e => { setupDone = false; console.error(e); });
 }
 function loginHtml(){
-  if (!raw.pin && Data.mode !== 'demo') return '<section class="panel" style="max-width:440px;margin:24px auto"><div class="p-head"><span class="tile">' + ico('🔑') + '</span><div><h2>처음 쓰는 날이에요</h2><p class="sub">반 운영 PIN을 정해 주세요. 운영자 화면과 키오스크를 켤 때 써요. 반 운영진끼리만 알려 주세요.</p></div></div>' +
+  if (!raw.pin && Data.mode !== 'demo') return '<section class="panel" style="max-width:440px;margin:24px auto"><div class="p-head"><span class="tile">' + ico('🔑') + '</span><div><h2>처음 쓰는 날이에요</h2><p class="sub">반 운영 PIN을 정해 주세요. 운영자·주방 화면을 열 때 써요. 반 운영진끼리만 알려 주세요.</p></div></div>' +
     '<form id="firstpin"><div class="field"><label for="np1">새 PIN (숫자 4~12자리)</label><input id="np1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></div><div class="field"><label for="np2">한 번 더</label><input id="np2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></div><p class="err" id="npErr"></p><button class="btn lg block">PIN 정하고 시작하기</button></form></section>';
   return '<section class="panel" style="max-width:440px;margin:24px auto"><div class="p-head"><span class="tile">' + ico('🔐') + '</span><div><h2>운영자 로그인</h2><p class="sub">반 운영 PIN을 넣어 주세요.</p></div></div>' +
     '<form id="login"><div class="field"><label for="pin">PIN 번호</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"></div><p class="err" id="pinErr"></p><button class="btn lg block">로그인</button></form></section>';
@@ -183,9 +183,9 @@ function settingsHtml(){
     '<p class="st-h">마감 정산</p><div class="panel">' + settleHtml() + '</div>' +
     '<p class="st-h">미니게임 1등 쿠폰</p><div class="st-card">' + couponHtml() + '</div>' +
     '<p class="st-h">손님 후기</p><div class="panel">' + reviewHtml() + '</div>' +
-    '<p class="st-h">화면 열기</p><div class="st-card">' + L('visitor.html', '📱', '손님 줄서기', 'QR 포스터로 찍는 화면') + L('kiosk.html', '🧇', '키오스크', '태블릿·노트북에서 열고 PIN으로 켜요') + L('kitchen.html', '🔥', '주방 화면', '굽는 사람용 · 만들 와플만 크게') + L('board.html', '📺', '전광판', 'TV·모니터에 띄워요') + L('poster.html', '🖨️', 'QR 포스터', 'A4로 뽑아 붙여요') +
+    '<p class="st-h">화면 열기</p><div class="st-card">' + L('visitor.html', '📱', '손님 줄서기', 'QR 포스터로 찍는 화면') + L('kiosk.html', '🧇', '키오스크', '태블릿·노트북에서 열면 바로 켜져요') + L('kitchen.html', '🔥', '주방 화면', '굽는 사람용 · 만들 와플만 크게') + L('board.html', '📺', '전광판', 'TV·모니터에 띄워요') + L('poster.html', '🖨️', 'QR 포스터', 'A4로 뽑아 붙여요') +
       '<div class="qr-inline" id="qr"></div><p class="st-h" style="text-align:center;margin:0 0 12px">손님 줄서기 QR</p></div>' +
-    '<p class="st-h">반 운영 PIN</p><div class="st-card">' + setRow(raw.hasPin ? '설정돼 있어요' : '아직 없어요', '반 친구들은 이 PIN으로 운영 화면과 키오스크를 켜요', '') + '<div class="st-row" style="padding-top:0">' + inline('newpin', '', '새 PIN (숫자 4~12자리)', 'setpin', 'password', 12) + '</div></div>' +
+    '<p class="st-h">반 운영 PIN</p><div class="st-card">' + setRow(raw.hasPin ? '설정돼 있어요' : '아직 없어요', '반 친구들은 이 PIN으로 운영·주방 화면을 열어요', '') + '<div class="st-row" style="padding-top:0">' + inline('newpin', '', '새 PIN (숫자 4~12자리)', 'setpin', 'password', 12) + '</div></div>' +
     '<p class="st-h">초기화</p><div class="st-card">' + setRow('주문·자리·게임 기록 지우기', '리허설 뒤 행사 전에 한 번. 번호가 1번부터 다시 시작하고 와플왕 랭킹도 지워져요. 메뉴와 설정은 그대로예요', resetAsk ? '<span class="st-two"><button class="btn sm danger" data-act="resetYes">지우기</button><button class="btn ghost sm" data-act="resetNo">취소</button></span>' : '<button class="btn ghost sm" data-act="resetAsk">지우기</button>') + '</div>' +
     '</div></div></section>';
 }

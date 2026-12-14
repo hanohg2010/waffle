@@ -13,16 +13,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 키오스크">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=14">
-<link rel="stylesheet" href="nowa.css?v=14">
-<link rel="stylesheet" href="wf.css?v=14">
-<link rel="stylesheet" href="kiosk.css?v=14">
+<link rel="stylesheet" href="tossface.css?v=15">
+<link rel="stylesheet" href="nowa.css?v=15">
+<link rel="stylesheet" href="wf.css?v=15">
+<link rel="stylesheet" href="kiosk.css?v=15">
 </head>
 <body class="kiosk">
 <div class="k-app" id="app"><div class="k-full"><div class="skel big" style="width:60%"></div></div></div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=14"></script>
+<script src="wf.js?v=15"></script>
 <script>
 /* 키오스크: 패스트푸드·카페 키오스크에서 많이 쓰는 흐름을 따랐어요.
    ① 첫 화면(먹고 가기 / 가져가기) → ② 메뉴 고르기(분류 + 큰 그림 버튼, 누르면 수량 창) → ③ 주문 확인 → ④ 결제 방법 → ⑤ 주문 번호
@@ -32,7 +32,7 @@
 const {$, $$, esc, won, store, Data, toast, beep, hashPin, qrSvg, pageUrl, derive, CFG, hdrHtml, connPill, connBanner, onConn, CHECK, ico, colorOf, sheetPut, sheetClose, confetti, optLabel} = WF;
 let D = null, raw = null, view = 'attract', cart = {}, cat = '', where = 'here', last = null, busy = false, idleT = null, doneT = null, pin = '', pinFor = 'start', pick = null, cartOpen = false;
 let big = store.get('kbig', false);
-const unlocked = () => store.get('kiosk') === 'on';
+const unlocked = () => true; // 키오스크는 PIN 없이 바로 켜져요
 function pinOk(p){
   if (!p) return false;
   if (Data.mode === 'demo' && p === Data.demoPin) return true;
@@ -144,7 +144,6 @@ function paintPick(){
 function render(){
   if (!D) return;
   document.body.classList.toggle('kbig', big);
-  if (!unlocked()){ view = 'pin'; pinFor = 'start'; }
   const sc = $('.k-menu2') ? $('.k-menu2').scrollTop : 0;
   $('#app').innerHTML = view === 'pin' ? pinView() : view === 'menu' ? menuView() : view === 'confirm' ? confirmView() : view === 'pay' ? payView() : view === 'done' ? doneView() : attractView();
   if ($('.k-menu2')) $('.k-menu2').scrollTop = sc;
@@ -159,7 +158,9 @@ function poke(){
 document.addEventListener('pointerdown', poke, {passive:true});
 function holdToExit(el){
   let t = null;
-  const s = () => { t = setTimeout(() => { pinFor = 'stop'; pin = ''; view = 'pin'; render(); }, 3000); };
+  const s = () => { t = setTimeout(() => { // 로고를 3초 누르면 전체 화면을 켜고 꺼요
+    try { if (document.fullscreenElement){ document.exitFullscreen(); toast('전체 화면을 껐어요'); } else if (document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen().then(() => toast('전체 화면으로 바꿨어요')).catch(() => {}); } } catch(x){}
+  }, 3000); };
   const c = () => clearTimeout(t);
   el.addEventListener('pointerdown', s); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => el.addEventListener(k, c));
   el.addEventListener('contextmenu', e => e.preventDefault());
@@ -189,7 +190,7 @@ async function placeOrder(method){
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act;
-  if (a === 'start'){ cart = {}; cat = ''; where = b.dataset.w || 'here'; go('menu'); }
+  if (a === 'start'){ try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch(x){} cart = {}; cat = ''; where = b.dataset.w || 'here'; go('menu'); }
   else if (a === 'home'){ clearTimeout(doneT); cart = {}; go('attract'); }
   else if (a === 'cat'){ cat = b.dataset.c; render(); const g = $('.k-menu2'); if (g) g.scrollTop = 0; }
   else if (a === 'pick') pickSheet(b.dataset.id);
