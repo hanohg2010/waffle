@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=11">
-<link rel="stylesheet" href="nowa.css?v=11">
-<link rel="stylesheet" href="wf.css?v=11">
+<link rel="stylesheet" href="tossface.css?v=12">
+<link rel="stylesheet" href="nowa.css?v=12">
+<link rel="stylesheet" href="wf.css?v=12">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -30,8 +30,9 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=11"></script>
-<script src="game.js?v=11"></script>
+<script src="wf.js?v=12"></script>
+<script src="game.js?v=12"></script>
+<script src="pet.js?v=12"></script>
 <script>
 (function(){
 'use strict';
@@ -119,7 +120,7 @@ function funHtml(seat, mine){
   if (mine && !seat && !liveOrders().length) return '';
   const cp = raw.coupons && raw.coupons[cid];
   const cpH = cp && !cp.used && !mine ? '<div class="coupon"><span class="te">🎟️</span><div><b>' + esc(cp.reward || '토핑 하나 무료') + '</b><small>' + esc(cp.why || '미니게임 오늘의 1등') + ' 쿠폰 · 카운터에서 이 화면을 보여 주세요</small></div></div>' : '';
-  return cpH + '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><div class="funcard"><button class="petbox pet" aria-label="물범 쓰다듬기">' + SEAL + '</button><div><h3>' + (seat ? '기다리는 동안 물범 쓰다듬기' : '물범 쓰다듬기') + '</h3><p>손가락으로 쓱쓱 문질러 주세요! 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div></div>' +
+  return cpH + '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><button class="funcard gamecard petcard" data-act="petroom"><span class="petbox"><img src="seal.svg" alt=""></span><div><h3>' + (seat ? '기다리는 동안 물범이랑 놀기' : '물범이랑 놀기') + '</h3><p>쓰다듬고 간식 주기 · 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div><span class="gm-go">놀기</span></button>' +
     '<div class="funcard tmi"><span class="te">' + t[0] + '</span><div><h3>하프물범 TMI</h3><p id="tmi">' + t[1] + '</p></div></div></div>';
 }
 /* ---------- 물범 쓰다듬기: 문지르는 만큼 반응해요 ---------- */
@@ -388,6 +389,7 @@ document.addEventListener('click', async e => {
     const sh = S.sheet; S.sheet = null; paintSheet();
     try { await Data.addReview(sh.id, {mood:sh.mood, text, name:getMe() || ''}); toast('고마워요! 후기를 남겼어요 💙'); confetti(24); } catch(x){ toast('후기를 남기지 못했어요. 잠시 뒤 다시 해 주세요'); }
   }
+  else if (a === 'petroom'){ WFPet.open({sound:() => S.sound, onClose:() => { lastHtml = ''; render(); }}); }
   else if (a === 'game'){ if (!getMe()){ S.sheet = {type:'me'}; paintSheet(); toast('랭킹에 올릴 이름을 먼저 정해 주세요'); return; } WFGame.open({cid, name:getMe, onClose:() => { lastHtml = ''; render(); }}); }
   else if (a === 'meEdit'){ S.sheet = {type:'me'}; paintSheet(); }
   else if (a === 'setSound'){ S.sound = !S.sound; store.set('sound', S.sound); render(); if (S.sound) beep([880]); }

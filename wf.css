@@ -414,3 +414,29 @@ body.gaming{overflow:hidden}
 .petsay.on{animation:psay 1.4s ease-out forwards}
 @keyframes psay{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-8px}}
 @media (prefers-reduced-motion:reduce){.pet.melt .s-flip,.pet.melt .s-body{animation:none}}
+/* 물범이랑 놀기 */
+body.gm-lock{overflow:hidden}
+.petcard .petbox{width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:50%;background:#CFE8FF}
+.petcard .petbox img{width:100%;height:100%}
+#petroom{position:fixed;inset:0;z-index:80;background:#EAF4FF;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0);animation:rise .3s var(--ease) both;touch-action:none;-webkit-user-select:none;user-select:none}
+#petroom .gm-top{flex-wrap:wrap}
+.pr-title{display:flex;flex-direction:column;line-height:1.2}
+.pr-title b{font-size:1.05rem;color:#1E2430}.pr-title small{color:#5B7290;font-weight:700}
+.pr-full{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:.75rem;font-weight:800;color:#5B7290;background:#fff;border-radius:999px;padding:6px 10px}
+#prFull{display:flex;gap:3px}#prFull i{width:9px;height:9px;border-radius:50%;background:#D6E3F1}#prFull i.on{background:#F6A93B}
+.pr-stage{flex:1;position:relative;min-height:0;overflow:hidden;cursor:grab}
+.pr-stage canvas{display:block;touch-action:none}
+.pr-say{position:absolute;transform:translate(-50%,-115%);background:#fff;color:#1E2430;font-weight:800;font-size:.92rem;padding:8px 14px;border-radius:16px;box-shadow:0 6px 18px rgba(40,80,130,.16);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.pr-say::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.pr-say.on{opacity:1;animation:prPop .3s var(--spring)}
+@keyframes prPop{from{transform:translate(-50%,-100%) scale(.8)}}
+.pr-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#3E5F86;font-size:.9rem;margin:0;padding:0 16px;pointer-events:none;transition:opacity .5s}
+.pr-hint small{opacity:.75}.pr-hint.off{opacity:0}
+.pr-tray{background:#fff;border-radius:22px 22px 0 0;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0));box-shadow:0 -6px 20px rgba(40,80,130,.08)}
+.pr-tray p{margin:0 0 8px;font-size:.78rem;font-weight:800;color:#5B7290;text-align:center}
+.pr-snacks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px;margin:0 auto}
+.pr-snacks button{border:0;background:#F1F6FC;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:grab;touch-action:none;color:#1E2430;font:inherit}
+.pr-snacks .te{font-size:2rem;line-height:1.1}.pr-snacks small{font-size:.72rem;font-weight:800}
+.pr-snacks button:active{transform:scale(.94)}
+.pr-tray.full .pr-snacks{opacity:.45}
+@media (orientation:landscape) and (max-height:520px){.pr-tray p{display:none}.pr-snacks .te{font-size:1.5rem}}
