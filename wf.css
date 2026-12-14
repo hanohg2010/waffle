@@ -370,3 +370,47 @@ body.gaming{overflow:hidden}
 .tv-sale{background:#FF5A5F;color:#fff}
 .cook-nums span small{font-size:.65em;color:var(--muted);font-weight:700}
 .sheet-foot[style*="grid"]::before{display:none}
+
+/* ===== 겹침 정리 ===== */
+/* 물범 말풍선이 큰 글씨를 덮지 않게: 말풍선 자리를 위에 비워 둬요 */
+.wf-hero .lead{padding-top:48px!important}
+@media (max-width:400px){.wf-hero .lead{font-size:1.35rem}.bubble{max-width:130px;font-size:.74rem}}
+/* 좁은 폰: 머리글 글자 줄이기 */
+@media (max-width:400px){#hdr .h1sub{display:none}.wname{font-size:1rem}}
+/* 운영 설정: 좁은 화면에서 줄바꿈 */
+.st-row{flex-wrap:wrap}
+.st-row>div:first-child{flex:1 1 180px;min-width:0}
+.st-inline{flex:1 1 200px;min-width:0}
+.st-inline input{min-width:0;flex:1}
+.st-seg{flex-wrap:wrap}
+.sheet .field input,.sheet .field select{min-width:0;width:100%}
+.sheet form>div[style*="grid"]:not(.sheet-foot){grid-template-columns:repeat(auto-fit,minmax(90px,1fr))!important}
+/* 게임 설명 창이 열려 있을 땐 조작 막대를 감춰요 */
+#game:has(.gm-over.on) .gm-pad{visibility:hidden}
+.sgrid{grid-template-columns:minmax(0,1fr)}.sgrid>*{min-width:0}@media (orientation:landscape) and (min-width:820px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel{grid-template-columns:minmax(0,1fr)}.panel>*{min-width:0}.stats>div{min-width:0}.stats b{overflow-wrap:anywhere}@media (max-width:420px){.st .stats b{font-size:1.15rem}}
+.bubble{white-space:nowrap;max-width:none!important}
+/* 물범 쓰다듬기 */
+.pet{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--love:0;--tilt:0deg;--tx:0px;--ty:0px}
+.pet .seal{width:100%;height:100%;display:block;border-radius:50%;overflow:visible}
+.pet .s-body{transform-box:fill-box;transform-origin:50% 90%;transform:translate(var(--tx),var(--ty)) rotate(var(--tilt));transition:transform .18s ease-out}
+.pet.touch .s-body{transition:transform .06s linear;transform:translate(var(--tx),var(--ty)) rotate(var(--tilt)) scale(1.03,.96)}
+.pet .s-happy{opacity:0;transition:opacity .15s}
+.pet .s-open{transition:opacity .15s}
+.pet.happy .s-happy{opacity:1}.pet.happy .s-open{opacity:0}
+.pet .s-blush2{opacity:calc(var(--love) * .85);transition:opacity .2s}
+.pet .s-flip{transform-box:fill-box;transform-origin:50% 0}
+.pet.melt .s-flip{animation:flap .35s ease-in-out infinite alternate}
+.pet.melt .s-body{animation:wig .5s ease-in-out infinite alternate}
+@keyframes flap{to{transform:rotate(-14deg) translateY(-2px)}}
+@keyframes wig{to{translate:0 2px}}
+.pet.boop .seal{animation:squish .45s var(--spring)}
+.pet .seal{filter:drop-shadow(0 0 calc(var(--love) * 10px) rgba(255,143,171,.7))}
+.petbox{width:96px;height:96px;cursor:grab}
+.petbox:active img{transform:none}
+.pet.touch{cursor:grabbing}
+.funcard{position:relative}
+.petsay{position:absolute;transform:translate(-50%,-100%);background:var(--surface);color:var(--ink);font-size:.78rem;font-weight:800;white-space:nowrap;padding:5px 10px;border-radius:12px;box-shadow:var(--sh1);pointer-events:none;opacity:0;z-index:4}
+.petsay.on{animation:psay 1.4s ease-out forwards}
+@keyframes psay{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-8px}}
+@media (prefers-reduced-motion:reduce){.pet.melt .s-flip,.pet.melt .s-body{animation:none}}

@@ -147,3 +147,18 @@ body.kiosk .k-full:has(.k-receipt){flex-direction:row;gap:clamp(20px,5vw,60px);f
 .kp-opt[aria-pressed=true]::before{content:"✓";color:var(--brand);font-weight:900}
 .kp-low{color:var(--busy);font-weight:800;text-align:center;margin:6px 0}
 .kr-eta{text-align:center;background:var(--brand-soft);color:var(--brand-text);border-radius:14px;padding:10px;font-weight:700}
+
+/* ===== 겹침 정리 (키오스크) ===== */
+.k-attract2{overflow:auto;justify-content:safe center}
+@media (max-width:640px){
+  body.kiosk .hdr-in{flex-wrap:wrap;row-gap:6px}
+  body.kiosk .h1sub{display:none}
+  body.kiosk .hdr-actions{flex-wrap:wrap}
+  .ka-where{grid-template-columns:1fr}
+}
+.k-done-side{max-width:100%}
+.k-receipt{max-width:100%}
+.qrcard{max-width:100%}
+body.kiosk .k-full:has(.k-receipt){overflow:auto;justify-content:safe center}
+@media (max-width:820px){body.kiosk .k-full:has(.k-receipt){flex-direction:column}}
+@media (orientation:portrait),(max-width:820px){body.kiosk .k-full:has(.k-receipt){flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;padding-top:12px;padding-bottom:24px}body.kiosk .k-full:has(.k-receipt)>*{flex-shrink:0}}

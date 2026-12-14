@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=9">
-<link rel="stylesheet" href="nowa.css?v=9">
-<link rel="stylesheet" href="wf.css?v=9">
+<link rel="stylesheet" href="tossface.css?v=10">
+<link rel="stylesheet" href="nowa.css?v=10">
+<link rel="stylesheet" href="wf.css?v=10">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -30,8 +30,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=9"></script>
-<script src="game.js?v=9"></script>
+<script src="wf.js?v=10"></script>
+<script src="game.js?v=10"></script>
 <script>
 (function(){
 'use strict';
@@ -119,20 +119,104 @@ function funHtml(seat, mine){
   if (mine && !seat && !liveOrders().length) return '';
   const cp = raw.coupons && raw.coupons[cid];
   const cpH = cp && !cp.used && !mine ? '<div class="coupon"><span class="te">🎟️</span><div><b>' + esc(cp.reward || '토핑 하나 무료') + '</b><small>' + esc(cp.why || '미니게임 오늘의 1등') + ' 쿠폰 · 카운터에서 이 화면을 보여 주세요</small></div></div>' : '';
-  return cpH + '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><div class="funcard"><button class="petbox" data-act="pet" aria-label="물범 쓰다듬기"><img src="seal.svg" alt=""></button><div><h3>' + (seat ? '기다리는 동안 물범 쓰다듬기' : '물범 쓰다듬기') + '</h3><p>눌러 보세요! 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div></div>' +
+  return cpH + '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><div class="funcard"><button class="petbox pet" aria-label="물범 쓰다듬기">' + SEAL + '</button><div><h3>' + (seat ? '기다리는 동안 물범 쓰다듬기' : '물범 쓰다듬기') + '</h3><p>손가락으로 쓱쓱 문질러 주세요! 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div></div>' +
     '<div class="funcard tmi"><span class="te">' + t[0] + '</span><div><h3>하프물범 TMI</h3><p id="tmi">' + t[1] + '</p></div></div></div>';
 }
-function pet(btn){
+/* ---------- 물범 쓰다듬기: 문지르는 만큼 반응해요 ---------- */
+const SEAL = '<svg class="seal" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#CFE8FF"/><g class="s-body"><ellipse cx="64" cy="76" rx="46" ry="40" fill="#fff"/><ellipse cx="64" cy="70" rx="40" ry="34" fill="#fff"/><path d="M26 84c-6 6-10 14-8 20 6 0 13-6 17-13z" fill="#EEF4FA"/><path d="M102 84c6 6 10 14 8 20-6 0-13-6-17-13z" fill="#EEF4FA"/>' +
+  '<g class="s-open"><ellipse cx="47" cy="64" rx="8.5" ry="9.5" fill="#1E2430"/><ellipse cx="81" cy="64" rx="8.5" ry="9.5" fill="#1E2430"/><circle cx="50" cy="60" r="3" fill="#fff"/><circle cx="84" cy="60" r="3" fill="#fff"/><circle cx="44.5" cy="67.5" r="1.4" fill="#fff"/><circle cx="78.5" cy="67.5" r="1.4" fill="#fff"/></g>' +
+  '<g class="s-happy" fill="none" stroke="#1E2430" stroke-width="3.6" stroke-linecap="round"><path d="M39 66q8-9 16 0"/><path d="M73 66q8-9 16 0"/></g>' +
+  '<g class="s-blush"><ellipse cx="38" cy="76" rx="6" ry="3.5" fill="#FFC9D6"/><ellipse cx="90" cy="76" rx="6" ry="3.5" fill="#FFC9D6"/></g><g class="s-blush2" fill="#FF8FAB"><ellipse cx="37" cy="77" rx="8" ry="4.6"/><ellipse cx="91" cy="77" rx="8" ry="4.6"/></g>' +
+  '<path d="M59 74.5c0-2 2.2-3 5-3s5 1 5 3c0 2-2.4 3.8-5 3.8s-5-1.8-5-3.8z" fill="#1E2430"/><path class="s-mouth" d="M64 78.5v3M64 81.5c-2 2.4-5 2.6-7 1M64 81.5c2 2.4 5 2.6 7 1" stroke="#1E2430" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+  '<g fill="#B8C3CF"><circle cx="55" cy="80" r="1.1"/><circle cx="52" cy="78" r="1.1"/><circle cx="73" cy="80" r="1.1"/><circle cx="76" cy="78" r="1.1"/></g></g>' +
+  '<g transform="translate(64 101) rotate(-8)"><rect x="-17" y="-11" width="34" height="22" rx="5" fill="#F2B544" stroke="#C98A1E" stroke-width="2"/><path d="M-8.5 -10v20M0 -10v20M8.5 -10v20M-16 -3.7h32M-16 3.7h32" stroke="#C98A1E" stroke-width="2"/></g>' +
+  '<g class="s-flip"><ellipse cx="44" cy="98" rx="9" ry="6" fill="#fff" stroke="#E3EAF2" stroke-width="1.5"/><ellipse cx="84" cy="98" rx="9" ry="6" fill="#fff" stroke="#E3EAF2" stroke-width="1.5"/></g></svg>';
+const PURR = ['꾸르르…', '좋아요오 💙', '더 해 주세요!', '행복해 🦭', '스르르…', '거기 거기!'];
+let petting = null, petLove = 0, petTimer = 0, petNeedRender = false;
+let pctx = null;
+function purr(level){
+  if (!S.sound) return;
+  try {
+    pctx = pctx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = pctx.currentTime, o = pctx.createOscillator(), lfo = pctx.createOscillator(), lg = pctx.createGain(), g = pctx.createGain();
+    o.type = 'triangle'; o.frequency.value = 70 + level * 40;
+    lfo.frequency.value = 23; lg.gain.value = 0.05; lfo.connect(lg); lg.connect(g.gain);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    o.connect(g); g.connect(pctx.destination); o.start(t); lfo.start(t); o.stop(t + 0.4); lfo.stop(t + 0.4);
+  } catch (e) {}
+}
+function petMood(el){
+  el.style.setProperty('--love', petLove.toFixed(2));
+  el.classList.toggle('happy', petLove > 0.15 || !!petting);
+  el.classList.toggle('melt', petLove > 0.75);
+}
+function petHeart(el, x, y){
+  const box = el.closest('.funcard, .hero') || document.body, br = box.getBoundingClientRect();
+  const h = document.createElement('span'); h.className = 'heart';
+  h.textContent = petLove > 0.75 ? ['💗','💙','✨','🧇'][Math.random() * 4 | 0] : ['💙','🤍','✨','💛'][Math.random() * 4 | 0];
+  h.style.left = (x - br.left - 10) + 'px'; h.style.top = (y - br.top - 14) + 'px'; h.style.setProperty('--x', (Math.random() * 50 - 25) + 'px');
+  box.appendChild(h); setTimeout(() => h.remove(), 1000);
+}
+function petSay(el){
+  const box = el.closest('.funcard, .hero'); if (!box) return;
+  let b = box.querySelector('.petsay');
+  if (!b){ b = document.createElement('span'); b.className = 'petsay'; box.appendChild(b); }
+  const r = el.getBoundingClientRect(), br = box.getBoundingClientRect();
+  b.style.left = (r.left - br.left + r.width / 2) + 'px'; b.style.top = (r.top - br.top - 6) + 'px';
+  b.textContent = PURR[Math.random() * PURR.length | 0]; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+}
+function petCount(el, x, y){
   const n = store.get('pats', 0) + 1; store.set('pats', n);
   const c = $('#pats'); if (c) c.textContent = n;
-  const box = btn.closest('.funcard, .hero') || document.body, r = btn.getBoundingClientRect(), br = box.getBoundingClientRect();
-  const h = document.createElement('span'); h.className = 'heart'; h.textContent = ['💙','🤍','🧇','✨','💛'][n % 5];
-  h.style.left = (r.left - br.left + r.width / 2 - 10) + 'px'; h.style.top = (r.top - br.top + 6) + 'px'; h.style.setProperty('--x', (Math.random() * 40 - 20) + 'px');
-  box.appendChild(h); setTimeout(() => h.remove(), 1000);
-  const s = btn.classList.contains('hero-seal') ? btn : null; if (s){ s.classList.remove('squish'); void s.offsetWidth; s.classList.add('squish'); }
-  if (S.sound) beep([1200 + (n % 5) * 80], 0.12);
+  petLove = Math.min(1, petLove + 0.12);
+  petHeart(el, x, y); purr(petLove);
+  if (petLove > 0.6 && Math.random() < 0.25) petSay(el);
   if (n % 50 === 0) toast('물범이 ' + n + '번째 쓰다듬기에 행복해해요 🦭💙');
 }
+function petDecay(){
+  clearInterval(petTimer);
+  petTimer = setInterval(() => {
+    petLove = Math.max(0, petLove - 0.05);
+    document.querySelectorAll('.pet').forEach(petMood);
+    if (!petLove && !petting){ clearInterval(petTimer); if (petNeedRender){ petNeedRender = false; render(); } }
+  }, 120);
+}
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.pet'); if (!el) return;
+  e.preventDefault();
+  try { el.setPointerCapture(e.pointerId); } catch (er) {}
+  petting = {el, id:e.pointerId, x:e.clientX, y:e.clientY, run:0, moved:0};
+  el.classList.add('touch'); petMood(el); petDecay();
+});
+document.addEventListener('pointermove', e => {
+  const p = petting; if (!p || e.pointerId !== p.id) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y, d = Math.hypot(dx, dy);
+  p.x = e.clientX; p.y = e.clientY; p.run += d; p.moved += d;
+  const r = p.el.getBoundingClientRect();
+  // 문지르는 쪽으로 털이 쓸리고 고개가 살짝 따라가요
+  const lx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), ly = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+  p.el.style.setProperty('--tx', (lx * 5).toFixed(1) + 'px'); p.el.style.setProperty('--ty', (ly * 3).toFixed(1) + 'px');
+  p.el.style.setProperty('--tilt', (lx * 9 + Math.max(-6, Math.min(6, dx * .4))).toFixed(1) + 'deg');
+  if (p.run > 46){ p.run = 0; petCount(p.el, e.clientX, e.clientY); }
+  petMood(p.el);
+});
+function petEnd(e){
+  const p = petting; if (!p || (e && e.pointerId !== p.id)) return;
+  petting = null; p.el.classList.remove('touch');
+  p.el.style.setProperty('--tx', '0px'); p.el.style.setProperty('--ty', '0px'); p.el.style.setProperty('--tilt', '0deg');
+  if (p.moved < 8){ // 톡 누르기만 했을 때
+    petCount(p.el, p.x, p.y);
+    p.el.classList.remove('boop'); void p.el.offsetWidth; p.el.classList.add('boop');
+    if (store.get('pats', 0) < 6) { const b = p.el.closest('.funcard, .hero'); if (b){ petSay(p.el); const s = b.querySelector('.petsay'); if (s) s.textContent = '쓱쓱 문질러 줘요!'; } }
+  }
+  petMood(p.el); petDecay();
+}
+document.addEventListener('pointerup', petEnd);
+document.addEventListener('pointercancel', petEnd);
+document.addEventListener('keydown', e => { // 키보드로도 쓰다듬을 수 있어요
+  const el = e.target.closest && e.target.closest('.pet'); if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); const r = el.getBoundingClientRect(); petCount(el, r.left + r.width / 2, r.top + 10); petMood(el); petDecay();
+});
 setInterval(() => { tmiI++; const p = $('#tmi'); if (p){ p.style.opacity = 0; setTimeout(() => { const t = TMI[tmiI % TMI.length]; p.textContent = t[1]; const e = p.closest('.tmi').querySelector('.te'); if (e) e.textContent = t[0]; p.style.opacity = 1; }, 300); } }, 9000);
 
 /* ---------- 줄서기 화면 ---------- */
@@ -142,7 +226,7 @@ function homeHtml(){
     : seat ? (seat.status === 'called' ? '차례예요! 부스로 와 주세요' : '줄 서 있어요. 차례가 되면 알려 드릴게요')
     : D.S.waiting.length === 0 ? '지금 바로 들어올 수 있어요' : '지금 줄 서면 약 ' + Math.max(1, D.waitMin) + '분 기다려요';
   const say = bubble(seat);
-  const hero = '<section class="hero wf-hero">' + FLAKES + '<button class="hero-seal" data-act="pet" aria-label="물범 쓰다듬기"><img src="seal.svg" alt=""></button>' + (say ? '<span class="bubble">' + say + '</span>' : '') + '<h2 class="lead">' + lead + '</h2><div class="hero-stats">' +
+  const hero = '<section class="hero wf-hero">' + FLAKES + '<button class="hero-seal pet" aria-label="물범 쓰다듬기">' + SEAL + '</button>' + (say ? '<span class="bubble">' + say + '</span>' : '') + '<h2 class="lead">' + lead + '</h2><div class="hero-stats">' +
     '<span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div></section>';
   const cta = !D.seatOpen ? '' : seat ? '<button class="btn lg block joincta" data-act="tab" data-v="mine">내 번호표 보기 (#' + seat.no + ')</button>'
     : '<button class="btn lg block joincta" data-act="joinOpen">줄서기</button>';
@@ -243,6 +327,7 @@ function paintSheet(){
 
 /* ---------- 그리기 ---------- */
 function render(){
+  if (petting || petLove > 0){ petNeedRender = true; return; } // 쓰다듬는 중엔 화면을 다시 그리지 않아요
   paintHeader();
   if (!D){ paintBanner(); return; }
   alerts(); paintBanner(); paintNav();
@@ -293,7 +378,6 @@ document.addEventListener('click', async e => {
   else if (a === 'toMine'){ S.sheet = null; paintSheet(); go('mine'); }
   else if (a === 'cancelAsk'){ const t = activeSeat(); if (t){ S.sheet = {type:'cancel', id:t.id, no:t.no}; paintSheet(); } }
   else if (a === 'cancelYes'){ const id = S.sheet && S.sheet.id; S.sheet = null; paintSheet(); try { await Data.upSeat(id, {status:'cancelled', endAt:WF.TS()}); toast('줄서기를 취소했어요'); } catch(x){ toast('취소하지 못했어요. 다시 눌러 주세요'); } }
-  else if (a === 'pet') pet(b);
   else if (a === 'review'){ const o = raw.orders.find(x => x.id === b.dataset.id); if (o){ S.sheet = {type:'review', id:o.id, no:o.no, mood:0, text:''}; paintSheet(); } }
   else if (a === 'mood' && S.sheet){ S.sheet.mood = +b.dataset.v; const t = $('#revText'); if (t) S.sheet.text = t.value; paintSheet(); }
   else if (a === 'revSend' && S.sheet && S.sheet.mood){
