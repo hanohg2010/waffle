@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=10">
-<link rel="stylesheet" href="nowa.css?v=10">
-<link rel="stylesheet" href="wf.css?v=10">
+<link rel="stylesheet" href="tossface.css?v=11">
+<link rel="stylesheet" href="nowa.css?v=11">
+<link rel="stylesheet" href="wf.css?v=11">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -30,8 +30,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=10"></script>
-<script src="game.js?v=10"></script>
+<script src="wf.js?v=11"></script>
+<script src="game.js?v=11"></script>
 <script>
 (function(){
 'use strict';
@@ -204,7 +204,7 @@ function petEnd(e){
   const p = petting; if (!p || (e && e.pointerId !== p.id)) return;
   petting = null; p.el.classList.remove('touch');
   p.el.style.setProperty('--tx', '0px'); p.el.style.setProperty('--ty', '0px'); p.el.style.setProperty('--tilt', '0deg');
-  if (p.moved < 8){ // 톡 누르기만 했을 때
+  if (p.moved < 8 && e){ // 톡 누르기만 했을 때
     petCount(p.el, p.x, p.y);
     p.el.classList.remove('boop'); void p.el.offsetWidth; p.el.classList.add('boop');
     if (store.get('pats', 0) < 6) { const b = p.el.closest('.funcard, .hero'); if (b){ petSay(p.el); const s = b.querySelector('.petsay'); if (s) s.textContent = '쓱쓱 문질러 줘요!'; } }
@@ -213,6 +213,7 @@ function petEnd(e){
 }
 document.addEventListener('pointerup', petEnd);
 document.addEventListener('pointercancel', petEnd);
+window.addEventListener('blur', () => petEnd()); document.addEventListener('visibilitychange', () => { if (document.hidden) petEnd(); });
 document.addEventListener('keydown', e => { // 키보드로도 쓰다듬을 수 있어요
   const el = e.target.closest && e.target.closest('.pet'); if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
   e.preventDefault(); const r = el.getBoundingClientRect(); petCount(el, r.left + r.width / 2, r.top + 10); petMood(el); petDecay();
@@ -343,10 +344,11 @@ async function doJoin(){
   if (!name || checkName(name)){ S.sheet = {type:'name', name:''}; paintSheet(); return; }
   if (!D.seatOpen){ toast('지금은 줄서기를 받지 않아요'); return; }
   if (activeSeat()){ S.sheet = null; paintSheet(); go('mine'); toast('이미 줄 서 있어요'); return; }
+  if (!WF.needOnline()){ toast('인터넷 연결이 끊겼어요. 와이파이·데이터를 확인하고 다시 눌러 주세요'); return; }
   S.busy = true; paintSheet();
   try {
     const ahead = D.S.waiting.length;
-    const r = await Data.addSeat({name, size:S.size, cid, ahead0:ahead});
+    const r = await WF.timeout(Data.addSeat({name, size:S.size, cid, ahead0:ahead}), 20000);
     const ids = store.get('seats', []); ids.unshift(r.id); store.set('seats', ids.slice(0, 8)); store.set('size', S.size);
     S.prev['s' + r.id] = 'waiting'; S.busy = false;
     S.sheet = {type:'done', no:r.no, ahead, wait:D.waitFor(ahead)}; paintSheet(); confetti(); if (S.sound) beep([784, 1046]);

@@ -13,16 +13,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 키오스크">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=10">
-<link rel="stylesheet" href="nowa.css?v=10">
-<link rel="stylesheet" href="wf.css?v=10">
-<link rel="stylesheet" href="kiosk.css?v=10">
+<link rel="stylesheet" href="tossface.css?v=11">
+<link rel="stylesheet" href="nowa.css?v=11">
+<link rel="stylesheet" href="wf.css?v=11">
+<link rel="stylesheet" href="kiosk.css?v=11">
 </head>
 <body class="kiosk">
 <div class="k-app" id="app"><div class="k-full"><div class="skel big" style="width:60%"></div></div></div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=10"></script>
+<script src="wf.js?v=11"></script>
 <script>
 /* 키오스크: 패스트푸드·카페 키오스크에서 많이 쓰는 흐름을 따랐어요.
    ① 첫 화면(먹고 가기 / 가져가기) → ② 메뉴 고르기(분류 + 큰 그림 버튼, 누르면 수량 창) → ③ 주문 확인 → ④ 결제 방법 → ⑤ 주문 번호
@@ -172,12 +172,13 @@ async function placeOrder(method){
   if (bad.length){ bad.forEach(l => delete cart[l.k]); toast(bad.map(l => l.m.name).join(', ') + ' 품절이라 뺐어요'); go('confirm'); return; }
   if (!ls.length){ go('menu'); return; }
   if (!D.orderOpen){ toast('지금은 주문을 받지 않아요'); cart = {}; go('attract'); return; }
+  if (!WF.needOnline()){ toast('인터넷 연결이 끊겨서 지금은 주문이 안 돼요. 직원에게 말해 주세요'); return; }
   busy = true; $$('.k-pay button').forEach(b => { b.disabled = true; });
   const items = ls.map(l => ({id:l.m.id, name:l.m.name, emoji:l.m.emoji || '', price:l.unit, qty:l.q, opts:l.opts}));
   const data = {items, total:items.reduce((s, i) => s + i.price * i.qty, 0), pay:method, paid:false, where, status:D.shop.payFirst !== false ? 'unpaid' : 'cooking'};
-  try { await Data.takeStock(items); } catch(e){ busy = false; $$('.k-pay button').forEach(b => { b.disabled = false; }); toast('재고가 모자라서 주문이 안 됐어요. 수량을 줄여 주세요'); go('confirm'); return; }
+  try { await WF.timeout(Data.takeStock(items), 15000, 'stock-timeout'); } catch(e){ if (e && e.message === 'stock-timeout'){ busy = false; $$('.k-pay button').forEach(b => { b.disabled = false; }); toast('연결이 느려서 주문이 안 됐어요. 잠시 뒤 다시 눌러 주세요'); return; } busy = false; $$('.k-pay button').forEach(b => { b.disabled = false; }); toast('재고가 모자라서 주문이 안 됐어요. 수량을 줄여 주세요'); go('confirm'); return; }
   try {
-    const r = await Data.addOrder(data).catch(async e => { try { await Data.putStock(items); } catch(x){} throw e; });
+    const r = await WF.timeout(Data.addOrder(data), 20000).catch(async e => { try { await Data.putStock(items); } catch(x){} throw e; });
     last = Object.assign({id:r.id, no:r.no}, data); cart = {}; beep([784, 1046]); confetti(30); go('done');
     let n = 45; const tick = () => { if (view !== 'done') return; const el = $('#cd'); if (el) el.textContent = '(' + n + ')'; if (n-- <= 0){ go('attract'); return; } doneT = setTimeout(tick, 1000); };
     clearTimeout(doneT); tick();
@@ -225,6 +226,8 @@ window.addEventListener('orientationchange', () => setTimeout(render, 200));
 
 WF.splashShow('키오스크', '주문은 여기서, 와플은 카운터에서');
 onConn(() => { if (view !== 'done') render(); });
+WF.keepAwake(); WF.freshen(() => view === 'attract' && !busy, 3);
+document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
 WF.boot(s => {
   raw = s; D = derive(s.shop, s.menu, s.seats, s.orders);
   Object.keys(cart).forEach(k => { if (!D.menu.find(m => m.id === cart[k].id)) delete cart[k]; });

@@ -13,15 +13,15 @@
 <meta name="apple-mobile-web-app-title" content="와플 전광판">
 <link rel="manifest" href="manifest-board.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=10">
-<link rel="stylesheet" href="nowa.css?v=10">
-<link rel="stylesheet" href="wf.css?v=10">
+<link rel="stylesheet" href="tossface.css?v=11">
+<link rel="stylesheet" href="nowa.css?v=11">
+<link rel="stylesheet" href="wf.css?v=11">
 </head>
 <body class="board">
 <div id="tv" aria-label="전광판"><p class="empty">불러오는 중…</p></div>
 <script src="config.js"></script>
 <script>window.WF_AUTO_RELOAD = true;</script>
-<script src="wf.js?v=10"></script>
+<script src="wf.js?v=11"></script>
 <script>
 (function(){
 'use strict';
@@ -59,6 +59,7 @@ function say(text){
   try {
     if (!('speechSynthesis' in window)) return;
     const v = speechSynthesis.getVoices().find(x => /ko/i.test(x.lang));
+    try { speechSynthesis.cancel(); } catch (e) {}
     for (let i = 0; i < 2; i++){ const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.95; if (v) u.voice = v; speechSynthesis.speak(u); }
   } catch(e){}
 }
@@ -76,6 +77,7 @@ function detect(){
   seenReady = rk; seenCall = ck;
 }
 onConn(render);
+WF.keepAwake(); WF.freshen(() => true, 4);
 WF.boot(s => { D = derive(s.shop, s.menu, s.seats, s.orders); D.rv = s.reviews || []; D.kings = WF.kings(s.scores).map(k => [k.label, k.top]); detect(); render(); });
 setInterval(() => { const c = $('#clk'); if (c) c.textContent = clock() + ' 기준'; }, 15000);
 window.addEventListener('orientationchange', () => setTimeout(render, 200));

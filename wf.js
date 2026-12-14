@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '10';
+const WV = '11';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -297,6 +297,29 @@ function boot(onData){
   }).catch(e => { console.error(e); splashHide(true); fail('서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'); });
 }
 
+
+/* ---------- 안정화 도우미 ---------- */
+function timeout(p, ms, msg){ let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(msg || 'timeout')), ms); })]).finally(() => clearTimeout(t)); }
+function needOnline(){ return Data.mode === 'demo' || conn.online; }
+// 화면이 꺼지지 않게 (키오스크·전광판·주방·운영자)
+function keepAwake(){
+  let lock = null;
+  const get = async () => { try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !lock){ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } } catch (e) {} };
+  get(); document.addEventListener('visibilitychange', get); document.addEventListener('pointerdown', get, {passive:true});
+}
+// 예상 못 한 오류가 나도 화면이 멈추지 않게, 기록만 남기고 넘어가요
+const errLog = [];
+function logErr(e){ try { errLog.push({t:Date.now(), m:String(e && (e.message || e.reason || e) || '').slice(0, 200)}); if (errLog.length > 30) errLog.shift(); sessionStorage.setItem('wf.err', JSON.stringify(errLog)); } catch (x) {} }
+window.addEventListener('error', e => logErr(e.error || e.message));
+window.addEventListener('unhandledrejection', e => { logErr(e.reason); e.preventDefault(); });
+// 오래 켜 둔 화면은 손님이 없을 때 조용히 새로고침해서 느려지지 않게 해요
+function freshen(isIdle, hours){
+  const start = Date.now();
+  setInterval(() => { if (Date.now() - start > (hours || 3) * 3600e3 && isIdle() && navigator.onLine !== false) location.reload(); }, 60e3);
+}
+// 와이파이가 다시 잡히면 바로 다시 연결해 봐요
+window.addEventListener('online', () => { try { if (Data.mode !== 'demo' && window.firebase && firebase.database) { firebase.database().goOffline(); firebase.database().goOnline(); } } catch (e) {} });
+
 /* 아래에서 올라오는 시트 (Nowa와 같은 동작) */
 function sheetPut(body, key, cls){
   const host = $('#sheet'); if (!host) return;
@@ -395,5 +418,5 @@ const optLabel = it => it.opts && it.opts.length ? ' (' + it.opts.join(', ') + '
 function kings(scores){ return [['catch','🧇 와플 받기'],['stack','🥞 와플 쌓기'],['jump','🦭 물범 점프']].map(([k, n]) => { const b = (scores || {})[k] || {}; const l = Object.keys(b).map(id => Object.assign({id}, b[id])).sort((a, c) => c.score - a.score || (a.at || 0) - (c.at || 0)); return l[0] ? {game:k, label:n, top:l[0]} : null; }).filter(Boolean); }
 g.WF = {MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
   derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail, splashShow, splashHide,
-  SEAL, hdrHtml, conn, onConn, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
+  SEAL, hdrHtml, conn, onConn, timeout, needOnline, keepAwake, freshen, errLog, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
 })(window);
