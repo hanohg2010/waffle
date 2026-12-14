@@ -221,3 +221,26 @@ body.board .tv-card .tile{width:clamp(48px,7vmin,84px);height:clamp(48px,7vmin,8
 body.board .tv-card .chip{font-size:clamp(.85rem,1.8vmin,1.3rem)}
 @media (orientation:portrait){body.board .ready-nums b{font-size:clamp(4rem,15vmin,12rem)}body.board .tv-joinqr .q{width:clamp(180px,30vmin,320px)}}
 @media (orientation:portrait) and (min-width:700px){.k-menu .bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.k-menu .bc-top{min-height:130px}}
+
+/* ---- 들어갈 때 애니메이션: 물범이 튀어나오고 와플이 떨어져요 ---- */
+.wf-sp .ob-ibg{background:linear-gradient(160deg,#4C9BFF,#2F6FE0)}
+.wf-sp-seal{width:170px;height:170px;overflow:visible}
+.wf-sp-body{transform-origin:64px 80px;transform-box:view-box;animation:obPop .9s cubic-bezier(.34,1.7,.5,1) .4s both}
+.wf-sp-eyes{transform-origin:64px 64px;transform-box:view-box;animation:wfBlink 3.2s ease-in-out 1.9s infinite}
+.wf-sp-waffle{animation:obDrop .9s cubic-bezier(.3,0,.3,1) 1.05s both}
+.wf-sp-name{margin:-6px 0 0;color:#fff;font-size:clamp(1.7rem,7vw,2.4rem);font-weight:900;letter-spacing:-.05em;opacity:0;animation:obUp .6s ease .95s forwards}
+.wf-sp .ob-by{margin-top:-12px}
+@keyframes wfBlink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.wf-sp *{animation:none!important;opacity:1!important}.wf-sp .ob-ibg{transform:none}}
+
+/* 처음 열릴 때 카드가 차례로 올라와요 (Nowa body.enter와 같은 움직임) */
+body.enter .bgrid>*,body.enter .k-grid>*,body.enter .cols-mine>*,body.enter .kanban>*,body.enter .sgrid>*,body.enter .st-card,body.enter .ka-btn,body.enter .k-steps li,body.enter .apps>*,body.enter .ka-hero,body.enter .joincta{animation:rise .6s var(--ease) both}
+body.enter .bgrid>:nth-child(2),body.enter .k-grid>:nth-child(2),body.enter .kanban>:nth-child(2),body.enter .apps>:nth-child(2),body.enter .ka-btn:nth-child(2),body.enter .k-steps li:nth-child(2){animation-delay:.06s}
+body.enter .bgrid>:nth-child(3),body.enter .k-grid>:nth-child(3),body.enter .kanban>:nth-child(3),body.enter .apps>:nth-child(3),body.enter .k-steps li:nth-child(3){animation-delay:.12s}
+body.enter .bgrid>:nth-child(4),body.enter .k-grid>:nth-child(4),body.enter .apps>:nth-child(4),body.enter .k-steps li:nth-child(4){animation-delay:.18s}
+body.enter .bgrid>:nth-child(5),body.enter .k-grid>:nth-child(5),body.enter .apps>:nth-child(5){animation-delay:.24s}
+body.enter .bgrid>:nth-child(n+6),body.enter .k-grid>:nth-child(n+6){animation-delay:.3s}
+body.enter .joincta{animation-delay:.1s}
+/* 화면(탭)을 바꿀 때 살짝 올라오며 바뀌어요 */
+.viewin{animation:rise .38s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.viewin{animation:none}}

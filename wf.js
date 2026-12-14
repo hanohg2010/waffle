@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '4';
+const WV = '5';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -244,8 +244,10 @@ function fail(msg){ conn.fatal = msg; connCb(); }
 function boot(onData){
   return Data.init().then(() => {
     syncClock(); watchConn();
-    return Data.watch(onData, e => fail(e && /permission/i.test(String(e.code || e.message)) ? '데이터베이스 규칙에 waffle 항목이 아직 없어요. 운영진이 Firebase 규칙을 업데이트해야 해요.' : '서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'));
-  }).catch(e => { console.error(e); fail('서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'); });
+    let first = true;
+    const wrapped = v => { onData(v); if (first){ first = false; if (splashEl) splashHide(); else enterOnce(); } };
+    return Data.watch(wrapped, e => { splashHide(true); fail(e && /permission/i.test(String(e.code || e.message)) ? '데이터베이스 규칙에 waffle 항목이 아직 없어요. 운영진이 Firebase 규칙을 업데이트해야 해요.' : '서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'); });
+  }).catch(e => { console.error(e); splashHide(true); fail('서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'); });
 }
 
 /* 아래에서 올라오는 시트 (Nowa와 같은 동작) */
@@ -286,6 +288,36 @@ const colorOf = (m, i) => Number.isInteger(m && m.color) ? ((m.color % 8) + 8) %
 function themeApply(v){ const r = document.documentElement; if (v === 'light' || v === 'dark') r.setAttribute('data-theme', v); else r.removeAttribute('data-theme'); }
 themeApply(store.get('theme', 'auto'));
 
+
+/* ---------- 들어갈 때 애니메이션 (Nowa 시작 화면과 같은 방식) ---------- */
+const SPLASH_SEAL = '<svg class="wf-sp-seal" viewBox="0 0 128 128" aria-hidden="true"><g class="wf-sp-body">' +
+  '<ellipse cx="64" cy="76" rx="46" ry="40" fill="#fff"/><ellipse cx="64" cy="70" rx="40" ry="34" fill="#fff"/>' +
+  '<path d="M26 84c-6 6-10 14-8 20 6 0 13-6 17-13z" fill="#EEF4FA"/><path d="M102 84c6 6 10 14 8 20-6 0-13-6-17-13z" fill="#EEF4FA"/>' +
+  '<g class="wf-sp-eyes"><ellipse cx="47" cy="64" rx="8.5" ry="9.5" fill="#1E2430"/><ellipse cx="81" cy="64" rx="8.5" ry="9.5" fill="#1E2430"/><circle cx="50" cy="60" r="3" fill="#fff"/><circle cx="84" cy="60" r="3" fill="#fff"/></g>' +
+  '<ellipse cx="38" cy="76" rx="6" ry="3.5" fill="#FFC9D6"/><ellipse cx="90" cy="76" rx="6" ry="3.5" fill="#FFC9D6"/>' +
+  '<path d="M59 74.5c0-2 2.2-3 5-3s5 1 5 3c0 2-2.4 3.8-5 3.8s-5-1.8-5-3.8z" fill="#1E2430"/><path d="M64 78.5v3M64 81.5c-2 2.4-5 2.6-7 1M64 81.5c2 2.4 5 2.6 7 1" stroke="#1E2430" stroke-width="2" fill="none" stroke-linecap="round"/></g>' +
+  '<g class="wf-sp-waffle"><g transform="translate(64 101) rotate(-8)"><rect x="-17" y="-11" width="34" height="22" rx="5" fill="#F2B544"/><rect x="-17" y="-11" width="34" height="22" rx="5" fill="none" stroke="#C98A1E" stroke-width="2"/><path d="M-8.5 -10v20M0 -10v20M8.5 -10v20M-16 -3.7h32M-16 3.7h32" stroke="#C98A1E" stroke-width="2"/></g></g>' +
+  '<g class="wf-sp-body"><ellipse cx="44" cy="98" rx="9" ry="6" fill="#fff" stroke="#E3EAF2" stroke-width="1.5"/><ellipse cx="84" cy="98" rx="9" ry="6" fill="#fff" stroke="#E3EAF2" stroke-width="1.5"/></g></svg>';
+let splashAt = 0, splashEl = null;
+function splashShow(sub, line){
+  try { if (sessionStorage.getItem('wf.splash.' + location.pathname)) return; } catch(e){}
+  const burst = ['#FFC81E','#fff','#8BC0FF'].map((c, i) => [0,30,60,90,120,150,180,210,240,270,300,330].filter((a, j) => j % 3 === i).map(a => '<i style="--a:' + a + 'deg;--d:' + (90 + (a / 30 % 3) * 40) + 'px;background:' + c + ';border-radius:' + (a % 60 ? '50%' : '3px') + '"></i>').join('')).join('');
+  splashEl = document.createElement('div'); splashEl.id = 'splash'; splashEl.className = 'sp2 wf-sp'; splashEl.setAttribute('aria-hidden', 'true');
+  splashEl.innerHTML = '<div class="ob-ibg"></div><div class="ob-ibox"><div class="ob-burst">' + burst + '</div>' + SPLASH_SEAL +
+    '<h1 class="wf-sp-name">하프물범 와플가게</h1>' + (sub ? '<span class="ob-by">' + esc(sub) + '</span>' : '') + '<p>' + esc(line || '갓 구운 와플, 줄은 폰이 대신 서요') + '</p></div><div class="ob-credit">1학년 5반</div>';
+  document.body.appendChild(splashEl); splashAt = Date.now();
+  splashEl.addEventListener('click', () => splashHide(true));
+  setTimeout(() => splashHide(), 6500);
+}
+function splashHide(now){
+  const el = splashEl; if (!el || el.dataset.out) return;
+  el.dataset.out = '1'; try { sessionStorage.setItem('wf.splash.' + location.pathname, '1'); } catch(e){}
+  const wait = now ? 0 : Math.max(0, 2400 - (Date.now() - splashAt));
+  setTimeout(() => { el.classList.add('out'); document.body.classList.add('enter'); setTimeout(() => { el.remove(); }, 800); setTimeout(() => document.body.classList.remove('enter'), 2000); }, wait);
+}
+/* 시작 화면 없이 들어올 때도 카드가 차례로 올라와요 */
+function enterOnce(){ if (splashEl) return; document.body.classList.add('enter'); setTimeout(() => document.body.classList.remove('enter'), 1600); }
+
 /* ---------- 새 버전 자동 확인 ---------- */
 (function(){
   if (!/^https?:/.test(location.protocol)) return;
@@ -309,6 +341,6 @@ themeApply(store.get('theme', 'auto'));
 })();
 
 g.WF = {WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
-  derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail,
+  derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail, splashShow, splashHide,
   SEAL, hdrHtml, conn, onConn, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
 })(window);
