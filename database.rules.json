@@ -81,6 +81,18 @@
             ".validate": "newData.hasChildren(['name','score']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 99999"
           }
         }
+      },
+      "coupons": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['name','used']) && newData.child('name').isString() && newData.child('name').val().length <= 12"
+        }
+      },
+      "reviews": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['mood']) && newData.child('mood').isNumber() && newData.child('mood').val() >= 1 && newData.child('mood').val() <= 5 && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 60))"
+        }
       }
     }
   }

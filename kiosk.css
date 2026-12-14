@@ -130,3 +130,20 @@ body.kiosk .hdr-actions{gap:8px}
 body.kiosk .k-full:has(.k-receipt){flex-direction:row;gap:clamp(20px,5vw,60px);flex-wrap:wrap}
 @media (orientation:portrait){body.kiosk .k-full:has(.k-receipt){flex-direction:column}}
 .k-pay .ka-btn{width:min(300px,40vw)}@media (orientation:portrait){.k-pay .ka-btn{width:min(420px,80vw)}}
+/* 타임세일·옵션·재고·예상 시간 */
+.k-sale{margin:0 22px 12px;border-radius:16px;padding:10px 16px;background:linear-gradient(90deg,#FF5A5F,#FF8A3D);color:#fff;font-weight:900;text-align:center;animation:salepulse 1.6s ease-in-out infinite}
+.k-sale.big{margin:0 auto;font-size:1.3rem;max-width:760px;width:100%}
+@keyframes salepulse{50%{filter:brightness(1.12)}}
+@media (orientation:portrait){.k-sale{margin:0 16px 10px}}
+.ki-price s{color:var(--muted);font-weight:600;font-size:.85em}
+.ki-tag.low{left:auto;right:8px;top:auto;bottom:8px;background:var(--busy-s)}
+.kopt{display:block;font-weight:600;color:var(--brand-text);font-size:.78rem}
+.kp-h{font-weight:800;margin:4px 0 8px}
+.kp-h small{color:var(--muted);font-weight:600}
+.kp-opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:6px}
+.kp-opt{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-radius:14px;padding:14px;background:var(--bg);font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 2px transparent}
+.kp-opt b{color:var(--brand-text)}
+.kp-opt[aria-pressed=true]{background:var(--brand-soft);box-shadow:inset 0 0 0 2px var(--brand)}
+.kp-opt[aria-pressed=true]::before{content:"✓";color:var(--brand);font-weight:900}
+.kp-low{color:var(--busy);font-weight:800;text-align:center;margin:6px 0}
+.kr-eta{text-align:center;background:var(--brand-soft);color:var(--brand-text);border-radius:14px;padding:10px;font-weight:700}

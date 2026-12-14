@@ -13,15 +13,15 @@
 <meta name="apple-mobile-web-app-title" content="와플 전광판">
 <link rel="manifest" href="manifest-board.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=8">
-<link rel="stylesheet" href="nowa.css?v=8">
-<link rel="stylesheet" href="wf.css?v=8">
+<link rel="stylesheet" href="tossface.css?v=9">
+<link rel="stylesheet" href="nowa.css?v=9">
+<link rel="stylesheet" href="wf.css?v=9">
 </head>
 <body class="board">
 <div id="tv" aria-label="전광판"><p class="empty">불러오는 중…</p></div>
 <script src="config.js"></script>
 <script>window.WF_AUTO_RELOAD = true;</script>
-<script src="wf.js?v=8"></script>
+<script src="wf.js?v=9"></script>
 <script>
 (function(){
 'use strict';
@@ -39,14 +39,14 @@ function render(){
   const called = D.S.called.slice().sort((a, b) => (a.calledAt || 0) - (b.calledAt || 0));
   const cooking = D.O.cooking.concat(D.O.unpaid).sort((a, b) => a.no - b.no);
   const top = '<div class="tv-top"><h2><span class="tvlogo">' + SEAL + '</span>' + esc(s.name) + '<span class="tv-ev">' + esc(s.cls) + '</span></h2><div class="tv-side">' +
-    (Data.mode === 'demo' ? '<span class="pill demo">데모 데이터</span>' : '') + '<span class="tv-status' + (conn.online ? '' : ' off') + '"><i></i><span id="clk">' + clock() + ' 기준</span></span></div></div>' +
+    (Data.mode === 'demo' ? '<span class="pill demo">데모 데이터</span>' : '') + (D.rv && D.rv.length ? '<span class="tv-rv">' + ((WF.MOODS.find(m => m.v === Math.round(D.rv.reduce((t, r) => t + (+r.mood || 0), 0) / D.rv.length)) || {}).e || '') + ' 후기 ' + (D.rv.reduce((t, r) => t + (+r.mood || 0), 0) / D.rv.length).toFixed(1) + ' (' + D.rv.length + ')</span>' : '') + (D.saleOff ? '<span class="tv-sale">⏰ 타임세일 −' + WF.won(D.saleOff) + '</span>' : '') + '<span class="tv-status' + (conn.online ? '' : ' off') + '"><i></i><span id="clk">' + clock() + ' 기준</span></span></div></div>' +
     (s.notice ? '<div class="tv-notice" role="status"><span aria-hidden="true">📢</span><span>' + esc(s.notice) + '</span></div>' : '');
   let body;
   if (s.status === 'closed') body = '<div class="empty"><img src="seal.svg" alt="" width="180" height="180"><h2 style="font-size:2.4rem">오늘 영업이 끝났어요</h2><p style="font-size:1.3rem">와 주셔서 고마워요!</p></div>';
   else body = '<div class="tvb">' +
     '<section class="tv-card c3"><div class="tv-head"><div class="tv-id"><span class="tile">' + WF.ico('🧇') + '</span><div class="n">나왔어요! 카운터에서 받아 가세요</div></div><span class="chip ok">' + ready.length + '개</span></div>' +
       (ready.length ? '<div class="ready-nums">' + ready.map(o => '<b class="' + (fresh['o' + o.id + ':' + (o.readyAt || 0)] ? 'new' : '') + '">' + o.no + '</b>').join('') + '</div>' : '<p class="tv-sub">다 되면 여기에 주문 번호가 떠요</p>') +
-      (cooking.length ? '<p class="tv-sub" style="margin-top:6px">만드는 중</p><div class="cook-nums">' + cooking.map(o => '<span>' + o.no + '</span>').join('') + '</div>' : '') + '</section>' +
+      (cooking.length ? '<p class="tv-sub" style="margin-top:6px">만드는 중</p><div class="cook-nums">' + cooking.map(o => '<span>' + o.no + (o.status === 'cooking' ? ' <small>약 ' + D.eta(o) + '분</small>' : '') + '</span>').join('') + '</div>' : '') + '</section>' +
     '<section class="tv-card c6"><div class="tv-head"><div class="tv-id"><span class="tile">' + WF.ico('🪑') + '</span><div class="n">자리 호출</div></div><span class="chip ' + (D.seatOpen ? 'ok' : 'off') + '">' + (D.seatOpen ? '줄서기 받는 중' : '줄서기 쉬는 중') + '</span></div>' +
       (called.length ? '<div class="seat-nums">' + called.map(t => '<b>#' + t.no + '<small>' + esc(t.name) + '</small></b>').join('') + '</div>' : '<p class="tv-sub">호출된 팀이 없어요</p>') +
       '<div class="tv-wait"><div><b>' + D.S.waiting.length + '팀</b><span>기다리는 중</span></div><div><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b><span>새로 줄 서면</span></div></div>' +
@@ -54,21 +54,33 @@ function render(){
       (D.seatOpen && qr ? '<div class="tv-joinqr"><div class="q">' + qr + '</div><p>QR 찍고 바로 줄서기<small>차례가 되면 폰이 울려요 · 음식은 키오스크에서 주문</small></p></div>' : '') + '</section></div>';
   tv.innerHTML = top + body;
 }
+/* 음성 호출 (기기 한국어 음성) — 두 번 또박또박 */
+function say(text){
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const v = speechSynthesis.getVoices().find(x => /ko/i.test(x.lang));
+    for (let i = 0; i < 2; i++){ const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.95; if (v) u.voice = v; speechSynthesis.speak(u); }
+  } catch(e){}
+}
 function detect(){
   const rk = D.O.ready.map(o => 'o' + o.id + ':' + (o.readyAt || 0)), ck = D.S.called.map(t => 's' + t.id);
   if (seenReady){
     const nr = rk.filter(k => seenReady.indexOf(k) < 0), nc = ck.filter(k => seenCall.indexOf(k) < 0);
     nr.forEach(k => { fresh[k] = 1; setTimeout(() => { delete fresh[k]; }, 5000); });
     if (sound){ if (nr.length) beep([1046, 1318, 1568], 0.35); else if (nc.length) beep([784, 988], 0.3); }
+    if (sound && D.shop.voice !== false){
+      D.O.ready.filter(o => nr.indexOf('o' + o.id + ':' + (o.readyAt || 0)) >= 0).forEach(o => say(o.no + '번 손님, 와플 나왔어요. 카운터에서 받아 가세요.'));
+      D.S.called.filter(t => nc.indexOf('s' + t.id) >= 0).forEach(t => say(t.no + '번 ' + t.name + '님, 자리가 났어요.'));
+    }
   }
   seenReady = rk; seenCall = ck;
 }
 onConn(render);
-WF.boot(s => { D = derive(s.shop, s.menu, s.seats, s.orders); D.kings = [['catch','🧇 받기'],['stack','🥞 쌓기'],['jump','🦭 점프']].map(([k, n]) => { const l = Object.keys((s.scores || {})[k] || {}).map(id => s.scores[k][id]).sort((a, b) => b.score - a.score || (a.at || 0) - (b.at || 0)); return l[0] ? [n, l[0]] : null; }).filter(Boolean); detect(); render(); });
+WF.boot(s => { D = derive(s.shop, s.menu, s.seats, s.orders); D.rv = s.reviews || []; D.kings = WF.kings(s.scores).map(k => [k.label, k.top]); detect(); render(); });
 setInterval(() => { const c = $('#clk'); if (c) c.textContent = clock() + ' 기준'; }, 15000);
 window.addEventListener('orientationchange', () => setTimeout(render, 200));
-const tap = document.createElement('div'); tap.className = 'tvtap'; tap.textContent = '🔈 화면을 한 번 눌러 소리 켜기'; document.body.appendChild(tap);
-document.addEventListener('click', () => { sound = true; WF.unlockAudio(); beep([880], 0.15); tap.remove(); try { document.documentElement.requestFullscreen().catch(() => {}); } catch(e){} });
+const tap = document.createElement('div'); tap.className = 'tvtap'; tap.textContent = '🔈 화면을 한 번 눌러 소리·음성 켜기'; document.body.appendChild(tap);
+document.addEventListener('click', () => { if (!sound) say('음성 호출을 켰어요.'); sound = true; WF.unlockAudio(); beep([880], 0.15); tap.remove(); try { document.documentElement.requestFullscreen().catch(() => {}); } catch(e){} });
 })();
 </script>
 </body>

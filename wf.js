@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '8';
+const WV = '9';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -57,13 +57,17 @@ const SHOP_DEFAULT = {
   tables:4, avgMin:10,      // 테이블 수, 한 팀 평균 이용 시간(분)
   payCash:true, payBank:false, bank:'',
   payFirst:true,            // 결제 확인 뒤에 만들기
-  notice:''
+  notice:'',
+  cookMin:3, cookSlots:2,   // 와플 한 판 굽는 시간(분), 한 번에 굽는 판 수 → 예상 시간 계산
+  saleOn:false, sale:500,   // 타임세일: 메뉴마다 깎아 주는 금액(원)
+  voice:true,               // 전광판 음성 호출
+  reward:'토핑 하나 무료'     // 게임 1등 쿠폰 내용
 };
 const MENU_DEFAULT = [
-  {name:'플레인 와플', emoji:'🧇', price:2000, cat:'와플', desc:'버터와 시럽', sort:1},
-  {name:'초코 와플', emoji:'🍫', price:2500, cat:'와플', desc:'초코 소스 듬뿍', sort:2},
-  {name:'딸기 와플', emoji:'🍓', price:3000, cat:'와플', desc:'딸기잼과 생크림', sort:3},
-  {name:'아이스크림 와플', emoji:'🍨', price:3500, cat:'와플', desc:'바닐라 아이스크림 한 스쿱', sort:4},
+  {name:'플레인 와플', emoji:'🧇', price:2000, cat:'와플', desc:'버터와 시럽', sort:1, opts:[{n:'생크림 추가', p:500}, {n:'시럽 많이', p:0}]},
+  {name:'초코 와플', emoji:'🍫', price:2500, cat:'와플', desc:'초코 소스 듬뿍', sort:2, opts:[{n:'생크림 추가', p:500}, {n:'초코칩 추가', p:300}]},
+  {name:'딸기 와플', emoji:'🍓', price:3000, cat:'와플', desc:'딸기잼과 생크림', sort:3, opts:[{n:'생크림 추가', p:500}]},
+  {name:'아이스크림 와플', emoji:'🍨', price:3500, cat:'와플', desc:'바닐라 아이스크림 한 스쿱', sort:4, opts:[{n:'아이스크림 한 스쿱 더', p:1000}]},
   {name:'아이스티', emoji:'🧊', price:1500, cat:'음료', desc:'복숭아 아이스티', sort:5},
   {name:'핫초코', emoji:'☕', price:1500, cat:'음료', desc:'따뜻한 코코아', sort:6}
 ];
@@ -87,9 +91,28 @@ function derive(shop, menu, seats, orders){
   const sales = {total:paid.reduce((s, o) => s + (+o.total || 0), 0), orders:paid.length, items:{}};
   paid.forEach(o => (o.items || []).forEach(it => { sales.items[it.name] = (sales.items[it.name] || 0) + (+it.qty || 0); }));
   const cookCount = {};
-  O.cooking.forEach(o => (o.items || []).forEach(it => { cookCount[it.name] = (cookCount[it.name] || 0) + (+it.qty || 0); }));
+  O.cooking.forEach(o => (o.items || []).forEach(it => { const k = it.name + (it.opts && it.opts.length ? ' (' + it.opts.join(', ') + ')' : ''); cookCount[k] = (cookCount[k] || 0) + (+it.qty || 0); }));
+  const saleOff = shop.saleOn ? Math.max(0, +shop.sale || 0) : 0;
+  const M = menu.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0) || String(a.name).localeCompare(String(b.name), 'ko')).map(m => Object.assign({}, m, {
+    eff:Math.max(0, (+m.price || 0) - saleOff),                                   // 타임세일이 적용된 값
+    out:!!m.soldOut || (m.stock != null && m.stock !== '' && +m.stock <= 0),       // 품절(직접 끔 또는 재고 0)
+    low:m.stock != null && m.stock !== '' && +m.stock > 0 && +m.stock <= 10,       // 재고 10개 이하
+    cook:m.cook != null ? !!m.cook : (m.cat || '') === '와플',                      // 굽는 메뉴인지 (예상 시간 계산)
+    opts:Array.isArray(m.opts) ? m.opts : []
+  }));
+  const cookSet = {}; M.forEach(m => { cookSet[m.id] = m.cook; });
+  const slots = Math.max(1, +shop.cookSlots || 1), cookMin = Math.max(0.5, +shop.cookMin || 3);
+  const units = o => (o.items || []).reduce((s, it) => s + (cookSet[it.id] === false ? 0 : (cookSet[it.id] == null && !/와플/.test(it.name) ? 0 : (+it.qty || 0))), 0);
+  // 주문 예상 시간: 앞에 있는 (결제 대기·만드는 중) 주문의 와플 수를 더해서 굽는 판 수로 나눠요
+  const eta = o => {
+    if (!o || o.status === 'ready' || o.status === 'done' || o.status === 'cancelled') return 0;
+    let u = 0; for (const x of O.unpaid.concat(O.cooking).sort(bySeq)){ u += units(x); if (x.id === o.id) break; }
+    if (!units(o)) return 1;
+    return Math.max(1, Math.round(Math.ceil(u / slots) * cookMin));
+  };
+  const etaNew = n => Math.max(1, Math.round(Math.ceil((O.unpaid.concat(O.cooking).reduce((s, x) => s + units(x), 0) + (n || 1)) / slots) * cookMin));
   return {
-    shop, menu:menu.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0) || String(a.name).localeCompare(String(b.name), 'ko')),
+    shop, menu:M, eta, etaNew, saleOff,
     S, O, tables, avg, waitFor, waitMin:waitFor(S.waiting.length), nowNo:lastCalled ? lastCalled.no : null, sales, cookCount,
     seatOpen:shop.status === 'open' && shop.seatOpen !== false,
     orderOpen:shop.status === 'open' && shop.orderOpen !== false
@@ -117,7 +140,7 @@ function firebaseData(){
       db = g.firebase.database();
     },
     watch(cb, err){
-      const r = R(); const f = s => { const v = s.val() || {}; cb({shop:v.shop || null, menu:toList(v.menu), seats:toList(v.seats), orders:toList(v.orders), scores:v.scores || {}, pin:v.pin || null, hasPin:!!v.pin}); };
+      const r = R(); const f = s => { const v = s.val() || {}; cb({shop:v.shop || null, menu:toList(v.menu), seats:toList(v.seats), orders:toList(v.orders), scores:v.scores || {}, coupons:v.coupons || {}, reviews:toList(v.reviews), pin:v.pin || null, hasPin:!!v.pin}); };
       r.on('value', f, err); return () => r.off('value', f);
     },
     onConnection(cb){ const r = db.ref('.info/connected'); const f = s => cb(!!s.val()); r.on('value', f); return () => r.off('value', f); },
@@ -133,7 +156,20 @@ function firebaseData(){
     async addOrder(data){ const no = await this.next('order'); const ref = R('orders').push(); await ref.set(Object.assign({}, data, {no, createdAt:TS()})); return {id:ref.key, no}; },
     async upSeat(id, p){ await R('seats/' + id).update(p); },
     async upOrder(id, p){ await R('orders/' + id).update(p); },
-    async reset(o){ const up = {seats:null, orders:null, counters:null, scores:null}; if (o && o.menu) up.menu = null; await R().update(up); },
+    async reset(o){ const up = {seats:null, orders:null, counters:null, scores:null, coupons:null, reviews:null}; if (o && o.menu) up.menu = null; await R().update(up); },
+    async takeStock(items){ // 재고가 정해진 메뉴만 줄여요. 모자라면 실패
+      const need = {}; items.forEach(i => { need[i.id] = (need[i.id] || 0) + i.qty; });
+      const done = [];
+      for (const id of Object.keys(need)){
+        const r = await R('menu/' + id + '/stock').transaction(cur => { if (cur == null || cur === '') return; if (+cur < need[id]) return; return +cur - need[id]; });
+        if (r.snapshot.val() != null && r.snapshot.val() !== '' && !r.committed){ for (const d of done) await R('menu/' + d + '/stock').transaction(c => c == null ? c : +c + need[d]); throw new Error('stock'); }
+        if (r.committed) done.push(id);
+      }
+    },
+    async putStock(items){ const need = {}; items.forEach(i => { need[i.id] = (need[i.id] || 0) + i.qty; }); for (const id of Object.keys(need)) await R('menu/' + id + '/stock').transaction(c => (c == null || c === '') ? undefined : +c + need[id]); },
+    async giveCoupon(id, d){ await R('coupons/' + id).set(Object.assign({}, d, {used:false, at:TS()})); },
+    async useCoupon(id){ await R('coupons/' + id).update({used:true, usedAt:TS()}); },
+    async addReview(id, d){ await R('reviews/' + id).set(Object.assign({}, d, {at:TS()})); },
     async saveScore(game, id, d){ if (!id) return; await R('scores/' + game + '/' + id).transaction(cur => (!cur || (+cur.score || 0) < d.score) ? {name:d.name, score:d.score, at:TS()} : (cur.name !== d.name ? Object.assign({}, cur, {name:d.name}) : undefined)); },
     async topScores(game, n){ const s = await R('scores/' + game).orderByChild('score').limitToLast(n).once('value'); return toList(s.val()).sort((a, b) => b.score - a.score || (a.at || 0) - (b.at || 0)); }
   };
@@ -144,7 +180,7 @@ function demoData(){
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
   const id = () => 'd' + Math.random().toString(36).slice(2, 9) + now().toString(36).slice(-3);
-  const snap = () => ({shop:st.shop, menu:toList(st.menu), seats:toList(st.seats), orders:toList(st.orders), scores:st.scores || {}, pin:st.pin || null, hasPin:!!st.pin});
+  const snap = () => ({shop:st.shop, menu:toList(st.menu), seats:toList(st.seats), orders:toList(st.orders), scores:st.scores || {}, coupons:st.coupons || {}, reviews:toList(st.reviews || {}), pin:st.pin || null, hasPin:!!st.pin});
   const emit = () => { save(); const s = snap(); subs.forEach(f => { try { f(s); } catch(e){ console.error(e); } }); };
   function init(){
     st = load();
@@ -173,7 +209,14 @@ function demoData(){
     async addOrder(data){ const no = await this.next('order'); const i = id(); st.orders[i] = Object.assign({}, data, {no, createdAt:now()}); emit(); return {id:i, no}; },
     async upSeat(i, p){ sync(); if (st.seats[i]) st.seats[i] = Object.assign({}, st.seats[i], p); emit(); },
     async upOrder(i, p){ sync(); if (st.orders[i]) st.orders[i] = Object.assign({}, st.orders[i], p); emit(); },
-    async reset(o){ sync(); st.seats = {}; st.orders = {}; st.counters = {}; st.scores = {}; if (o && o.menu) st.menu = {}; emit(); },
+    async reset(o){ sync(); st.seats = {}; st.orders = {}; st.counters = {}; st.scores = {}; st.coupons = {}; st.reviews = {}; if (o && o.menu) st.menu = {}; emit(); },
+    async takeStock(items){ sync(); const need = {}; items.forEach(i => { need[i.id] = (need[i.id] || 0) + i.qty; });
+      for (const id of Object.keys(need)){ const m = st.menu[id]; if (m && m.stock != null && m.stock !== '' && +m.stock < need[id]) throw new Error('stock'); }
+      Object.keys(need).forEach(id => { const m = st.menu[id]; if (m && m.stock != null && m.stock !== '') m.stock = +m.stock - need[id]; }); emit(); },
+    async putStock(items){ sync(); items.forEach(i => { const m = st.menu[i.id]; if (m && m.stock != null && m.stock !== '') m.stock = +m.stock + i.qty; }); emit(); },
+    async giveCoupon(id, d){ sync(); st.coupons = st.coupons || {}; st.coupons[id] = Object.assign({}, d, {used:false, at:now()}); emit(); },
+    async useCoupon(id){ sync(); if (st.coupons && st.coupons[id]){ st.coupons[id].used = true; st.coupons[id].usedAt = now(); } emit(); },
+    async addReview(id, d){ sync(); st.reviews = st.reviews || {}; st.reviews[id] = Object.assign({}, d, {at:now()}); emit(); },
     async saveScore(game, id, d){ if (!id) return; sync(); st.scores = st.scores || {}; const b = st.scores[game] = st.scores[game] || {}; const c = b[id]; if (!c || c.score < d.score) b[id] = {name:d.name, score:d.score, at:now()}; save(); emit(); },
     async topScores(game, n){ sync(); return toList((st.scores || {})[game] || {}).sort((a, b) => b.score - a.score || a.at - b.at).slice(0, n); }
   };
@@ -344,7 +387,13 @@ function enterOnce(){ if (splashEl) return; document.body.classList.add('enter')
   setTimeout(check, 5000); setInterval(check, 5 * 60 * 1000);
 })();
 
-g.WF = {WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
+const MOODS = [{v:5, e:'😍', t:'최고예요'}, {v:4, e:'😊', t:'좋아요'}, {v:3, e:'😐', t:'보통이에요'}, {v:2, e:'😕', t:'아쉬워요'}, {v:1, e:'😢', t:'별로예요'}];
+const BAD_TEXT = ['시발','씨발','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','지랄','ㅈㄹ','새끼','존나','ㅈㄴ','좆','섹스','꺼져','닥쳐','미친','쓰레기','죽어','죽인','개같','엿먹'];
+const hasBad = t => { const n = String(t || '').replace(/[\s.,!?~\-_*]/g, ''); return BAD_TEXT.some(w => n.indexOf(w) >= 0); };
+const optLabel = it => it.opts && it.opts.length ? ' (' + it.opts.join(', ') + ')' : '';
+/* 1등 찾기: 게임별 오늘의 1등 */
+function kings(scores){ return [['catch','🧇 와플 받기'],['stack','🥞 와플 쌓기'],['jump','🦭 물범 점프']].map(([k, n]) => { const b = (scores || {})[k] || {}; const l = Object.keys(b).map(id => Object.assign({id}, b[id])).sort((a, c) => c.score - a.score || (a.at || 0) - (c.at || 0)); return l[0] ? {game:k, label:n, top:l[0]} : null; }).filter(Boolean); }
+g.WF = {MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
   derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail, splashShow, splashHide,
   SEAL, hdrHtml, conn, onConn, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
 })(window);

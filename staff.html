@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 운영자">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=8">
-<link rel="stylesheet" href="nowa.css?v=8">
-<link rel="stylesheet" href="wf.css?v=8">
+<link rel="stylesheet" href="tossface.css?v=9">
+<link rel="stylesheet" href="nowa.css?v=9">
+<link rel="stylesheet" href="wf.css?v=9">
 </head>
 <body class="op">
 <div class="wrap">
@@ -25,7 +25,7 @@
 </div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=8"></script>
+<script src="wf.js?v=9"></script>
 <script>
 (function(){
 'use strict';
@@ -78,14 +78,15 @@ function orderCard(o){
   if (o.status === 'cooking') acts = (o.paid ? '' : '<button class="btn ghost sm" data-act="paidonly" data-id="' + o.id + '">결제 확인</button>') + '<button class="btn sm" data-act="ready" data-id="' + o.id + '">다 됐어요 · 호출</button>';
   if (o.status === 'ready') acts = (o.paid ? '' : '<button class="btn ghost sm" data-act="paidonly" data-id="' + o.id + '">결제 확인</button>') + '<button class="btn sm" data-act="pickup" data-id="' + o.id + '">받아 갔어요</button><button class="btn ghost sm" data-act="recall" data-id="' + o.id + '">다시 호출</button>';
   return '<div class="oq ' + o.status + '"><div class="oh"><b>#' + o.no + '</b><small>' + (o.where === 'togo' ? '🛍️ 포장 · ' : o.where === 'here' ? '🍽️ 먹고 감 · ' : '') + hm(o.createdAt) + ' · ' + ago(o.status === 'ready' ? o.readyAt : o.createdAt) + '</small>' + pay + '</div>' +
-    '<ul>' + (o.items || []).map(it => '<li>' + ico(it.emoji) + '<span>' + esc(it.name) + '</span><em>× ' + it.qty + '</em></li>').join('') + '</ul><div class="btnrow">' + acts + '</div></div>';
+    '<ul>' + (o.items || []).map(it => '<li>' + ico(it.emoji) + '<span>' + esc(it.name) + (it.opts && it.opts.length ? '<small class="oopt">' + esc(it.opts.join(', ')) + '</small>' : '') + '</span><em>× ' + it.qty + '</em></li>').join('') + '</ul><div class="btnrow">' + acts + '</div></div>';
 }
 function ordersHtml(){
   const cc = Object.keys(D.cookCount);
+  const lows = D.menu.filter(m => m.low || (m.stock != null && m.stock !== '' && +m.stock <= 0));
   const col = (title, pill, list, empty) => '<section class="panel' + (list.length ? '' : ' empty-col') + '"><h3><span class="pill ' + pill + '">' + list.length + '</span>' + title + '</h3>' + (list.length ? list.map(orderCard).join('') : '<p class="qh">' + empty + '</p>') + '</section>';
   const all0 = !D.O.unpaid.length && !D.O.cooking.length && !D.O.ready.length;
   const done = D.O.done.slice(-6).reverse();
-  return (cc.length ? '<div class="cookline"><span class="k">지금 만들 것</span>' + cc.map(k => '<span>' + esc(k) + '<b>' + D.cookCount[k] + '</b></span>').join('') + '</div>' : '') +
+  return (lows.length ? '<div class="banner err">⚠️ 재고 ' + lows.map(m => esc(m.name) + ' ' + (+m.stock <= 0 ? '다 떨어짐' : m.stock + '개')).join(' · ') + ' <button class="textbtn" data-act="tab" data-t="menu">메뉴에서 채우기</button></div>' : '') + (cc.length ? '<div class="cookline"><span class="k">지금 만들 것</span>' + cc.map(k => '<span>' + esc(k) + '<b>' + D.cookCount[k] + '</b></span>').join('') + '</div>' : '') +
     (all0 ? '<div class="empty" style="padding:30px 16px"><img src="seal.svg" alt="" width="80" height="80"><h2>들어온 주문이 없어요</h2><p>키오스크에서 주문이 들어오면 소리로 알려 드려요.</p></div>' : '') +
     '<div class="kanban">' + col('결제 대기', 'busy', D.O.unpaid, '결제를 기다리는 주문이 없어요') + col('만드는 중', '', D.O.cooking, '만들 주문이 없어요') + col('나왔어요 · 호출 중', 'ok', D.O.ready.slice().sort((a, b) => (a.readyAt || 0) - (b.readyAt || 0)), '호출 중인 주문이 없어요') + '</div>' +
     (done.length ? '<section class="past"><h2>최근 받아 간 주문</h2><ul>' + done.map(o => '<li><span>#' + o.no + ' ' + (o.items || []).map(i => esc(i.name) + '×' + i.qty).join(', ') + '</span><span>' + won(o.total) + '</span></li>').join('') + '</ul></section>' : '');
@@ -108,7 +109,7 @@ function seatsHtml(){
 function menuHtml(){
   return '<section class="st"><div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px"><b style="font-size:1.05rem">메뉴 ' + D.menu.length + '개</b><button class="btn sm" data-act="medit" data-id="">+ 메뉴 추가</button></div>' +
     '<p class="st-h" style="margin-top:0">스위치를 끄면 키오스크에서 바로 품절로 바뀌어요. 가격은 꼭 실제 가격으로 바꿔 주세요.</p>' +
-    (D.menu.length ? '<div class="st-card">' + D.menu.map((m, i) => '<div class="st-row"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span class="tile c' + colorOf(m, i) + '" style="width:44px;height:44px">' + ico(m.emoji) + '</span><div style="min-width:0"><b>' + esc(m.name) + '</b><small>' + won(m.price) + ' · ' + esc(m.cat || '메뉴') + (m.desc ? ' · ' + esc(m.desc) : '') + '</small></div></div>' +
+    (D.menu.length ? '<div class="st-card">' + D.menu.map((m, i) => '<div class="st-row"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span class="tile c' + colorOf(m, i) + '" style="width:44px;height:44px">' + ico(m.emoji) + '</span><div style="min-width:0"><b>' + esc(m.name) + '</b><small>' + won(m.price) + ' · ' + esc(m.cat || '메뉴') + (m.stock != null && m.stock !== '' ? ' · <b class="' + (m.out ? 'stk0' : m.low ? 'stklow' : '') + '">재고 ' + m.stock + '</b>' : '') + (m.opts.length ? ' · 옵션 ' + m.opts.length + '개' : '') + (m.cook ? ' · 🔥 굽는 메뉴' : '') + '</small></div></div>' +
       '<div style="display:flex;gap:10px;align-items:center;flex:none">' + sw('soldout', !m.soldOut, m.name + ' 판매 중', ' data-id="' + m.id + '"') + '<button class="btn ghost sm" data-act="medit" data-id="' + m.id + '">고치기</button></div></div>').join('') + '</div>'
       : '<div class="empty"><p>메뉴가 없어요</p><button class="btn" data-act="seed">기본 와플 메뉴 넣기</button></div>') + '</section>';
 }
@@ -120,7 +121,10 @@ function menuSheet(id){
     '<div style="display:grid;grid-template-columns:90px 1fr;gap:10px"><div class="field"><label>그림</label><input name="emoji" maxlength="4" value="' + esc(m.emoji || '') + '" style="text-align:center;font-size:1.5rem"></div><div class="field"><label>이름</label><input name="name" maxlength="16" required value="' + esc(m.name) + '"></div></div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr 90px;gap:10px"><div class="field"><label>가격(원)</label><input name="price" type="number" inputmode="numeric" min="0" max="100000" step="100" required value="' + (+m.price || 0) + '"></div><div class="field"><label>분류</label><input name="cat" maxlength="8" value="' + esc(m.cat || '') + '" placeholder="와플, 음료"></div><div class="field"><label>순서</label><input name="sort" type="number" value="' + (+m.sort || 0) + '"></div></div>' +
     '<div class="field"><label>설명</label><input name="desc" maxlength="30" value="' + esc(m.desc || '') + '" placeholder="한 줄 설명"></div>' +
-    '<div class="sheet-foot" style="display:grid;grid-template-columns:' + (id ? 'auto ' : '') + '1fr;gap:8px">' + (id ? '<button type="button" class="btn lg danger" data-act="mdel" data-id="' + id + '">지우기</button>' : '') + '<button class="btn lg block">저장</button></div></form>', 'menu:' + (id || 'new'), 'tall');
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>재고 (비우면 무제한)</label><input name="stock" type="number" inputmode="numeric" min="0" max="9999" value="' + (m.stock != null && m.stock !== '' ? +m.stock : '') + '" placeholder="예: 50"></div>' +
+    '<div class="field"><label>예상 시간 계산</label><select name="cook"><option value="1"' + ((m.cook != null ? m.cook : (m.cat || '와플') === '와플') ? ' selected' : '') + '>🔥 굽는 메뉴</option><option value="0"' + ((m.cook != null ? !m.cook : (m.cat || '와플') !== '와플') ? ' selected' : '') + '>바로 나가는 메뉴</option></select></div></div>' +
+    '<div class="field"><label>옵션 (쉼표로 나눠요 · 값은 +원)</label><input name="opts" maxlength="120" value="' + esc((m.opts || []).map(o => o.n + (+o.p ? '+' + o.p : '')).join(', ')) + '" placeholder="예: 생크림 추가+500, 시럽 많이"></div>' +
+    '<div class="sheet-foot" style="display:grid;grid-template-columns:' + (id ? '1fr 2fr' : '1fr') + ';gap:8px">' + (id ? '<button type="button" class="btn lg danger" data-act="mdel" data-id="' + id + '">지우기</button>' : '') + '<button class="btn lg block">저장</button></div></form>', 'menu:' + (id || 'new'), 'tall');
 }
 function walkinSheet(){
   sheet = {type:'walkin', size:2};
@@ -131,6 +135,29 @@ function walkinSheet(){
 
 /* ---------- 설정 ---------- */
 function inline(id, val, ph, act, type, max){ return '<span class="st-inline"><input id="' + id + '"' + (type ? ' type="' + type + '"' : '') + ' maxlength="' + (max || 40) + '" value="' + esc(val == null ? '' : val) + '" placeholder="' + esc(ph || '') + '"><button class="btn ghost sm" data-act="' + act + '">저장</button></span>'; }
+function settleHtml(){
+  const paid = D.O.all.filter(o => o.paid && o.status !== 'cancelled'), cash = paid.filter(o => o.pay !== 'bank').reduce((t, o) => t + (+o.total || 0), 0), bank = paid.filter(o => o.pay === 'bank').reduce((t, o) => t + (+o.total || 0), 0);
+  const unpaid = D.O.all.filter(o => !o.paid && o.status !== 'cancelled');
+  const real = store.get('realCash', ''), diff = real === '' ? null : +real - cash;
+  return '<div class="stats"><div><b>' + won(cash) + '</b><span>💵 현금</span></div><div><b>' + won(bank) + '</b><span>🏦 계좌이체</span></div><div><b>' + won(cash + bank) + '</b><span>합계</span></div></div>' +
+    (unpaid.length ? '<p class="qh" style="color:var(--full)">⚠️ 아직 결제 확인 안 된 주문 ' + unpaid.length + '건 (' + won(unpaid.reduce((t, o) => t + (+o.total || 0), 0)) + ')</p>' : '') +
+    '<div class="st-row" style="padding:0"><div><b>실제로 센 현금</b><small>돈통의 현금을 세서 적어 보세요 (거스름돈 시재는 빼고)</small></div>' + inline('realCash', real, '원', 'saveReal', 'number', 7) + '</div>' +
+    (diff == null ? '' : diff === 0 ? '<p class="qh" style="color:var(--ok)">✅ 딱 맞아요!</p>' : '<p class="qh" style="color:var(--full)">' + (diff > 0 ? '현금이 ' + won(diff) + ' 더 많아요' : '현금이 ' + won(-diff) + ' 모자라요') + '</p>');
+}
+function couponHtml(){
+  const ks = WF.kings(raw.scores), cps = raw.coupons || {};
+  let h = setRow('쿠폰 내용', '', inline('reward', D.shop.reward || '토핑 하나 무료', '', 'savereward', '', 20));
+  h += ks.length ? ks.map(k => { const c = cps[k.top.id]; return setRow(k.label + ' 1등 · ' + esc(k.top.name) + ' ' + k.top.score + '점', c ? (c.used ? '✅ 쿠폰 사용함' : '🎟️ 쿠폰 줬어요 · 손님이 보여 주면 사용 처리') : '쿠폰을 주면 그 손님 폰에 쿠폰이 떠요', c ? (c.used ? '' : '<button class="btn sm" data-act="cpuse" data-id="' + esc(k.top.id) + '">사용 처리</button>') : '<button class="btn ghost sm" data-act="cpgive" data-id="' + esc(k.top.id) + '" data-n="' + esc(k.top.name) + '" data-g="' + esc(k.label) + '">쿠폰 주기</button>'); }).join('')
+    : setRow('아직 게임 기록이 없어요', '손님이 미니게임을 하면 게임별 1등이 여기 떠요', '');
+  return h;
+}
+function reviewHtml(){
+  const rv = (raw.reviews || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  if (!rv.length) return '<p class="qh" style="font-weight:500">아직 후기가 없어요. 와플을 받아 간 손님이 폰에서 남길 수 있어요.</p>';
+  const avg = rv.reduce((t, r) => t + (+r.mood || 0), 0) / rv.length;
+  return '<div class="stats"><div><b>' + ((WF.MOODS.find(m => m.v === Math.round(avg)) || {}).e || '') + ' ' + avg.toFixed(1) + '</b><span>평균 (5점 만점)</span></div><div><b>' + rv.length + '</b><span>후기</span></div></div>' +
+    '<div class="qlist">' + rv.slice(0, 6).map(r => '<div class="qi"><div class="t"><span class="te">' + ((WF.MOODS.find(m => m.v === +r.mood) || {}).e || '') + '</span><span>' + (r.text ? esc(r.text) : '<small>(한 줄 후기 없음)</small>') + '</span></div><small>' + esc(r.name || '') + '</small></div>').join('') + '</div>';
+}
 function settingsHtml(){
   const s = D.shop, sales = D.sales, it = Object.keys(sales.items).sort((a, b) => sales.items[b] - sales.items[a]);
   const L = (href, e, t, sub) => setRow(ico(e) + ' ' + t, sub, '<a class="btn ghost sm" href="' + href + '" target="_blank">열기</a>');
@@ -146,11 +173,17 @@ function settingsHtml(){
       setRow('결제 확인한 뒤에 만들기', '끄면 주문이 바로 \'만드는 중\'으로 가고, 받을 때 결제를 확인해요', sw('shopsw', s.payFirst !== false, '결제 확인한 뒤에 만들기', ' data-k="payFirst"')) + '</div>' +
     '<p class="st-h">자리</p><div class="st-card">' + setRow('테이블 수', '', inline('tables', +s.tables || 4, '', 'saveseat', 'number', 2)) + setRow('한 팀 평균 이용(분)', '예상 대기 = 앞 팀 ÷ 테이블 × 평균 시간', inline('avgMin', +s.avgMin || 10, '', 'saveseat', 'number', 2)) +
       setRow('노쇼 자동 처리', '호출하고 ' + NOSHOW_MIN + '분 안에 안 오면 (운영 화면이 열려 있을 때)', '') + '</div>' +
+    '<p class="st-h">와플 굽기 · 예상 시간</p><div class="st-card">' + setRow('와플 한 판 굽는 시간(분)', '손님 폰과 키오스크에 "약 N분 뒤" 로 보여요', inline('cookMin', +s.cookMin || 3, '', 'savecook', 'number', 2)) + setRow('한 번에 굽는 판 수', '와플 기계 수', inline('cookSlots', +s.cookSlots || 2, '', 'savecook', 'number', 2)) + '</div>' +
+    '<p class="st-h">타임세일</p><div class="st-card">' + setRow('⏰ 타임세일 켜기', '키오스크 모든 메뉴 가격이 바로 내려가요', sw('shopsw', !!s.saleOn, '타임세일', ' data-k="saleOn"')) + setRow('메뉴마다 깎아 주는 금액(원)', '', inline('sale', +s.sale || 500, '', 'savesale', 'number', 5)) + '</div>' +
+    '<p class="st-h">전광판</p><div class="st-card">' + setRow('🔊 음성 호출', '와플이 나오면 "12번 손님, 와플 나왔어요" 라고 말해요', sw('shopsw', s.voice !== false, '음성 호출', ' data-k="voice"')) + '</div>' +
     '<p class="st-h">가게 정보</p><div class="st-card">' + setRow('이름', '', inline('nm', s.name, '', 'saveinfo', '', 20)) + setRow('반', '', inline('cls', s.cls, '', 'saveinfo', '', 12)) + setRow('위치', '', inline('loc', s.loc, '예: 본관 2층 1-5반', 'saveinfo', '', 20)) + '</div>' +
     '</div><div>' +
     '<p class="st-h">오늘 매출</p><div class="panel"><div class="stats"><div><b>' + won(sales.total) + '</b><span>결제 확인된 금액</span></div><div><b>' + sales.orders + '</b><span>주문</span></div><div><b>' + D.S.done.length + '</b><span>입장 팀</span></div></div>' +
       (it.length ? '<table class="sales">' + it.map(k => '<tr><td>' + esc(k) + '</td><td>' + sales.items[k] + '개</td></tr>').join('') + '</table>' : '') + '<button class="btn ghost block" data-act="csv">주문 기록 내려받기 (CSV)</button></div>' +
-    '<p class="st-h">화면 열기</p><div class="st-card">' + L('visitor.html', '📱', '손님 줄서기', 'QR 포스터로 찍는 화면') + L('kiosk.html', '🧇', '키오스크', '태블릿·노트북에서 열고 PIN으로 켜요') + L('board.html', '📺', '전광판', 'TV·모니터에 띄워요') + L('poster.html', '🖨️', 'QR 포스터', 'A4로 뽑아 붙여요') +
+    '<p class="st-h">마감 정산</p><div class="panel">' + settleHtml() + '</div>' +
+    '<p class="st-h">미니게임 1등 쿠폰</p><div class="st-card">' + couponHtml() + '</div>' +
+    '<p class="st-h">손님 후기</p><div class="panel">' + reviewHtml() + '</div>' +
+    '<p class="st-h">화면 열기</p><div class="st-card">' + L('visitor.html', '📱', '손님 줄서기', 'QR 포스터로 찍는 화면') + L('kiosk.html', '🧇', '키오스크', '태블릿·노트북에서 열고 PIN으로 켜요') + L('kitchen.html', '🔥', '주방 화면', '굽는 사람용 · 만들 와플만 크게') + L('board.html', '📺', '전광판', 'TV·모니터에 띄워요') + L('poster.html', '🖨️', 'QR 포스터', 'A4로 뽑아 붙여요') +
       '<div class="qr-inline" id="qr"></div><p class="st-h" style="text-align:center;margin:0 0 12px">손님 줄서기 QR</p></div>' +
     '<p class="st-h">반 운영 PIN</p><div class="st-card">' + setRow(raw.hasPin ? '설정돼 있어요' : '아직 없어요', '반 친구들은 이 PIN으로 운영 화면과 키오스크를 켜요', '') + '<div class="st-row" style="padding-top:0">' + inline('newpin', '', '새 PIN (숫자 4~12자리)', 'setpin', 'password', 12) + '</div></div>' +
     '<p class="st-h">초기화</p><div class="st-card">' + setRow('주문·자리·게임 기록 지우기', '리허설 뒤 행사 전에 한 번. 번호가 1번부터 다시 시작하고 와플왕 랭킹도 지워져요. 메뉴와 설정은 그대로예요', resetAsk ? '<span class="st-two"><button class="btn sm danger" data-act="resetYes">지우기</button><button class="btn ghost sm" data-act="resetNo">취소</button></span>' : '<button class="btn ghost sm" data-act="resetAsk">지우기</button>') + '</div>' +
@@ -214,6 +247,10 @@ document.addEventListener('submit', async e => {
   }
   if (f.id === 'mform'){
     const data = {name:f.name.value.trim().slice(0, 16), emoji:f.emoji.value.trim().slice(0, 4) || '🧇', price:Math.max(0, Math.min(100000, Math.round(+f.price.value || 0))), cat:f.cat.value.trim().slice(0, 8) || '메뉴', desc:f.desc.value.trim().slice(0, 30), sort:+f.sort.value || 0};
+    data.stock = f.stock.value.trim() === '' ? null : Math.max(0, Math.min(9999, Math.round(+f.stock.value || 0)));
+    data.cook = f.cook.value === '1';
+    data.opts = f.opts.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 6).map(x => { const mm = x.match(/^(.*?)\s*\+\s*(\d+)\s*원?$/); return mm ? {n:mm[1].trim().slice(0, 14), p:Math.min(20000, +mm[2])} : {n:x.slice(0, 14), p:0}; });
+    if (data.stock != null && data.stock > 0) data.soldOut = false;
     if (!data.name){ toast('이름을 적어 주세요'); return; }
     const id = sheet && sheet.id; closeSheet(); await act(() => Data.saveMenu(id || null, data), '저장했어요');
   }
@@ -229,7 +266,7 @@ document.addEventListener('click', e => {
   if (a === 'ready' && o) act(() => Data.upOrder(id, {status:'ready', readyAt:TS()}), '#' + o.no + ' 호출했어요');
   if (a === 'recall' && o) act(() => Data.upOrder(id, {readyAt:TS(), recall:(o.recall || 0) + 1}), '#' + o.no + ' 다시 호출했어요');
   if (a === 'pickup' && o){ if (!o.paid && !confirm('#' + o.no + '은 아직 결제 확인이 안 됐어요. 그래도 받아 간 걸로 할까요?')) return; act(() => Data.upOrder(id, {status:'done', doneAt:TS()})); }
-  if (a === 'ocancel' && o){ if (!confirm('#' + o.no + ' 주문을 취소할까요?')) return; act(() => Data.upOrder(id, {status:'cancelled', endAt:TS()}), '취소했어요'); }
+  if (a === 'ocancel' && o){ if (!confirm('#' + o.no + ' 주문을 취소할까요?')) return; act(async () => { await Data.upOrder(id, {status:'cancelled', endAt:TS()}); try { await Data.putStock(o.items || []); } catch(x){} }, '취소했어요 (재고도 돌려놨어요)'); }
   if (a === 'callnext'){ const n = D.S.waiting[0]; if (n) act(() => Data.upSeat(n.id, {status:'called', calledAt:TS()}), '#' + n.no + ' ' + n.name + ' 님을 불렀어요'); }
   if (a === 'call' && t) act(() => Data.upSeat(id, {status:'called', calledAt:TS()}), '#' + t.no + '을 불렀어요');
   if (a === 'seatin' && t) act(() => Data.upSeat(id, {status:'done', endAt:TS()}));
@@ -254,6 +291,12 @@ document.addEventListener('click', e => {
     act(async () => { await Data.setPin(hashPin(p)); const a0 = store.get('staff'); if (a0 && a0.k === 'c') store.set('staff', {k:'c', h:hashPin(p), exp:a0.exp}); }, '반 PIN을 바꿨어요');
   }
   if (a === 'csv') csv();
+  if (a === 'savecook') act(() => Data.setShop({cookMin:Math.max(0.5, Math.min(30, +$('#cookMin').value || 3)), cookSlots:Math.max(1, Math.min(10, Math.round(+$('#cookSlots').value || 2)))}), '저장했어요');
+  if (a === 'savesale') act(() => Data.setShop({sale:Math.max(0, Math.min(10000, Math.round(+$('#sale').value || 0)))}), '저장했어요');
+  if (a === 'savereward') act(() => Data.setShop({reward:$('#reward').value.trim().slice(0, 20) || '토핑 하나 무료'}), '저장했어요');
+  if (a === 'saveReal'){ store.set('realCash', $('#realCash').value.trim()); render(); }
+  if (a === 'cpgive') act(() => Data.giveCoupon(id, {name:b.dataset.n, reward:D.shop.reward || '토핑 하나 무료', why:b.dataset.g + ' 1등'}), b.dataset.n + ' 님에게 쿠폰을 줬어요');
+  if (a === 'cpuse') act(() => Data.useCoupon(id), '쿠폰을 사용 처리했어요');
   if (a === 'resetAsk'){ resetAsk = true; render(); }
   if (a === 'resetNo'){ resetAsk = false; render(); }
   if (a === 'resetYes'){ resetAsk = false; act(() => Data.reset(), '주문·자리 기록을 지웠어요'); }

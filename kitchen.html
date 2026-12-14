@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하프물범 와플가게 · 주방</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon-staff.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-staff-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="와플 주방">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="tossface.css?v=9">
+<link rel="stylesheet" href="nowa.css?v=9">
+<link rel="stylesheet" href="wf.css?v=9">
+<style>
+body.op .wrap{max-width:1400px}
+.kt-sum{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 16px}
+.kt-sum span{background:var(--surface);border-radius:18px;padding:12px 16px;font-weight:800;font-size:1.15rem;box-shadow:var(--sh1)}
+.kt-sum span b{color:var(--brand-text);font-size:1.6rem;margin-left:6px}
+.kt-sum .k{background:var(--ink);color:var(--bg)}
+.kt-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}
+.kt-card{background:var(--surface);border-radius:24px;padding:18px;box-shadow:var(--sh2);display:grid;gap:12px;border-top:8px solid var(--brand)}
+.kt-card.late{border-top-color:var(--full-s)}
+.kt-card.wait{opacity:.6;border-top-color:var(--busy-s)}
+.kt-h{display:flex;align-items:baseline;gap:10px}
+.kt-h b{font-size:2.6rem;font-weight:900;letter-spacing:-.05em}
+.kt-h small{color:var(--muted);font-weight:700}
+.kt-h .pill{margin-left:auto}
+.kt-items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.kt-items li{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:800}
+.kt-items li .te{font-size:1.8rem}
+.kt-items li em{margin-left:auto;font-style:normal;font-size:1.6rem;color:var(--brand-text)}
+.kt-items li small{display:block;font-size:.95rem;color:var(--full);font-weight:800}
+.kt-card .btn{min-height:64px;font-size:1.2rem}
+@media (orientation:portrait){.kt-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="op">
+<div class="wrap">
+  <header id="hdr"></header>
+  <div id="banner"></div>
+  <main id="view" style="padding-bottom:40px"><div class="skels"><div class="skel big"></div></div></main>
+</div>
+<script src="config.js"></script>
+<script src="wf.js?v=9"></script>
+<script>
+/* 주방 화면: 굽는 사람은 이것만 보면 돼요. 만들 와플이 크게 뜨고, 다 구우면 "다 됐어요"를 눌러요. */
+(function(){
+'use strict';
+const {$, esc, store, Data, toast, beep, buzz, hashPin, derive, CFG, TS, srvNow, hdrHtml, connPill, connBanner, onConn, ico} = WF;
+let D = null, raw = null, seen = null;
+function authed(){
+  const a = store.get('staff'); if (!a || !raw || a.exp < Date.now()) return false;
+  if (a.k === 'm') return (!!CFG.masterPin && a.h === hashPin(CFG.masterPin)) || (Data.mode === 'demo' && a.h === hashPin(Data.demoPin));
+  return !!raw.pin && a.h === raw.pin;
+}
+function login(p){
+  p = String(p || '').trim(); const exp = Date.now() + 12 * 3600 * 1000;
+  if ((CFG.masterPin && p === String(CFG.masterPin)) || (Data.mode === 'demo' && p === Data.demoPin)){ store.set('staff', {k:'m', h:hashPin(p), exp}); return true; }
+  if (raw.pin && hashPin(p) === raw.pin){ store.set('staff', {k:'c', h:raw.pin, exp}); return true; }
+  return false;
+}
+const mins = t => t ? Math.max(0, Math.floor((srvNow() - t) / 60000)) : 0;
+function card(o, wait){
+  const age = mins(o.paidAt || o.createdAt), late = !wait && age >= Math.max(5, (+D.shop.cookMin || 3) * 2);
+  return '<article class="kt-card' + (late ? ' late' : '') + (wait ? ' wait' : '') + '"><div class="kt-h"><b>#' + o.no + '</b><small>' + (o.where === 'togo' ? '🛍️ 포장' : '🍽️ 먹고 감') + ' · ' + (age ? age + '분 전' : '방금') + '</small>' + (wait ? '<span class="pill busy">결제 대기</span>' : late ? '<span class="pill full">늦어지는 중</span>' : '') + '</div>' +
+    '<ul class="kt-items">' + (o.items || []).map(it => '<li>' + ico(it.emoji) + '<span>' + esc(it.name) + (it.opts && it.opts.length ? '<small>+ ' + esc(it.opts.join(', ')) + '</small>' : '') + '</span><em>× ' + it.qty + '</em></li>').join('') + '</ul>' +
+    (wait ? '' : '<button class="btn lg block" data-act="ready" data-id="' + o.id + '">다 됐어요 · 호출하기</button>') + '</article>';
+}
+function render(){
+  $('#hdr').innerHTML = hdrHtml('주방', connPill() + (authed() ? '<button class="tvbtn" data-act="logout">나가기</button>' : ''));
+  $('#banner').innerHTML = connBanner();
+  if (!D) return;
+  if (!authed()){
+    if (!$('#login')) $('#view').innerHTML = '<section class="panel" style="max-width:440px;margin:24px auto"><div class="p-head"><span class="tile">' + ico('🔥') + '</span><div><h2>주방 화면</h2><p class="sub">반 운영 PIN을 넣어 주세요.</p></div></div><form id="login"><div class="field"><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN"></div><p class="err" id="pinErr"></p><button class="btn lg block">들어가기</button></form></section>';
+    return;
+  }
+  const cc = Object.keys(D.cookCount), cook = D.O.cooking.slice().sort((a, b) => a.no - b.no), wait = D.O.unpaid.slice().sort((a, b) => a.no - b.no);
+  $('#view').innerHTML = (cc.length ? '<div class="kt-sum"><span class="k">🔥 지금 구울 것</span>' + cc.map(k => '<span>' + esc(k) + '<b>' + D.cookCount[k] + '</b></span>').join('') + '</div>' : '') +
+    (cook.length || wait.length ? '<div class="kt-grid">' + cook.map(o => card(o, false)).join('') + wait.map(o => card(o, true)).join('') + '</div>'
+      : '<div class="empty"><img src="seal.svg" alt="" width="110" height="110"><h2>구울 와플이 없어요</h2><p>새 주문이 들어오면 소리로 알려 드려요. 잠깐 쉬어요 🦭</p></div>');
+}
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'login'){ if (login($('#pin').value)){ toast('들어왔어요'); render(); } else { $('#pinErr').textContent = 'PIN이 맞지 않아요'; $('#pin').value = ''; } } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'logout'){ store.del('staff'); render(); }
+  if (b.dataset.act === 'ready'){ b.disabled = true; try { await Data.upOrder(b.dataset.id, {status:'ready', readyAt:TS()}); const o = D.O.all.find(x => x.id === b.dataset.id); toast('#' + (o ? o.no : '') + ' 호출했어요'); } catch(x){ b.disabled = false; toast('저장하지 못했어요'); } }
+});
+WF.splashShow('주방', '오늘도 바삭하게 구워 봐요');
+onConn(render);
+WF.boot(s => {
+  raw = s; D = derive(s.shop, s.menu, s.seats, s.orders);
+  const ids = D.O.cooking.map(o => o.id);
+  if (seen && authed() && ids.some(id => seen.indexOf(id) < 0)){ beep([988, 1319, 988], 0.35); buzz([200, 80, 200]); }
+  seen = ids; render();
+});
+setInterval(() => { if (D && authed() && !(document.activeElement && document.activeElement.tagName === 'INPUT')) render(); }, 30000);
+})();
+</script>
+</body>
+</html>

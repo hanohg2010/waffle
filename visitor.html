@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=8">
-<link rel="stylesheet" href="nowa.css?v=8">
-<link rel="stylesheet" href="wf.css?v=8">
+<link rel="stylesheet" href="tossface.css?v=9">
+<link rel="stylesheet" href="nowa.css?v=9">
+<link rel="stylesheet" href="wf.css?v=9">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -30,8 +30,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="wf.js?v=9"></script>
+<script src="game.js?v=9"></script>
 <script>
 (function(){
 'use strict';
@@ -117,7 +117,9 @@ let tmiI = Math.floor(Math.random() * TMI.length);
 function funHtml(seat, mine){
   const pats = store.get('pats', 0), t = TMI[tmiI % TMI.length];
   if (mine && !seat && !liveOrders().length) return '';
-  return '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><div class="funcard"><button class="petbox" data-act="pet" aria-label="물범 쓰다듬기"><img src="seal.svg" alt=""></button><div><h3>' + (seat ? '기다리는 동안 물범 쓰다듬기' : '물범 쓰다듬기') + '</h3><p>눌러 보세요! 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div></div>' +
+  const cp = raw.coupons && raw.coupons[cid];
+  const cpH = cp && !cp.used && !mine ? '<div class="coupon"><span class="te">🎟️</span><div><b>' + esc(cp.reward || '토핑 하나 무료') + '</b><small>' + esc(cp.why || '미니게임 오늘의 1등') + ' 쿠폰 · 카운터에서 이 화면을 보여 주세요</small></div></div>' : '';
+  return cpH + '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><div class="funcard"><button class="petbox" data-act="pet" aria-label="물범 쓰다듬기"><img src="seal.svg" alt=""></button><div><h3>' + (seat ? '기다리는 동안 물범 쓰다듬기' : '물범 쓰다듬기') + '</h3><p>눌러 보세요! 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div></div>' +
     '<div class="funcard tmi"><span class="te">' + t[0] + '</span><div><h3>하프물범 TMI</h3><p id="tmi">' + t[1] + '</p></div></div></div>';
 }
 function pet(btn){
@@ -145,9 +147,9 @@ function homeHtml(){
   const cta = !D.seatOpen ? '' : seat ? '<button class="btn lg block joincta" data-act="tab" data-v="mine">내 번호표 보기 (#' + seat.no + ')</button>'
     : '<button class="btn lg block joincta" data-act="joinOpen">줄서기</button>';
   const left = hero + cta + '<p class="keepon" style="margin-top:12px">🧇 음식 주문은 부스 앞 키오스크에서 해 주세요</p>' + funHtml(seat);
-  const menu = D.menu.length ? '<div class="menu-h"><b><img src="seal.svg" alt="">오늘의 메뉴</b><span>' + D.menu.filter(m => !m.soldOut).length + '가지 판매 중</span></div><div class="bgrid">' + D.menu.map((m, i) =>
-    '<div class="bcard c' + colorOf(m, i) + (m.soldOut ? ' off' : '') + '"><span class="bc-top"><span class="bc-st ' + (m.soldOut ? 'off' : 'ok') + '">' + (m.soldOut ? '품절' : '판매 중') + '</span><span class="bc-tags"></span><span class="bc-ico">' + ico(m.emoji) + '</span></span>' +
-    '<span class="bc-bot"><b class="bc-name">' + esc(m.name) + '</b><span class="bc-wait"><em class="price">' + won(m.price) + '</em><i>' + esc(m.desc || '') + '</i></span></span></div>').join('') + '</div>' : '';
+  const menu = D.menu.length ? '<div class="menu-h"><b><img src="seal.svg" alt="">오늘의 메뉴</b><span>' + D.menu.filter(m => !m.out).length + '가지 판매 중</span></div><div class="bgrid">' + D.menu.map((m, i) =>
+    '<div class="bcard c' + colorOf(m, i) + (m.out ? ' off' : '') + '"><span class="bc-top"><span class="bc-st ' + (m.out ? 'off' : 'ok') + '">' + (m.out ? '품절' : m.low ? m.stock + '개 남음' : '판매 중') + '</span><span class="bc-tags"></span><span class="bc-ico">' + ico(m.emoji) + '</span></span>' +
+    '<span class="bc-bot"><b class="bc-name">' + esc(m.name) + '</b><span class="bc-wait"><em class="price">' + (D.saleOff && m.eff < m.price ? '<s>' + won(m.price) + '</s> ' : '') + won(m.eff) + '</em><i>' + esc(m.desc || '') + '</i></span></span></div>').join('') + '</div>' : '';
   return '<div class="home-grid"><div>' + left + '</div><div>' + menu + '</div></div>';
 }
 
@@ -171,22 +173,26 @@ function seatTicket(t){
 function orderTicket(o){
   const ready = o.status === 'ready', pct = {unpaid:15, cooking:60, ready:100}[o.status] || 100;
   const st = o.status === 'unpaid' ? '<span class="t-k">결제 대기</span><span class="t-big">' + won(o.total) + '</span><span class="t-sub">' + (o.pay === 'bank' ? '이체한 뒤 카운터에 말해 주세요' : '카운터에서 내 주세요') + '</span>'
-    : o.status === 'cooking' ? '<span class="t-k">지금</span><span class="t-big">굽는 중</span><span class="t-sub">다 되면 소리로 알려 드려요</span>'
+    : o.status === 'cooking' ? '<span class="t-k">굽는 중 · 예상</span><span class="t-big">약 ' + D.eta(o) + '분</span><span class="t-sub">다 되면 소리로 알려 드려요</span>'
     : '<span class="t-go">나왔어요!</span><span class="t-sub">카운터에서 받아 가세요</span>';
   const first = (o.items || [])[0] || {};
-  return '<article class="ticket c2' + (ready ? ' called' : '') + '"><div class="t-head"><span class="tile">' + ico(first.emoji || '🧇') + '</span><div class="t-top"><span class="t-booth">와플 주문</span><span class="t-who">' + (o.items || []).map(i => esc(i.name) + ' ' + i.qty).join(', ') + '</span></div></div>' +
+  return '<article class="ticket c2' + (ready ? ' called' : '') + '"><div class="t-head"><span class="tile">' + ico(first.emoji || '🧇') + '</span><div class="t-top"><span class="t-booth">와플 주문</span><span class="t-who">' + (o.items || []).map(i => esc(i.name) + esc(WF.optLabel(i)) + ' ' + i.qty).join(', ') + '</span></div></div>' +
     '<div class="t-main"><div class="t-no"><i>주문 번호</i><b>#' + o.no + '</b></div><div class="t-state">' + st + '</div></div>' +
     '<div><div class="t-bar"><i style="width:' + pct + '%"></i><em style="left:' + pct + '%">' + ico('🧇') + '</em></div><div class="t-barlabel"><span>주문했어요</span><span>받기</span></div></div>' +
     (o.status === 'unpaid' && o.pay === 'bank' && D.shop.bank ? '<div class="t-pay">🏦 ' + esc(D.shop.bank) + '</div>' : '') +
     '<div class="t-foot"><span class="loc">합계 ' + won(o.total) + ' · ' + (o.paid ? '결제 완료' : o.pay === 'bank' ? '계좌이체' : '현금') + '</span></div></article>';
 }
+const myReview = id => (raw.reviews || []).find(r => r.id === id);
+const moodE = v => (WF.MOODS.find(m => m.v === +v) || {}).e || '';
 function mineHtml(){
   const seat = activeSeat(), orders = liveOrders();
   let h = (seat || orders.length) ? '<p class="keepon">📱 화면을 켜 두면 차례가 됐을 때 알려 드려요</p>' : '';
   if (!seat && !orders.length) h += '<div class="empty"><img src="seal.svg" alt="" width="84" height="84"><h2>아직 번호표가 없어요</h2><p>자리 줄서기를 하거나, 키오스크 영수증의 QR을 찍으면 여기에 떠요.</p>' + (D.seatOpen ? '<button class="btn" data-act="joinOpen">줄서기</button>' : '') + '</div>';
   else h += '<div class="cols-mine">' + (seat ? seatTicket(seat) : '') + orders.map(orderTicket).join('') + '</div>' + funHtml(seat, true);
+  const cp = raw.coupons && raw.coupons[cid];
+  if (cp && !cp.used) h = '<div class="coupon"><span class="te">🎟️</span><div><b>' + esc(cp.reward || '토핑 하나 무료') + '</b><small>' + esc(cp.why || '미니게임 오늘의 1등') + ' 쿠폰 · 카운터에서 이 화면을 보여 주세요</small></div></div>' + h;
   const past = mySeats().filter(t => t !== seat && t.status !== 'waiting' && t.status !== 'called').slice(0, 4).map(t => ['자리 #' + t.no, {done:'입장했어요', noshow:'호출 후 미입장', cancelled:'취소함'}[t.status] || ''])
-    .concat(myOrders().filter(o => o.status === 'done' || o.status === 'cancelled').slice(0, 4).map(o => ['주문 #' + o.no + ' · ' + won(o.total), o.status === 'done' ? '받아 갔어요' : '취소됨']));
+    .concat(myOrders().filter(o => o.status === 'done' || o.status === 'cancelled').slice(0, 4).map(o => ['주문 #' + o.no + ' · ' + won(o.total), o.status === 'done' ? (myReview(o.id) ? '받아 갔어요 <span class="mo te">' + moodE(myReview(o.id).mood) + '</span>' : '받아 갔어요 <button class="revbtn" data-act="review" data-id="' + esc(o.id) + '">후기 남기기</button>') : '취소됨']));
   if (past.length) h += '<section class="past"><h2>지난 기록</h2><ul>' + past.map(p => '<li><span>' + esc(p[0]) + '</span><span>' + p[1] + '</span></li>').join('') + '</ul></section>';
   return h;
 }
@@ -226,6 +232,9 @@ function paintSheet(){
       '<div class="sheet-foot"><button class="btn lg block" data-act="toMine">내 번호표 보기</button></div>', 'done:0', 'tall');
   } else if (s.type === 'cancel'){
     sheetPut(sheetHead('줄서기를 취소할까요?') + '<p class="sub">#' + s.no + ' 번호표가 사라지고, 다시 줄 서면 맨 뒤로 가요.</p><div class="sheet-foot" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn lg ghost" data-act="closeSheet">아니요</button><button class="btn lg danger" data-act="cancelYes">취소할게요</button></div>', 'cancel');
+  } else if (s.type === 'review'){
+    sheetPut(sheetHead('와플 어땠어요?', '🧇') + '<p class="sub">주문 #' + esc(s.no) + ' · 남겨 주신 후기는 1학년 5반이 함께 봐요.</p><div class="moods">' + WF.MOODS.map(m => '<button data-act="mood" data-v="' + m.v + '" aria-pressed="' + (s.mood === m.v) + '"><span class="te">' + m.e + '</span>' + m.t + '</button>').join('') + '</div>' +
+      '<div class="field"><input id="revText" maxlength="60" placeholder="한 줄 후기 (안 써도 돼요)" value="' + esc(s.text || '') + '"></div><p class="err" id="revErr"></p><div class="sheet-foot"><button class="btn lg block" data-act="revSend"' + (s.mood ? '' : ' disabled') + '>후기 남기기</button></div>', 'review:' + s.id, 'tall');
   } else if (s.type === 'me'){
     sheetPut(sheetHead('내 이름') + '<form id="meForm" autocomplete="off"><div class="field"><input id="me" maxlength="5" placeholder="예: 김노와" value="' + esc(getMe()) + '" aria-label="이름"></div><p class="err" id="meErr"></p><div class="sheet-foot"><button class="btn lg block">저장</button></div></form>', 'me');
     setTimeout(() => { const i = $('#me'); if (i) i.focus(); }, 250);
@@ -285,6 +294,14 @@ document.addEventListener('click', async e => {
   else if (a === 'cancelAsk'){ const t = activeSeat(); if (t){ S.sheet = {type:'cancel', id:t.id, no:t.no}; paintSheet(); } }
   else if (a === 'cancelYes'){ const id = S.sheet && S.sheet.id; S.sheet = null; paintSheet(); try { await Data.upSeat(id, {status:'cancelled', endAt:WF.TS()}); toast('줄서기를 취소했어요'); } catch(x){ toast('취소하지 못했어요. 다시 눌러 주세요'); } }
   else if (a === 'pet') pet(b);
+  else if (a === 'review'){ const o = raw.orders.find(x => x.id === b.dataset.id); if (o){ S.sheet = {type:'review', id:o.id, no:o.no, mood:0, text:''}; paintSheet(); } }
+  else if (a === 'mood' && S.sheet){ S.sheet.mood = +b.dataset.v; const t = $('#revText'); if (t) S.sheet.text = t.value; paintSheet(); }
+  else if (a === 'revSend' && S.sheet && S.sheet.mood){
+    const text = ($('#revText').value || '').trim().slice(0, 60);
+    if (WF.hasBad(text)){ $('#revErr').textContent = '바르고 고운 말로 남겨 주세요'; return; }
+    const sh = S.sheet; S.sheet = null; paintSheet();
+    try { await Data.addReview(sh.id, {mood:sh.mood, text, name:getMe() || ''}); toast('고마워요! 후기를 남겼어요 💙'); confetti(24); } catch(x){ toast('후기를 남기지 못했어요. 잠시 뒤 다시 해 주세요'); }
+  }
   else if (a === 'game'){ if (!getMe()){ S.sheet = {type:'me'}; paintSheet(); toast('랭킹에 올릴 이름을 먼저 정해 주세요'); return; } WFGame.open({cid, name:getMe, onClose:() => { lastHtml = ''; render(); }}); }
   else if (a === 'meEdit'){ S.sheet = {type:'me'}; paintSheet(); }
   else if (a === 'setSound'){ S.sound = !S.sound; store.set('sound', S.sound); render(); if (S.sound) beep([880]); }

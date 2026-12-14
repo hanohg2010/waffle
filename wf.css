@@ -353,3 +353,20 @@ body.gaming{overflow:hidden}
 .gm-pb{flex:none;font-size:.78rem;font-weight:800;color:var(--brand-text);background:var(--brand-soft);border-radius:999px;padding:4px 10px}
 .gm-sub{font-weight:800;color:var(--muted)!important;margin:0!important}
 @media (orientation:landscape) and (min-width:700px){.gm-stage{max-width:620px;width:100%;margin:0 auto}.gm-pad{max-width:620px;width:100%;margin:0 auto}}
+/* 쿠폰·후기·주문 옵션·재고 표시 */
+.coupon{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:16px;border-radius:20px;background:repeating-linear-gradient(135deg,#FFF4D6 0 14px,#FFEBB8 14px 28px);border:2px dashed #E0A93A;color:#5A3A00;animation:pop .5s var(--spring) both}
+.coupon .te{font-size:2.2rem}
+.coupon b{display:block;font-size:1.1rem}
+.coupon small{font-weight:600;font-size:.82rem}
+.revbtn{border:0;background:var(--brand-soft);color:var(--brand-text);font-weight:800;border-radius:999px;padding:4px 10px;font-size:.8rem;margin-left:6px}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.moods button{border:0;background:var(--bg);border-radius:16px;padding:10px 2px;display:grid;justify-items:center;gap:4px;font-size:.72rem;font-weight:700;color:var(--muted)}
+.moods button .te{font-size:1.9rem}
+.moods button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-text);box-shadow:inset 0 0 0 2px var(--brand)}
+.oopt{display:block;font-size:.8rem;color:var(--full);font-weight:700}
+.stklow{color:var(--busy)}.stk0{color:var(--full)}
+.bc-wait em.price s{color:var(--muted);font-weight:600;margin-right:2px}
+.tv-rv,.tv-sale{font-weight:800;font-size:clamp(.9rem,1.8vmin,1.3rem);border-radius:999px;padding:4px 12px;background:var(--surface)}
+.tv-sale{background:#FF5A5F;color:#fff}
+.cook-nums span small{font-size:.65em;color:var(--muted);font-weight:700}
+.sheet-foot[style*="grid"]::before{display:none}
