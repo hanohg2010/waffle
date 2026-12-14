@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하프물범 와플가게 · 운영</title>
+<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-staff.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-staff-180.png">
+<link rel="manifest" href="manifest-staff.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="와플 운영자">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="tossface.css?v=4">
+<link rel="stylesheet" href="nowa.css?v=4">
+<link rel="stylesheet" href="wf.css?v=4">
+</head>
+<body class="op">
+<div class="wrap">
+  <header id="hdr"></header>
+  <div id="banner"></div>
+  <main id="view" style="padding-bottom:40px"><div class="skels"><div class="skel big"></div><div class="skel line"></div></div></main>
+</div>
+<div id="sheet"></div>
+<script src="config.js"></script>
+<script src="wf.js?v=4"></script>
+<script>
+(function(){
+'use strict';
+const {$, esc, won, store, Data, toast, beep, buzz, hashPin, qrSvg, pageUrl, derive, CFG, ORDER_TXT, NOSHOW_MIN, srvNow, TS, MENU_DEFAULT, checkName,
+  hdrHtml, connPill, connBanner, onConn, sheetPut, sheetClose, sheetHead, sw, setRow, ico, colorOf} = WF;
+let D = null, raw = null, tab = store.get('tab', 'orders'), authed = false, seen = null, autoBusy = {}, sheet = null, setupDone = false, resetAsk = false, tick = 0;
+
+/* ---------- 로그인 ---------- */
+function isAuthed(){
+  const a = store.get('staff'); if (!a || !raw || a.exp < Date.now()) return false;
+  if (a.k === 'm') return (!!CFG.masterPin && a.h === hashPin(CFG.masterPin)) || (Data.mode === 'demo' && a.h === hashPin(Data.demoPin));
+  return !!raw.pin && a.h === raw.pin;
+}
+function tryLogin(p){
+  p = String(p || '').trim(); if (!p) return false;
+  const exp = Date.now() + 12 * 3600 * 1000;
+  if ((CFG.masterPin && p === String(CFG.masterPin)) || (Data.mode === 'demo' && p === Data.demoPin)){ store.set('staff', {k:'m', h:hashPin(p), exp}); return true; }
+  if (raw.pin && hashPin(p) === raw.pin){ store.set('staff', {k:'c', h:raw.pin, exp}); return true; }
+  return false;
+}
+function firstSetup(){ // 처음 쓰는 날: 기본 가게 정보와 와플 메뉴를 넣어요
+  if (setupDone || !raw || raw.shop) return; setupDone = true;
+  Data.setShop(Object.assign({}, WF.SHOP_DEFAULT)).then(() => { if (!raw.menu.length) return Data.seedMenu(MENU_DEFAULT); }).catch(e => { setupDone = false; console.error(e); });
+}
+function loginHtml(){
+  if (!raw.pin && Data.mode !== 'demo') return '<section class="panel" style="max-width:440px;margin:24px auto"><div class="p-head"><span class="tile">' + ico('🔑') + '</span><div><h2>처음 쓰는 날이에요</h2><p class="sub">반 운영 PIN을 정해 주세요. 운영자 화면과 키오스크를 켤 때 써요. 반 운영진끼리만 알려 주세요.</p></div></div>' +
+    '<form id="firstpin"><div class="field"><label for="np1">새 PIN (숫자 4~12자리)</label><input id="np1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></div><div class="field"><label for="np2">한 번 더</label><input id="np2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></div><p class="err" id="npErr"></p><button class="btn lg block">PIN 정하고 시작하기</button></form></section>';
+  return '<section class="panel" style="max-width:440px;margin:24px auto"><div class="p-head"><span class="tile">' + ico('🔐') + '</span><div><h2>운영자 로그인</h2><p class="sub">반 운영 PIN을 넣어 주세요.</p></div></div>' +
+    '<form id="login"><div class="field"><label for="pin">PIN 번호</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"></div><p class="err" id="pinErr"></p><button class="btn lg block">로그인</button></form></section>';
+}
+
+/* ---------- 공통 ---------- */
+const ago = t => { if (!t) return ''; const m = Math.floor((srvNow() - t) / 60000); return m <= 0 ? '방금' : m + '분 전'; };
+const hm = t => { if (!t) return ''; const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function paintHeader(){
+  const st = D ? (D.shop.status === 'open' ? '<span class="pill ok">영업 중</span>' : D.shop.status === 'paused' ? '<span class="pill busy">잠시 멈춤</span>' : '<span class="pill">마감</span>') : '';
+  $('#hdr').innerHTML = hdrHtml('운영자', (authed ? st : '') + connPill() + (authed ? '<button class="tvbtn" data-act="logout">나가기</button>' : ''));
+  if (D){ const c = $('#hdrCls'); if (c) c.textContent = D.shop.cls; }
+}
+function tabsHtml(){
+  const T = [['orders', '주문', D.O.unpaid.length + D.O.cooking.length], ['seats', '자리', D.S.waiting.length], ['menu', '메뉴', 0], ['settings', '설정', 0]];
+  return '<div class="tabseg"><div class="seg" role="group" aria-label="운영 화면">' + T.map(t => '<button data-act="tab" data-t="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + (t[2] ? '<span class="n">' + t[2] + '</span>' : '') + '</button>').join('') + '</div></div>';
+}
+
+/* ---------- 주문 ---------- */
+function orderCard(o){
+  const pay = o.paid ? '<span class="pill ok">결제 완료</span>' : '<span class="pill busy">' + (o.pay === 'bank' ? '이체 확인' : '현금') + ' ' + won(o.total) + '</span>';
+  let acts = '';
+  if (o.status === 'unpaid') acts = '<button class="btn sm" data-act="paid" data-id="' + o.id + '">결제 확인 → 만들기</button><button class="btn ghost sm" data-act="ocancel" data-id="' + o.id + '">취소</button>';
+  if (o.status === 'cooking') acts = (o.paid ? '' : '<button class="btn ghost sm" data-act="paidonly" data-id="' + o.id + '">결제 확인</button>') + '<button class="btn sm" data-act="ready" data-id="' + o.id + '">다 됐어요 · 호출</button>';
+  if (o.status === 'ready') acts = (o.paid ? '' : '<button class="btn ghost sm" data-act="paidonly" data-id="' + o.id + '">결제 확인</button>') + '<button class="btn sm" data-act="pickup" data-id="' + o.id + '">받아 갔어요</button><button class="btn ghost sm" data-act="recall" data-id="' + o.id + '">다시 호출</button>';
+  return '<div class="oq ' + o.status + '"><div class="oh"><b>#' + o.no + '</b><small>' + (o.where === 'togo' ? '🛍️ 포장 · ' : o.where === 'here' ? '🍽️ 먹고 감 · ' : '') + hm(o.createdAt) + ' · ' + ago(o.status === 'ready' ? o.readyAt : o.createdAt) + '</small>' + pay + '</div>' +
+    '<ul>' + (o.items || []).map(it => '<li>' + ico(it.emoji) + '<span>' + esc(it.name) + '</span><em>× ' + it.qty + '</em></li>').join('') + '</ul><div class="btnrow">' + acts + '</div></div>';
+}
+function ordersHtml(){
+  const cc = Object.keys(D.cookCount);
+  const col = (title, pill, list, empty) => '<section class="panel' + (list.length ? '' : ' empty-col') + '"><h3><span class="pill ' + pill + '">' + list.length + '</span>' + title + '</h3>' + (list.length ? list.map(orderCard).join('') : '<p class="qh">' + empty + '</p>') + '</section>';
+  const all0 = !D.O.unpaid.length && !D.O.cooking.length && !D.O.ready.length;
+  const done = D.O.done.slice(-6).reverse();
+  return (cc.length ? '<div class="cookline"><span class="k">지금 만들 것</span>' + cc.map(k => '<span>' + esc(k) + '<b>' + D.cookCount[k] + '</b></span>').join('') + '</div>' : '') +
+    (all0 ? '<div class="empty" style="padding:30px 16px"><img src="seal.svg" alt="" width="80" height="80"><h2>들어온 주문이 없어요</h2><p>키오스크에서 주문이 들어오면 소리로 알려 드려요.</p></div>' : '') +
+    '<div class="kanban">' + col('결제 대기', 'busy', D.O.unpaid, '결제를 기다리는 주문이 없어요') + col('만드는 중', '', D.O.cooking, '만들 주문이 없어요') + col('나왔어요 · 호출 중', 'ok', D.O.ready.slice().sort((a, b) => (a.readyAt || 0) - (b.readyAt || 0)), '호출 중인 주문이 없어요') + '</div>' +
+    (done.length ? '<section class="past"><h2>최근 받아 간 주문</h2><ul>' + done.map(o => '<li><span>#' + o.no + ' ' + (o.items || []).map(i => esc(i.name) + '×' + i.qty).join(', ') + '</span><span>' + won(o.total) + '</span></li>').join('') + '</ul></section>' : '');
+}
+
+/* ---------- 자리 ---------- */
+function seatsHtml(){
+  const late = t => t.calledAt && srvNow() - t.calledAt > NOSHOW_MIN * 60000;
+  const cd = t => { const l = (t.calledAt || srvNow()) + NOSHOW_MIN * 60000 - srvNow(); if (l <= 0) return '⏰ ' + NOSHOW_MIN + '분이 지나 곧 노쇼 처리돼요'; const s = Math.ceil(l / 1000); return '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' 안에 안 오면 노쇼'; };
+  const called = D.S.called.slice().sort((a, b) => (a.calledAt || 0) - (b.calledAt || 0)), nx = D.S.waiting[0];
+  return '<div class="sgrid"><section class="panel c6"><div class="p-head"><span class="tile">' + ico('🪑') + '</span><div><h2>자리 줄</h2><p class="sub">테이블 ' + D.tables + '개 · 한 팀 약 ' + D.avg + '분</p></div></div>' +
+    '<div class="stats"><div><b>' + D.S.waiting.length + '</b><span>대기 팀</span></div><div><b>' + called.length + '</b><span>호출 중</span></div><div><b>' + D.S.done.length + '</b><span>입장 완료</span></div></div>' +
+    '<button class="btn lg block" data-act="callnext"' + (nx ? '' : ' disabled') + '>' + (nx ? '다음 팀 호출 (#' + nx.no + ' ' + esc(nx.name) + ' ' + nx.size + '명)' : '기다리는 팀이 없어요') + '</button>' +
+    '<div class="btnrow"><button class="btn ghost sm" data-act="walkin">현장 접수</button><button class="btn ghost sm" data-act="tab" data-t="settings">자리 설정</button></div>' +
+    '<div class="qlist"><p class="qh">호출 중</p>' + (called.length ? called.map(t => '<div class="qi' + (late(t) ? ' late' : '') + '"><div class="t"><b>#' + t.no + '</b><span>' + esc(t.name) + ' ' + t.size + '명<br><small>' + cd(t) + '</small></span></div><div class="acts"><button class="btn sm" data-act="seatin" data-id="' + t.id + '">입장 완료</button><button class="btn ghost sm" data-act="noshow" data-id="' + t.id + '">노쇼</button></div></div>').join('') : '<p class="qh" style="font-weight:500">호출 중인 팀이 없어요</p>') + '</div></section>' +
+    '<section class="panel"><div class="qlist"><p class="qh">기다리는 팀</p>' + (D.S.waiting.length ? D.S.waiting.map((t, i) => '<div class="qi"><div class="t"><b>#' + t.no + '</b><span>' + esc(t.name) + ' ' + t.size + '명</span>' + (t.walkin ? '<span class="tag">현장</span>' : '') + '<small>' + (D.waitFor(i) ? '약 ' + D.waitFor(i) + '분' : '곧') + '</small></div><div class="acts"><button class="btn ghost sm" data-act="call" data-id="' + t.id + '">호출</button><button class="btn ghost sm" data-act="scancel" data-id="' + t.id + '">빼기</button></div></div>').join('') : '<div class="empty" style="padding:30px 0"><p>기다리는 팀이 없어요</p></div>') + '</div></section></div>';
+}
+
+/* ---------- 메뉴 ---------- */
+function menuHtml(){
+  return '<section class="st"><div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px"><b style="font-size:1.05rem">메뉴 ' + D.menu.length + '개</b><button class="btn sm" data-act="medit" data-id="">+ 메뉴 추가</button></div>' +
+    '<p class="st-h" style="margin-top:0">스위치를 끄면 키오스크에서 바로 품절로 바뀌어요. 가격은 꼭 실제 가격으로 바꿔 주세요.</p>' +
+    (D.menu.length ? '<div class="st-card">' + D.menu.map((m, i) => '<div class="st-row"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span class="tile c' + colorOf(m, i) + '" style="width:44px;height:44px">' + ico(m.emoji) + '</span><div style="min-width:0"><b>' + esc(m.name) + '</b><small>' + won(m.price) + ' · ' + esc(m.cat || '메뉴') + (m.desc ? ' · ' + esc(m.desc) : '') + '</small></div></div>' +
+      '<div style="display:flex;gap:10px;align-items:center;flex:none">' + sw('soldout', !m.soldOut, m.name + ' 판매 중', ' data-id="' + m.id + '"') + '<button class="btn ghost sm" data-act="medit" data-id="' + m.id + '">고치기</button></div></div>').join('') + '</div>'
+      : '<div class="empty"><p>메뉴가 없어요</p><button class="btn" data-act="seed">기본 와플 메뉴 넣기</button></div>') + '</section>';
+}
+function menuSheet(id){
+  const m = id ? D.menu.find(x => x.id === id) : {name:'', emoji:'🧇', price:2000, cat:'와플', desc:'', sort:D.menu.length + 1};
+  if (!m) return;
+  sheet = {type:'menu', id};
+  sheetPut(sheetHead(id ? '메뉴 고치기' : '메뉴 추가', m.emoji || '🧇') + '<form id="mform" autocomplete="off">' +
+    '<div style="display:grid;grid-template-columns:90px 1fr;gap:10px"><div class="field"><label>그림</label><input name="emoji" maxlength="4" value="' + esc(m.emoji || '') + '" style="text-align:center;font-size:1.5rem"></div><div class="field"><label>이름</label><input name="name" maxlength="16" required value="' + esc(m.name) + '"></div></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr 90px;gap:10px"><div class="field"><label>가격(원)</label><input name="price" type="number" inputmode="numeric" min="0" max="100000" step="100" required value="' + (+m.price || 0) + '"></div><div class="field"><label>분류</label><input name="cat" maxlength="8" value="' + esc(m.cat || '') + '" placeholder="와플, 음료"></div><div class="field"><label>순서</label><input name="sort" type="number" value="' + (+m.sort || 0) + '"></div></div>' +
+    '<div class="field"><label>설명</label><input name="desc" maxlength="30" value="' + esc(m.desc || '') + '" placeholder="한 줄 설명"></div>' +
+    '<div class="sheet-foot" style="display:grid;grid-template-columns:' + (id ? 'auto ' : '') + '1fr;gap:8px">' + (id ? '<button type="button" class="btn lg danger" data-act="mdel" data-id="' + id + '">지우기</button>' : '') + '<button class="btn lg block">저장</button></div></form>', 'menu:' + (id || 'new'), 'tall');
+}
+function walkinSheet(){
+  sheet = {type:'walkin', size:2};
+  sheetPut(sheetHead('현장 접수', '🪑') + '<p class="sub">폰이 없는 손님 이름과 인원을 대신 적어요.</p><form id="walkin" autocomplete="off"><div class="field"><label for="wn">이름</label><input id="wn" maxlength="5" placeholder="예: 김노와"></div><p class="err" id="wnErr"></p>' +
+    '<div class="stepper big"><button type="button" data-act="wsize" data-d="-1" aria-label="한 명 줄이기">–</button><output id="ws">2</output><button type="button" data-act="wsize" data-d="1" aria-label="한 명 늘리기">+</button></div><div class="sheet-foot"><button class="btn lg block">접수</button></div></form>', 'walkin', 'tall');
+  setTimeout(() => { const i = $('#wn'); if (i) i.focus(); }, 250);
+}
+
+/* ---------- 설정 ---------- */
+function inline(id, val, ph, act, type, max){ return '<span class="st-inline"><input id="' + id + '"' + (type ? ' type="' + type + '"' : '') + ' maxlength="' + (max || 40) + '" value="' + esc(val == null ? '' : val) + '" placeholder="' + esc(ph || '') + '"><button class="btn ghost sm" data-act="' + act + '">저장</button></span>'; }
+function settingsHtml(){
+  const s = D.shop, sales = D.sales, it = Object.keys(sales.items).sort((a, b) => sales.items[b] - sales.items[a]);
+  const L = (href, e, t, sub) => setRow(ico(e) + ' ' + t, sub, '<a class="btn ghost sm" href="' + href + '" target="_blank">열기</a>');
+  return '<section class="st"><div class="sgrid"><div>' +
+    '<p class="st-h">가게</p><div class="st-card">' + setRow('가게 상태', '', '<div class="st-seg" role="group" aria-label="가게 상태">' + [['open', '영업 중'], ['paused', '잠시 멈춤'], ['closed', '마감']].map(x => '<button data-act="status" data-v="' + x[0] + '" aria-pressed="' + (s.status === x[0]) + '">' + x[1] + '</button>').join('') + '</div>') +
+      setRow('자리 줄서기 받기', 'QR로 들어온 손님이 줄 설 수 있어요', sw('shopsw', s.seatOpen !== false, '자리 줄서기 받기', ' data-k="seatOpen"')) +
+      setRow('키오스크 주문 받기', '', sw('shopsw', s.orderOpen !== false, '키오스크 주문 받기', ' data-k="orderOpen"')) +
+      setRow('공지', '손님 화면·키오스크·전광판에 떠요', '') + '<div class="st-row" style="padding-top:0">' + inline('notice', s.notice, '예: 딸기 와플 곧 품절이에요', 'savenotice', '', 60) + '</div></div>' +
+    '<p class="st-h">결제 · 앱에서는 실제 돈이 오가지 않아요</p><div class="st-card">' +
+      setRow('💵 현금', '카운터에서 받아요', sw('shopsw', s.payCash !== false, '현금', ' data-k="payCash"')) +
+      setRow('🏦 계좌이체', '계좌가 키오스크와 손님 폰에 보여요', sw('shopsw', !!s.payBank, '계좌이체', ' data-k="payBank"')) +
+      '<div class="st-row" style="padding-top:0">' + inline('bank', s.bank, '은행 계좌번호 예금주', 'savebank', '', 40) + '</div>' +
+      setRow('결제 확인한 뒤에 만들기', '끄면 주문이 바로 \'만드는 중\'으로 가고, 받을 때 결제를 확인해요', sw('shopsw', s.payFirst !== false, '결제 확인한 뒤에 만들기', ' data-k="payFirst"')) + '</div>' +
+    '<p class="st-h">자리</p><div class="st-card">' + setRow('테이블 수', '', inline('tables', +s.tables || 4, '', 'saveseat', 'number', 2)) + setRow('한 팀 평균 이용(분)', '예상 대기 = 앞 팀 ÷ 테이블 × 평균 시간', inline('avgMin', +s.avgMin || 10, '', 'saveseat', 'number', 2)) +
+      setRow('노쇼 자동 처리', '호출하고 ' + NOSHOW_MIN + '분 안에 안 오면 (운영 화면이 열려 있을 때)', '') + '</div>' +
+    '<p class="st-h">가게 정보</p><div class="st-card">' + setRow('이름', '', inline('nm', s.name, '', 'saveinfo', '', 20)) + setRow('반', '', inline('cls', s.cls, '', 'saveinfo', '', 12)) + setRow('위치', '', inline('loc', s.loc, '예: 본관 2층 1-5반', 'saveinfo', '', 20)) + '</div>' +
+    '</div><div>' +
+    '<p class="st-h">오늘 매출</p><div class="panel"><div class="stats"><div><b>' + won(sales.total) + '</b><span>결제 확인된 금액</span></div><div><b>' + sales.orders + '</b><span>주문</span></div><div><b>' + D.S.done.length + '</b><span>입장 팀</span></div></div>' +
+      (it.length ? '<table class="sales">' + it.map(k => '<tr><td>' + esc(k) + '</td><td>' + sales.items[k] + '개</td></tr>').join('') + '</table>' : '') + '<button class="btn ghost block" data-act="csv">주문 기록 내려받기 (CSV)</button></div>' +
+    '<p class="st-h">화면 열기</p><div class="st-card">' + L('visitor.html', '📱', '손님 줄서기', 'QR 포스터로 찍는 화면') + L('kiosk.html', '🧇', '키오스크', '태블릿·노트북에서 열고 PIN으로 켜요') + L('board.html', '📺', '전광판', 'TV·모니터에 띄워요') + L('poster.html', '🖨️', 'QR 포스터', 'A4로 뽑아 붙여요') +
+      '<div class="qr-inline" id="qr"></div><p class="st-h" style="text-align:center;margin:0 0 12px">손님 줄서기 QR</p></div>' +
+    '<p class="st-h">반 운영 PIN</p><div class="st-card">' + setRow(raw.hasPin ? '설정돼 있어요' : '아직 없어요', '반 친구들은 이 PIN으로 운영 화면과 키오스크를 켜요', '') + '<div class="st-row" style="padding-top:0">' + inline('newpin', '', '새 PIN (숫자 4~12자리)', 'setpin', 'password', 12) + '</div></div>' +
+    '<p class="st-h">초기화</p><div class="st-card">' + setRow('주문·자리 기록 지우기', '리허설 뒤 행사 전에 한 번. 번호가 1번부터 다시 시작해요. 메뉴와 설정은 그대로예요', resetAsk ? '<span class="st-two"><button class="btn sm danger" data-act="resetYes">지우기</button><button class="btn ghost sm" data-act="resetNo">취소</button></span>' : '<button class="btn ghost sm" data-act="resetAsk">지우기</button>') + '</div>' +
+    '</div></div></section>';
+}
+
+/* ---------- 그리기 ---------- */
+function paintBanner(){ $('#banner').innerHTML = connBanner(); }
+function render(){
+  authed = isAuthed(); paintHeader(); paintBanner();
+  if (!D) return;
+  if (!authed){ if (!$('#login') && !$('#firstpin') || (raw.pin && $('#firstpin'))){ $('#view').innerHTML = loginHtml(); setTimeout(() => { const p = $('#pin'); if (p) p.focus(); }, 50); } return; }
+  const ae = document.activeElement, keepId = ae && ae.tagName === 'INPUT' && ae.id && !ae.closest('#sheet') ? ae.id : null, keepVal = keepId ? ae.value : null;
+  const y = window.scrollY;
+  $('#view').innerHTML = tabsHtml() + (tab === 'orders' ? ordersHtml() : tab === 'seats' ? seatsHtml() : tab === 'menu' ? menuHtml() : settingsHtml());
+  if (keepId && $('#' + keepId)){ const el = $('#' + keepId); el.value = keepVal; el.focus(); }
+  window.scrollTo(0, y);
+  if (tab === 'settings') qrSvg(pageUrl('visitor.html')).then(s => { if ($('#qr')) $('#qr').innerHTML = s; }).catch(() => {});
+}
+function watchNew(){
+  const ids = D.O.all.map(o => o.id);
+  if (seen && authed){
+    const fresh = D.O.all.filter(o => seen.indexOf(o.id) < 0 && (o.status === 'unpaid' || o.status === 'cooking'));
+    if (fresh.length){ beep([988, 1319, 988]); buzz([200, 80, 200]); toast('새 주문 ' + fresh.map(o => '#' + o.no).join(', ')); }
+  }
+  seen = ids;
+}
+function autoNoshow(){
+  if (!D || !authed) return;
+  D.S.called.forEach(t => { if (t.calledAt && srvNow() - t.calledAt > (NOSHOW_MIN * 60 + 30) * 1000 && !autoBusy[t.id]){ autoBusy[t.id] = 1; Data.upSeat(t.id, {status:'noshow', endAt:TS(), auto:true}).catch(() => { delete autoBusy[t.id]; }); } });
+}
+setInterval(() => {
+  tick++; if (tick % 10 === 0) autoNoshow();
+  const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (D && authed && !sheet && !typing && ((tab === 'seats' && D.S.called.length) || (tab === 'orders' && tick % 20 === 0))) render();
+}, 1000);
+
+async function act(fn, ok){ try { await fn(); if (ok) toast(ok); } catch(e){ console.error(e); toast('저장하지 못했어요. 인터넷을 확인해 주세요'); } }
+function csv(){
+  const rows = [['번호', '시각', '상태', '결제 방법', '결제 확인', '먹고 감/포장', '메뉴', '금액']];
+  D.O.all.forEach(o => rows.push([o.no, new Date(o.createdAt || 0).toLocaleString('ko-KR'), ORDER_TXT[o.status] || o.status, o.pay === 'bank' ? '계좌이체' : '현금', o.paid ? 'O' : 'X', o.where === 'togo' ? '포장' : '먹고 감', (o.items || []).map(i => i.name + '×' + i.qty).join(' / '), o.total]));
+  const text = '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'text/csv'})); a.download = '와플가게-주문-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+}
+function closeSheet(){ sheet = null; sheetClose(); render(); }
+
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'firstpin'){
+    const p1 = $('#np1').value.trim(), p2 = $('#np2').value.trim();
+    if (!/^\d{4,12}$/.test(p1)){ $('#npErr').textContent = '숫자 4~12자리로 정해 주세요'; return; }
+    if (p1 !== p2){ $('#npErr').textContent = '두 PIN이 달라요'; return; }
+    try { await Data.setPin(hashPin(p1)); store.set('staff', {k:'c', h:hashPin(p1), exp:Date.now() + 12 * 3600 * 1000}); raw.pin = hashPin(p1); toast('반 운영 PIN을 정했어요'); firstSetup(); render(); } catch(x){ $('#npErr').textContent = '저장하지 못했어요. 인터넷을 확인해 주세요'; }
+  }
+  if (f.id === 'login'){ if (tryLogin($('#pin').value)){ toast('들어왔어요'); firstSetup(); render(); } else { $('#pinErr').textContent = 'PIN이 맞지 않아요'; $('#pin').value = ''; $('#pin').focus(); } }
+  if (f.id === 'walkin'){
+    const n = $('#wn').value.trim(), bad = checkName(n); if (bad){ $('#wnErr').textContent = bad; return; }
+    const size = sheet ? sheet.size : 2; closeSheet();
+    await act(() => Data.addSeat({name:n, size, walkin:true, ahead0:D.S.waiting.length}), n + ' 님을 줄에 넣었어요');
+  }
+  if (f.id === 'mform'){
+    const data = {name:f.name.value.trim().slice(0, 16), emoji:f.emoji.value.trim().slice(0, 4) || '🧇', price:Math.max(0, Math.min(100000, Math.round(+f.price.value || 0))), cat:f.cat.value.trim().slice(0, 8) || '메뉴', desc:f.desc.value.trim().slice(0, 30), sort:+f.sort.value || 0};
+    if (!data.name){ toast('이름을 적어 주세요'); return; }
+    const id = sheet && sheet.id; closeSheet(); await act(() => Data.saveMenu(id || null, data), '저장했어요');
+  }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, id = b.dataset.id, o = id && D && D.O.all.find(x => x.id === id), t = id && D && D.S.all.find(x => x.id === id);
+  if (a === 'closeSheet') return closeSheet();
+  if (a === 'tab'){ tab = b.dataset.t; store.set('tab', tab); resetAsk = false; window.scrollTo(0, 0); render(); return; }
+  if (a === 'logout'){ store.del('staff'); render(); return; }
+  if (a === 'paid' && o) act(() => Data.upOrder(id, {paid:true, status:'cooking', paidAt:TS()}));
+  if (a === 'paidonly' && o) act(() => Data.upOrder(id, {paid:true, paidAt:TS()}), '#' + o.no + ' 결제 확인');
+  if (a === 'ready' && o) act(() => Data.upOrder(id, {status:'ready', readyAt:TS()}), '#' + o.no + ' 호출했어요');
+  if (a === 'recall' && o) act(() => Data.upOrder(id, {readyAt:TS(), recall:(o.recall || 0) + 1}), '#' + o.no + ' 다시 호출했어요');
+  if (a === 'pickup' && o){ if (!o.paid && !confirm('#' + o.no + '은 아직 결제 확인이 안 됐어요. 그래도 받아 간 걸로 할까요?')) return; act(() => Data.upOrder(id, {status:'done', doneAt:TS()})); }
+  if (a === 'ocancel' && o){ if (!confirm('#' + o.no + ' 주문을 취소할까요?')) return; act(() => Data.upOrder(id, {status:'cancelled', endAt:TS()}), '취소했어요'); }
+  if (a === 'callnext'){ const n = D.S.waiting[0]; if (n) act(() => Data.upSeat(n.id, {status:'called', calledAt:TS()}), '#' + n.no + ' ' + n.name + ' 님을 불렀어요'); }
+  if (a === 'call' && t) act(() => Data.upSeat(id, {status:'called', calledAt:TS()}), '#' + t.no + '을 불렀어요');
+  if (a === 'seatin' && t) act(() => Data.upSeat(id, {status:'done', endAt:TS()}));
+  if (a === 'noshow' && t) act(() => Data.upSeat(id, {status:'noshow', endAt:TS()}));
+  if (a === 'scancel' && t){ if (!confirm('#' + t.no + ' ' + t.name + ' 님을 줄에서 뺄까요?')) return; act(() => Data.upSeat(id, {status:'cancelled', endAt:TS()})); }
+  if (a === 'walkin') walkinSheet();
+  if (a === 'wsize' && sheet){ sheet.size = Math.max(1, Math.min(8, sheet.size + +b.dataset.d)); $('#ws').textContent = sheet.size; }
+  if (a === 'medit') menuSheet(id || '');
+  if (a === 'mdel'){ const m = D.menu.find(x => x.id === id); if (!m || !confirm(m.name + ' 메뉴를 지울까요?')) return; closeSheet(); act(() => Data.delMenu(id), '지웠어요'); }
+  if (a === 'soldout'){ const m = D.menu.find(x => x.id === id); if (m) act(() => Data.saveMenu(id, {soldOut:!m.soldOut}), m.soldOut ? '다시 팔아요' : '품절로 바꿨어요'); }
+  if (a === 'seed') act(() => Data.seedMenu(MENU_DEFAULT), '기본 메뉴를 넣었어요. 가격을 꼭 확인해 주세요');
+  if (a === 'status') act(() => Data.setShop({status:b.dataset.v}), '바꿨어요');
+  if (a === 'shopsw'){ const p = {}, k = b.dataset.k; p[k] = !(b.getAttribute('aria-checked') === 'true'); if (k === 'payBank' && p[k] && !D.shop.bank){ toast('먼저 계좌를 적고 저장해 주세요'); return; } act(() => Data.setShop(p), '저장했어요'); }
+  if (a === 'savenotice') act(() => Data.setShop({notice:$('#notice').value.trim().slice(0, 60)}), '공지를 저장했어요');
+  if (a === 'savebank') act(() => Data.setShop({bank:$('#bank').value.trim().slice(0, 40)}), '계좌를 저장했어요');
+  if (a === 'saveseat') act(() => Data.setShop({tables:Math.max(1, Math.min(30, +$('#tables').value || 4)), avgMin:Math.max(1, Math.min(60, +$('#avgMin').value || 10))}), '저장했어요');
+  if (a === 'saveinfo'){ const nm = $('#nm').value.trim(); if (!nm){ toast('가게 이름을 적어 주세요'); return; } act(() => Data.setShop({name:nm.slice(0, 20), cls:$('#cls').value.trim().slice(0, 12), loc:$('#loc').value.trim().slice(0, 20)}), '저장했어요'); }
+  if (a === 'setpin'){
+    const p = $('#newpin').value.trim();
+    if (!/^\d{4,12}$/.test(p)){ toast('숫자 4~12자리로 정해 주세요'); return; }
+    if (CFG.masterPin && p === String(CFG.masterPin)){ toast('총괄 PIN과 다르게 정해 주세요'); return; }
+    act(async () => { await Data.setPin(hashPin(p)); const a0 = store.get('staff'); if (a0 && a0.k === 'c') store.set('staff', {k:'c', h:hashPin(p), exp:a0.exp}); }, '반 PIN을 바꿨어요');
+  }
+  if (a === 'csv') csv();
+  if (a === 'resetAsk'){ resetAsk = true; render(); }
+  if (a === 'resetNo'){ resetAsk = false; render(); }
+  if (a === 'resetYes'){ resetAsk = false; act(() => Data.reset(), '주문·자리 기록을 지웠어요'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
+
+onConn(() => { paintHeader(); paintBanner(); });
+paintHeader();
+WF.boot(s => {
+  raw = s; D = derive(s.shop, s.menu, s.seats, s.orders);
+  authed = isAuthed(); if (authed) firstSetup();
+  watchNew();
+  if (!sheet) render(); else paintHeader();
+  autoNoshow();
+});
+})();
+</script>
+</body>
+</html>

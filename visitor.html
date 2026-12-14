@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하프물범 와플가게 · 줄서기</title>
+<meta name="description" content="1학년 5반 하프물범 와플가게 – QR 찍고 바로 줄서기, 주문한 와플이 나오면 폰으로 알려 드려요.">
+<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon-queue.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-queue-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="와플 줄서기">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="tossface.css?v=4">
+<link rel="stylesheet" href="nowa.css?v=4">
+<link rel="stylesheet" href="wf.css?v=4">
+</head>
+<body class="cust">
+<div class="wrap">
+  <header id="hdr"></header>
+  <div id="banner"></div>
+  <main id="view"><div class="skels"><div class="skel big"></div><div class="skel line"></div><div class="skel line"></div></div></main>
+</div>
+<nav id="nav" aria-label="화면 이동"><div class="in">
+  <button data-act="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>줄서기</button>
+  <button data-act="tab" data-v="mine"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg>내 번호표</button>
+  <button data-act="tab" data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
+</div></nav>
+<div id="sheet"></div>
+<script src="config.js"></script>
+<script src="wf.js?v=4"></script>
+<script>
+(function(){
+'use strict';
+const {$, $$, esc, won, store, Data, checkName, toast, beep, buzz, flashTitle, NOSHOW_MIN, srvNow, derive, seatAhead,
+  hdrHtml, connPill, connBanner, onConn, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply} = WF;
+const cid = store.get('cid') || ('c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36)); store.set('cid', cid);
+const S = {tab:'home', sheet:null, size:store.get('size', 2), busy:false, sound:store.get('sound', true), prev:{}};
+let D = null, raw = null;
+
+/* 키오스크 영수증 QR(?o=주문ID)로 들어오면 그 주문을 따라가요 */
+(function(){
+  const u = new URL(location.href), o = u.searchParams.get('o');
+  if (o && /^[\w-]{4,40}$/.test(o)){ const list = store.get('orders', []); if (list.indexOf(o) < 0){ list.unshift(o); store.set('orders', list.slice(0, 6)); } S.tab = 'mine'; }
+  if (o || u.searchParams.has('u')){ u.searchParams.delete('o'); u.searchParams.delete('u'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
+})();
+const getMe = () => { const n = store.get('name', ''); return checkName(n) ? '' : n; };
+
+function mySeats(){
+  if (!raw) return [];
+  const ids = store.get('seats', []);
+  return raw.seats.filter(t => ids.indexOf(t.id) >= 0 || t.cid === cid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+const activeSeat = () => mySeats().find(t => t.status === 'waiting' || t.status === 'called') || null;
+function myOrders(){ if (!raw) return []; const ids = store.get('orders', []); return ids.map(id => raw.orders.find(o => o.id === id)).filter(Boolean); }
+const liveOrders = () => myOrders().filter(o => o.status === 'unpaid' || o.status === 'cooking' || o.status === 'ready');
+
+function alerts(){
+  mySeats().forEach(t => {
+    const p = S.prev['s' + t.id];
+    if (p && p !== 'called' && t.status === 'called'){ if (S.sound){ beep([880, 1175, 1568]); buzz(); } flashTitle('🔔 차례예요!'); }
+    S.prev['s' + t.id] = t.status;
+  });
+  myOrders().forEach(o => {
+    const p = S.prev['o' + o.id];
+    if (p && p !== 'ready' && o.status === 'ready'){ if (S.sound){ beep([1046, 1318, 1568]); buzz([400, 150, 400]); } flashTitle('🧇 와플이 나왔어요!'); }
+    S.prev['o' + o.id] = o.status;
+  });
+}
+
+/* ---------- 머리글·알림 띠 ---------- */
+function paintHeader(){
+  const me = getMe();
+  $('#hdr').innerHTML = hdrHtml('줄서기', (me ? '<button class="mechip" data-act="meEdit" aria-label="이름 바꾸기">' + esc(me) + ' 님</button>' : '') + connPill());
+  if (D){ const c = $('#hdrCls'); if (c) c.textContent = D.shop.cls + (D.shop.loc ? ' · ' + D.shop.loc : ''); }
+}
+function paintBanner(){
+  let h = connBanner();
+  if (D && D.shop.notice) h += '<div class="notice" role="status"><span class="n-ico" aria-hidden="true">📢</span><span class="n-text">' + esc(D.shop.notice) + '</span></div>';
+  if (D && S.tab !== 'mine'){
+    const seat = activeSeat();
+    if (seat && seat.status === 'called') h += '<button class="banner call" data-act="tab" data-v="mine">자리가 났어요! 지금 와 주세요 (#' + seat.no + ')</button>';
+    liveOrders().filter(o => o.status === 'ready').forEach(o => { h += '<button class="banner call" data-act="tab" data-v="mine">🧇 주문 #' + o.no + ' 나왔어요! 카운터에서 받아 가세요</button>'; });
+  }
+  $('#banner').innerHTML = h;
+}
+function paintNav(){
+  const n = (activeSeat() ? 1 : 0) + liveOrders().length;
+  $$('#nav [data-act=tab]').forEach(b => {
+    if (b.dataset.v === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    let bd = b.querySelector('.badge');
+    if (b.dataset.v === 'mine' && n){ if (!bd){ bd = document.createElement('span'); bd.className = 'badge'; b.appendChild(bd); } bd.textContent = n; } else if (bd) bd.remove();
+  });
+}
+
+/* ---------- 줄서기 화면 ---------- */
+function homeHtml(){
+  const seat = activeSeat();
+  const lead = !D.seatOpen ? (D.shop.status === 'closed' ? '오늘 영업이 끝났어요' : '잠시 줄서기를 쉬고 있어요')
+    : seat ? (seat.status === 'called' ? '차례예요! 부스로 와 주세요' : '줄 서 있어요. 차례가 되면 알려 드릴게요')
+    : D.S.waiting.length === 0 ? '지금 바로 들어올 수 있어요' : '지금 줄 서면 약 ' + Math.max(1, D.waitMin) + '분 기다려요';
+  const hero = '<section class="hero"><h2 class="lead">' + lead + '</h2><div class="hero-stats">' +
+    '<span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div></section>';
+  const cta = !D.seatOpen ? '' : seat ? '<button class="btn lg block joincta" data-act="tab" data-v="mine">내 번호표 보기 (#' + seat.no + ')</button>'
+    : '<button class="btn lg block joincta" data-act="joinOpen">줄서기</button>';
+  const left = hero + cta + '<p class="keepon" style="margin-top:12px">🧇 음식 주문은 부스 앞 키오스크에서 해 주세요</p>';
+  const menu = D.menu.length ? '<div class="menu-h"><b>메뉴</b><span>' + D.menu.filter(m => !m.soldOut).length + '가지 판매 중</span></div><div class="bgrid">' + D.menu.map((m, i) =>
+    '<div class="bcard c' + colorOf(m, i) + (m.soldOut ? ' off' : '') + '"><span class="bc-top"><span class="bc-st ' + (m.soldOut ? 'off' : 'ok') + '">' + (m.soldOut ? '품절' : '판매 중') + '</span><span class="bc-tags"></span><span class="bc-ico">' + ico(m.emoji) + '</span></span>' +
+    '<span class="bc-bot"><b class="bc-name">' + esc(m.name) + '</b><span class="bc-wait"><em class="price">' + won(m.price) + '</em><i>' + esc(m.desc || '') + '</i></span></span></div>').join('') + '</div>' : '';
+  return '<div class="home-grid"><div>' + left + '</div><div>' + menu + '</div></div>';
+}
+
+/* ---------- 내 번호표 ---------- */
+function seatTicket(t){
+  const called = t.status === 'called', ahead = Math.max(0, seatAhead(D, t));
+  const a0 = t.ahead0 != null ? Math.max(t.ahead0, 1) : Math.max(ahead, 1);
+  const pct = called ? 100 : ahead === 0 ? 92 : Math.max(8, Math.min(88, Math.round((a0 - ahead) / a0 * 100)));
+  const soon = !called && ahead <= 1;
+  let state;
+  if (called){
+    const left = t.calledAt ? Math.max(0, t.calledAt + NOSHOW_MIN * 60000 - srvNow()) : NOSHOW_MIN * 60000;
+    const s = Math.ceil(left / 1000);
+    state = '<span class="t-go">지금 와 주세요</span><span class="t-sub"><b class="t-cd">' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '</b> 안에 오지 않으면 취소돼요</span>';
+  } else state = '<span class="t-k">내 앞에</span><span class="t-big">' + ahead + '팀</span><span class="t-sub">' + (ahead === 0 ? '다음이 내 차례예요' : '예상 대기 약 ' + Math.max(1, D.waitFor(ahead)) + '분') + '</span>';
+  return '<article class="ticket c6' + (called ? ' called' : '') + (soon ? ' soon' : '') + '"><div class="t-head"><span class="tile">' + ico('🪑') + '</span><div class="t-top"><span class="t-booth">자리 번호표</span><span class="t-who">' + esc(t.name) + ' 님 ' + (t.size || 1) + '명</span></div></div>' +
+    '<div class="t-main"><div class="t-no"><i>내 번호</i><b>#' + t.no + '</b></div><div class="t-state">' + state + '</div></div>' +
+    '<div><div class="t-bar"><i style="width:' + pct + '%"></i><em style="left:' + pct + '%">' + ico('🧇') + '</em></div><div class="t-barlabel"><span>줄 섰어요</span><span>입장</span></div></div>' +
+    '<div class="t-foot"><span class="loc">' + (D.shop.loc ? '위치 ' + esc(D.shop.loc) : esc(D.shop.cls)) + '</span><span class="t-acts"><button class="textbtn" data-act="cancelAsk" data-id="' + esc(t.id) + '">줄서기 취소</button></span></div></article>';
+}
+function orderTicket(o){
+  const ready = o.status === 'ready', pct = {unpaid:15, cooking:60, ready:100}[o.status] || 100;
+  const st = o.status === 'unpaid' ? '<span class="t-k">결제 대기</span><span class="t-big">' + won(o.total) + '</span><span class="t-sub">' + (o.pay === 'bank' ? '이체한 뒤 카운터에 말해 주세요' : '카운터에서 내 주세요') + '</span>'
+    : o.status === 'cooking' ? '<span class="t-k">지금</span><span class="t-big">굽는 중</span><span class="t-sub">다 되면 소리로 알려 드려요</span>'
+    : '<span class="t-go">나왔어요!</span><span class="t-sub">카운터에서 받아 가세요</span>';
+  const first = (o.items || [])[0] || {};
+  return '<article class="ticket c2' + (ready ? ' called' : '') + '"><div class="t-head"><span class="tile">' + ico(first.emoji || '🧇') + '</span><div class="t-top"><span class="t-booth">와플 주문</span><span class="t-who">' + (o.items || []).map(i => esc(i.name) + ' ' + i.qty).join(', ') + '</span></div></div>' +
+    '<div class="t-main"><div class="t-no"><i>주문 번호</i><b>#' + o.no + '</b></div><div class="t-state">' + st + '</div></div>' +
+    '<div><div class="t-bar"><i style="width:' + pct + '%"></i><em style="left:' + pct + '%">' + ico('🧇') + '</em></div><div class="t-barlabel"><span>주문했어요</span><span>받기</span></div></div>' +
+    (o.status === 'unpaid' && o.pay === 'bank' && D.shop.bank ? '<div class="t-pay">🏦 ' + esc(D.shop.bank) + '</div>' : '') +
+    '<div class="t-foot"><span class="loc">합계 ' + won(o.total) + ' · ' + (o.paid ? '결제 완료' : o.pay === 'bank' ? '계좌이체' : '현금') + '</span></div></article>';
+}
+function mineHtml(){
+  const seat = activeSeat(), orders = liveOrders();
+  let h = (seat || orders.length) ? '<p class="keepon">📱 화면을 켜 두면 차례가 됐을 때 알려 드려요</p>' : '';
+  if (!seat && !orders.length) h += '<div class="empty"><img src="seal.svg" alt="" width="84" height="84"><h2>아직 번호표가 없어요</h2><p>자리 줄서기를 하거나, 키오스크 영수증의 QR을 찍으면 여기에 떠요.</p>' + (D.seatOpen ? '<button class="btn" data-act="joinOpen">줄서기</button>' : '') + '</div>';
+  else h += '<div class="cols-mine">' + (seat ? seatTicket(seat) : '') + orders.map(orderTicket).join('') + '</div>';
+  const past = mySeats().filter(t => t !== seat && t.status !== 'waiting' && t.status !== 'called').slice(0, 4).map(t => ['자리 #' + t.no, {done:'입장했어요', noshow:'호출 후 미입장', cancelled:'취소함'}[t.status] || ''])
+    .concat(myOrders().filter(o => o.status === 'done' || o.status === 'cancelled').slice(0, 4).map(o => ['주문 #' + o.no + ' · ' + won(o.total), o.status === 'done' ? '받아 갔어요' : '취소됨']));
+  if (past.length) h += '<section class="past"><h2>지난 기록</h2><ul>' + past.map(p => '<li><span>' + esc(p[0]) + '</span><span>' + p[1] + '</span></li>').join('') + '</ul></section>';
+  return h;
+}
+
+/* ---------- 설정 ---------- */
+const THEMES = [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']];
+function setHtml(){
+  const me = getMe(), th = store.get('theme', 'auto');
+  return '<section class="st"><h1 class="lead" style="margin:6px 0 16px">설정</h1>' +
+    '<div class="st-card">' + setRow('내 이름', me ? esc(me) + ' 님으로 불러요' : '아직 정하지 않았어요', '<button class="btn ghost sm" data-act="meEdit">바꾸기</button>') + '</div>' +
+    '<p class="st-h">알림</p><div class="st-card">' + setRow('호출 소리와 진동', '차례가 되거나 와플이 나오면 알려요', sw('setSound', S.sound, '호출 소리와 진동')) + setRow('화면은 켜 두세요', '화면이 꺼지면 알림을 못 받을 수 있어요', '') + '</div>' +
+    '<p class="st-h">화면</p><div class="st-card">' + setRow('테마', '', '<div class="st-seg" role="group" aria-label="테마">' + THEMES.map(t => '<button data-act="setTheme" data-v="' + t[0] + '" aria-pressed="' + (th === t[0]) + '">' + t[1] + '</button>').join('') + '</div>') + '</div>' +
+    '<p class="st-foot"><img src="seal.svg" alt="" width="44" height="44"><br><b>하프물범 와플가게</b><br>' + esc(D.shop.cls) + ' · v' + WF.WV + '</p></section>';
+}
+
+/* ---------- 시트: 줄서기 단계 ---------- */
+const backHead = '<div class="sheet-head"><button class="x back" data-act="stepBack" aria-label="이전">←</button><button class="x" data-act="closeSheet" aria-label="닫기">✕</button></div>';
+function paintSheet(){
+  const s = S.sheet; if (!s){ sheetClose(); return; }
+  if (s.type === 'join'){
+    sheetPut(sheetHead(D.shop.name, '🧇') + '<p class="sub">' + esc(D.shop.cls) + (D.shop.loc ? ' · ' + esc(D.shop.loc) : '') + '</p>' +
+      '<div class="livebox"><div><b>' + D.S.waiting.length + '팀</b><span>지금 대기</span></div><div><b>' + (D.waitMin <= 0 ? '바로' : '약 ' + D.waitMin + '분') + '</b><span>새로 줄 서면</span></div><div><b' + (D.nowNo ? '' : ' class="dim"') + '>' + (D.nowNo ? '#' + D.nowNo : '호출 전') + '</b><span>지금 입장</span></div></div>' +
+      '<div class="sheet-foot"><button class="btn lg block" data-act="stepNext"' + (D.seatOpen ? '' : ' disabled') + '>' + (D.seatOpen ? '줄서기' : '지금은 줄서기를 받지 않아요') + '</button></div>', 'join:0');
+  } else if (s.type === 'name'){
+    sheetPut(backHead + '<div class="stepbar" aria-label="1 / 2 단계"><i class="on fill"></i><i></i></div>' +
+      '<h2 class="q">이름을 알려 주세요</h2><p class="sub">차례가 되면 이 이름으로 불러요.</p><form id="nameForm" autocomplete="off"><div class="field"><input id="nm" maxlength="5" placeholder="예: 김노와" value="' + esc(s.name || '') + '" enterkeyhint="next" aria-label="이름"></div><p class="err" id="nmErr"></p>' +
+      '<div class="sheet-foot"><button class="btn lg block">다음</button></div></form>', 'join:1', 'tall');
+    setTimeout(() => { const i = $('#nm'); if (i) i.focus(); }, 250);
+  } else if (s.type === 'size'){
+    const ahead = D.S.waiting.length;
+    sheetPut(backHead + '<div class="stepbar" aria-label="2 / 2 단계"><i class="on"></i><i class="on fill"></i></div>' +
+      '<h2 class="q">몇 명이 함께하나요?</h2><div class="stepper big"><button data-act="size" data-d="-1" aria-label="한 명 줄이기">–</button><output id="size-val">' + S.size + '</output><button data-act="size" data-d="1" aria-label="한 명 늘리기">+</button></div>' +
+      '<p class="note"><b>' + esc(s.name) + '</b> 님 · ' + esc(D.shop.name) + '<br>지금 줄 서면 내 앞에 ' + ahead + '팀, ' + (D.waitMin <= 0 ? '바로 들어갈 수 있어요.' : '약 ' + D.waitMin + '분 기다려요.') + '</p>' +
+      '<div class="sheet-foot"><button class="btn lg block" data-act="join"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? '줄 서는 중…' : '줄서기') + '</button></div>', 'join:2', 'tall');
+  } else if (s.type === 'done'){
+    sheetPut('<div class="done">' + CHECK + '<h2 class="q">줄서기 완료!</h2><p class="done-no">#' + s.no + '</p><p class="sub">🧇 ' + esc(D.shop.name) + '<br>내 앞에 ' + s.ahead + '팀 · ' + (s.wait <= 0 ? '곧 불러 드려요' : '예상 대기 약 ' + s.wait + '분') + '</p></div>' +
+      '<div class="sheet-foot"><button class="btn lg block" data-act="toMine">내 번호표 보기</button></div>', 'done:0', 'tall');
+  } else if (s.type === 'cancel'){
+    sheetPut(sheetHead('줄서기를 취소할까요?') + '<p class="sub">#' + s.no + ' 번호표가 사라지고, 다시 줄 서면 맨 뒤로 가요.</p><div class="sheet-foot" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn lg ghost" data-act="closeSheet">아니요</button><button class="btn lg danger" data-act="cancelYes">취소할게요</button></div>', 'cancel');
+  } else if (s.type === 'me'){
+    sheetPut(sheetHead('내 이름') + '<form id="meForm" autocomplete="off"><div class="field"><input id="me" maxlength="5" placeholder="예: 김노와" value="' + esc(getMe()) + '" aria-label="이름"></div><p class="err" id="meErr"></p><div class="sheet-foot"><button class="btn lg block">저장</button></div></form>', 'me');
+    setTimeout(() => { const i = $('#me'); if (i) i.focus(); }, 250);
+  }
+}
+
+/* ---------- 그리기 ---------- */
+function render(){
+  paintHeader();
+  if (!D){ paintBanner(); return; }
+  alerts(); paintBanner(); paintNav();
+  $('#view').innerHTML = S.tab === 'mine' ? mineHtml() : S.tab === 'set' ? setHtml() : homeHtml();
+  if (S.sheet && (S.sheet.type === 'join' || (S.sheet.type === 'size' && !S.busy))) paintSheet();
+}
+function go(tab){ S.tab = tab; window.scrollTo(0, 0); render(); }
+
+async function doJoin(){
+  if (S.busy) return;
+  const name = S.sheet && S.sheet.name;
+  if (!name || checkName(name)){ S.sheet = {type:'name', name:''}; paintSheet(); return; }
+  if (!D.seatOpen){ toast('지금은 줄서기를 받지 않아요'); return; }
+  if (activeSeat()){ S.sheet = null; paintSheet(); go('mine'); toast('이미 줄 서 있어요'); return; }
+  S.busy = true; paintSheet();
+  try {
+    const ahead = D.S.waiting.length;
+    const r = await Data.addSeat({name, size:S.size, cid, ahead0:ahead});
+    const ids = store.get('seats', []); ids.unshift(r.id); store.set('seats', ids.slice(0, 8)); store.set('size', S.size);
+    S.prev['s' + r.id] = 'waiting'; S.busy = false;
+    S.sheet = {type:'done', no:r.no, ahead, wait:D.waitFor(ahead)}; paintSheet(); confetti(); if (S.sound) beep([784, 1046]);
+  } catch(e){ console.error(e); S.busy = false; paintSheet(); toast('줄서기에 실패했어요. 다시 눌러 주세요'); }
+}
+
+document.addEventListener('submit', e => {
+  if (e.target.id === 'nameForm'){
+    e.preventDefault(); const n = $('#nm').value.trim(), bad = checkName(n);
+    if (bad){ $('#nmErr').textContent = bad; $('#nm').focus(); return; }
+    store.set('name', n); S.sheet = {type:'size', name:n}; paintSheet(); paintHeader();
+  }
+  if (e.target.id === 'meForm'){
+    e.preventDefault(); const n = $('#me').value.trim(), bad = checkName(n);
+    if (bad){ $('#meErr').textContent = bad; return; }
+    store.set('name', n); S.sheet = null; paintSheet(); render(); toast(n + ' 님으로 바꿨어요');
+  }
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'tab') go(b.dataset.v);
+  else if (a === 'closeSheet'){ S.sheet = null; paintSheet(); }
+  else if (a === 'joinOpen'){ S.sheet = {type:'join'}; paintSheet(); }
+  else if (a === 'stepNext'){ const me = getMe(); S.sheet = me ? {type:'size', name:me} : {type:'name', name:''}; paintSheet(); }
+  else if (a === 'stepBack'){ S.sheet = (S.sheet && S.sheet.type === 'size' && !getMe()) ? {type:'name', name:S.sheet.name} : {type:'join'}; paintSheet(); }
+  else if (a === 'size'){ S.size = Math.max(1, Math.min(8, S.size + +b.dataset.d)); const o = $('#size-val'); if (o){ o.textContent = S.size; o.classList.remove('bump'); void o.offsetWidth; o.classList.add('bump'); } }
+  else if (a === 'join') doJoin();
+  else if (a === 'toMine'){ S.sheet = null; paintSheet(); go('mine'); }
+  else if (a === 'cancelAsk'){ const t = activeSeat(); if (t){ S.sheet = {type:'cancel', id:t.id, no:t.no}; paintSheet(); } }
+  else if (a === 'cancelYes'){ const id = S.sheet && S.sheet.id; S.sheet = null; paintSheet(); try { await Data.upSeat(id, {status:'cancelled', endAt:WF.TS()}); toast('줄서기를 취소했어요'); } catch(x){ toast('취소하지 못했어요. 다시 눌러 주세요'); } }
+  else if (a === 'meEdit'){ S.sheet = {type:'me'}; paintSheet(); }
+  else if (a === 'setSound'){ S.sound = !S.sound; store.set('sound', S.sound); render(); if (S.sound) beep([880]); }
+  else if (a === 'setTheme'){ store.set('theme', b.dataset.v); themeApply(b.dataset.v); render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet){ S.sheet = null; paintSheet(); } });
+
+onConn(() => { paintHeader(); paintBanner(); });
+render();
+WF.boot(s => { raw = s; D = derive(s.shop, s.menu, s.seats, s.orders); render(); });
+setInterval(() => { const t = activeSeat(); if (t && t.status === 'called' && S.tab === 'mine') render(); }, 1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+/* 하프물범 와플가게 – 공통 코드 (데이터 계층, 계산, 소리, QR, 업데이트)
+   1학년 5반 부스 전용 앱이에요.
+   Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
+(function (g) {
+'use strict';
+const WV = '4';
+const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
+const ROOT = 'waffle';
+
+/* ---------- 유틸 ---------- */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = n => (Math.round(+n || 0)).toLocaleString('ko-KR') + '원';
+const toList = v => Object.keys(v || {}).map(id => Object.assign({id}, v[id]));
+const now = () => Date.now();
+
+const BAD_NAME = ['시발','씨발','병신','지랄','새끼','존나','좆','섹스','꺼져','바보','멍청','똥','방귀','응가','익명','아무개','홍길동','테스트','test','관리자','운영자','대장','왕','킹','짱','천재'];
+function checkName(raw){
+  const n = String(raw == null ? '' : raw).trim();
+  if (!n) return '이름을 입력해 주세요';
+  if (/\s/.test(n)) return '띄어쓰기 없이 적어 주세요';
+  if (!/^[가-힣]+$/.test(n)) return '한글 이름만 쓸 수 있어요';
+  if (n.length < 2) return '이름은 2글자 이상이에요';
+  if (n.length > 5) return '이름은 5글자까지예요';
+  if (/^(.)\1+$/.test(n)) return '실제 이름을 적어 주세요';
+  if (BAD_NAME.some(w => n.indexOf(w) >= 0)) return '실제 이름을 적어 주세요';
+  return '';
+}
+let toastT;
+function toast(msg){
+  let el = $('#toast');
+  if (!el){ el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2800);
+}
+function cyrb53(str, seed){
+  let h1 = 0xdeadbeef ^ (seed || 0), h2 = 0x41c6ce57 ^ (seed || 0);
+  for (let i = 0; i < str.length; i++){ const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+const hashPin = pin => String(cyrb53('waffle-pin:' + String(pin).trim()));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('wf.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('wf.' + k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem('wf.' + k); } catch(e){} }
+};
+
+/* ---------- 기본값 ---------- */
+const SHOP_DEFAULT = {
+  name:'하프물범 와플가게', cls:'1학년 5반', loc:'',
+  status:'open',            // open 영업 중 · paused 잠시 멈춤 · closed 마감
+  seatOpen:true,            // 자리 줄서기 받기
+  orderOpen:true,           // 키오스크 주문 받기
+  tables:4, avgMin:10,      // 테이블 수, 한 팀 평균 이용 시간(분)
+  payCash:true, payBank:false, bank:'',
+  payFirst:true,            // 결제 확인 뒤에 만들기
+  notice:''
+};
+const MENU_DEFAULT = [
+  {name:'플레인 와플', emoji:'🧇', price:2000, cat:'와플', desc:'버터와 시럽', sort:1},
+  {name:'초코 와플', emoji:'🍫', price:2500, cat:'와플', desc:'초코 소스 듬뿍', sort:2},
+  {name:'딸기 와플', emoji:'🍓', price:3000, cat:'와플', desc:'딸기잼과 생크림', sort:3},
+  {name:'아이스크림 와플', emoji:'🍨', price:3500, cat:'와플', desc:'바닐라 아이스크림 한 스쿱', sort:4},
+  {name:'아이스티', emoji:'🧊', price:1500, cat:'음료', desc:'복숭아 아이스티', sort:5},
+  {name:'핫초코', emoji:'☕', price:1500, cat:'음료', desc:'따뜻한 코코아', sort:6}
+];
+const SEAT_ST = ['waiting','called','done','noshow','cancelled'];
+const ORDER_ST = ['unpaid','cooking','ready','done','cancelled'];
+const ORDER_TXT = {unpaid:'결제 대기', cooking:'만드는 중', ready:'나왔어요', done:'받아 감', cancelled:'취소됨'};
+const NOSHOW_MIN = 5;
+
+/* ---------- 계산 ---------- */
+function derive(shop, menu, seats, orders){
+  shop = Object.assign({}, SHOP_DEFAULT, shop || {});
+  const bySeq = (a, b) => (a.no || 0) - (b.no || 0) || (a.createdAt || 0) - (b.createdAt || 0);
+  const S = {waiting:[], called:[], done:[], all:seats.slice().sort(bySeq)};
+  S.all.forEach(t => { if (t.status === 'waiting') S.waiting.push(t); else if (t.status === 'called') S.called.push(t); else if (t.status === 'done') S.done.push(t); });
+  const O = {unpaid:[], cooking:[], ready:[], done:[], cancelled:[], all:orders.slice().sort(bySeq)};
+  O.all.forEach(o => { (O[o.status] || O.cancelled).push(o); });
+  const tables = Math.max(1, +shop.tables || 1), avg = Math.max(1, +shop.avgMin || 10);
+  const waitFor = idx => Math.round(Math.ceil(idx / tables) * avg);
+  const lastCalled = S.all.filter(t => t.calledAt).sort((a, b) => b.calledAt - a.calledAt)[0];
+  const paid = O.all.filter(o => o.status !== 'cancelled' && o.paid);
+  const sales = {total:paid.reduce((s, o) => s + (+o.total || 0), 0), orders:paid.length, items:{}};
+  paid.forEach(o => (o.items || []).forEach(it => { sales.items[it.name] = (sales.items[it.name] || 0) + (+it.qty || 0); }));
+  const cookCount = {};
+  O.cooking.forEach(o => (o.items || []).forEach(it => { cookCount[it.name] = (cookCount[it.name] || 0) + (+it.qty || 0); }));
+  return {
+    shop, menu:menu.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0) || String(a.name).localeCompare(String(b.name), 'ko')),
+    S, O, tables, avg, waitFor, waitMin:waitFor(S.waiting.length), nowNo:lastCalled ? lastCalled.no : null, sales, cookCount,
+    seatOpen:shop.status === 'open' && shop.seatOpen !== false,
+    orderOpen:shop.status === 'open' && shop.orderOpen !== false
+  };
+}
+function seatAhead(d, t){ return d.S.waiting.findIndex(x => x.id === t.id); }
+
+/* ---------- 데이터 계층 ---------- */
+function loadScript(src){
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
+}
+function firebaseData(){
+  let db = null; const R = p => db.ref(ROOT + (p ? '/' + p : ''));
+  const TS = () => g.firebase.database.ServerValue.TIMESTAMP;
+  return {
+    mode:'firebase',
+    async init(){
+      if (!g.firebase){
+        const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+        try { const h = new URL(CFG.firebase.databaseURL).origin; const l = document.createElement('link'); l.rel = 'preconnect'; l.href = h; l.crossOrigin = ''; document.head.appendChild(l); } catch(e){}
+        await loadScript(base + 'firebase-app-compat.js');
+        await loadScript(base + 'firebase-database-compat.js');
+      }
+      if (!g.firebase.apps || !g.firebase.apps.length) g.firebase.initializeApp(CFG.firebase);
+      db = g.firebase.database();
+    },
+    watch(cb, err){
+      const r = R(); const f = s => { const v = s.val() || {}; cb({shop:v.shop || null, menu:toList(v.menu), seats:toList(v.seats), orders:toList(v.orders), pin:v.pin || null, hasPin:!!v.pin}); };
+      r.on('value', f, err); return () => r.off('value', f);
+    },
+    onConnection(cb){ const r = db.ref('.info/connected'); const f = s => cb(!!s.val()); r.on('value', f); return () => r.off('value', f); },
+    rest(on){ try { if (on) db.goOffline(); else db.goOnline(); } catch(e){} },
+    async setShop(p){ await R('shop').update(p); },
+    async saveMenu(id, data){ if (id){ await R('menu/' + id).update(data); return id; } const ref = R('menu').push(); await ref.set(data); return ref.key; },
+    async delMenu(id){ await R('menu/' + id).remove(); },
+    async seedMenu(list){ const up = {}; list.forEach(m => { up[R('menu').push().key] = m; }); await R('menu').update(up); },
+    async getPin(){ const s = await R('pin').once('value'); return s.val(); },
+    async setPin(h){ await R('pin').set(h); },
+    async next(kind){ const r = await R('counters/' + kind).transaction(n => (n || 0) + 1); if (!r.committed) throw new Error('counter'); return r.snapshot.val(); },
+    async addSeat(data){ const no = await this.next('seat'); const ref = R('seats').push(); await ref.set(Object.assign({}, data, {no, status:'waiting', createdAt:TS()})); return {id:ref.key, no}; },
+    async addOrder(data){ const no = await this.next('order'); const ref = R('orders').push(); await ref.set(Object.assign({}, data, {no, createdAt:TS()})); return {id:ref.key, no}; },
+    async upSeat(id, p){ await R('seats/' + id).update(p); },
+    async upOrder(id, p){ await R('orders/' + id).update(p); },
+    async reset(o){ const up = {seats:null, orders:null, counters:null}; if (o && o.menu) up.menu = null; await R().update(up); }
+  };
+}
+function demoData(){
+  const KEY = 'wf.demo.v1';
+  let st = null, subs = [];
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
+  const id = () => 'd' + Math.random().toString(36).slice(2, 9) + now().toString(36).slice(-3);
+  const snap = () => ({shop:st.shop, menu:toList(st.menu), seats:toList(st.seats), orders:toList(st.orders), pin:st.pin || null, hasPin:!!st.pin});
+  const emit = () => { save(); const s = snap(); subs.forEach(f => { try { f(s); } catch(e){ console.error(e); } }); };
+  function init(){
+    st = load();
+    if (!st){
+      st = {shop:Object.assign({}, SHOP_DEFAULT, {payBank:true, bank:'예시) 농협 000-0000-0000-00 김노와'}), menu:{}, seats:{}, orders:{}, counters:{}, pin:hashPin('1111')};
+      MENU_DEFAULT.forEach(m => { st.menu[id()] = m; });
+      save();
+    }
+    g.addEventListener('storage', e => { if (e.key === KEY){ st = load() || st; const s = snap(); subs.forEach(f => f(s)); } });
+  }
+  const sync = () => { st = load() || st; };
+  return {
+    mode:'demo', demoPin:'1111',
+    async init(){ init(); },
+    watch(cb){ subs.push(cb); setTimeout(() => cb(snap()), 0); return () => { subs = subs.filter(f => f !== cb); }; },
+    onConnection(cb){ setTimeout(() => cb(true), 0); return () => {}; },
+    rest(){},
+    async setShop(p){ sync(); st.shop = Object.assign({}, st.shop, p); emit(); },
+    async saveMenu(i, data){ sync(); i = i || id(); st.menu[i] = Object.assign({}, st.menu[i] || {}, data); emit(); return i; },
+    async delMenu(i){ sync(); delete st.menu[i]; emit(); },
+    async seedMenu(list){ sync(); list.forEach(m => { st.menu[id()] = m; }); emit(); },
+    async getPin(){ sync(); return st.pin || null; },
+    async setPin(h){ sync(); st.pin = h; emit(); },
+    async next(kind){ sync(); st.counters[kind] = (st.counters[kind] || 0) + 1; save(); return st.counters[kind]; },
+    async addSeat(data){ const no = await this.next('seat'); const i = id(); st.seats[i] = Object.assign({}, data, {no, status:'waiting', createdAt:now()}); emit(); return {id:i, no}; },
+    async addOrder(data){ const no = await this.next('order'); const i = id(); st.orders[i] = Object.assign({}, data, {no, createdAt:now()}); emit(); return {id:i, no}; },
+    async upSeat(i, p){ sync(); if (st.seats[i]) st.seats[i] = Object.assign({}, st.seats[i], p); emit(); },
+    async upOrder(i, p){ sync(); if (st.orders[i]) st.orders[i] = Object.assign({}, st.orders[i], p); emit(); },
+    async reset(o){ sync(); st.seats = {}; st.orders = {}; st.counters = {}; if (o && o.menu) st.menu = {}; emit(); }
+  };
+}
+const useFb = !!(CFG.firebase && CFG.firebase.databaseURL && CFG.firebase.apiKey);
+const Data = useFb ? firebaseData() : demoData();
+const TS = () => (useFb && g.firebase ? g.firebase.database.ServerValue.TIMESTAMP : now());
+
+/* 서버 시각과 이 기기 시각의 차이 – "5분 지남" 같은 계산에 써요 */
+let skew = 0;
+async function syncClock(){ if (!useFb || !g.firebase) return; try { g.firebase.database().ref('.info/serverTimeOffset').on('value', s => { skew = +s.val() || 0; }); } catch(e){} }
+const srvNow = () => now() + skew;
+
+/* ---------- 소리·진동·알림 ---------- */
+let actx = null, flashTimer = null, origTitle = null;
+function unlockAudio(){ try { actx = actx || new (g.AudioContext || g.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch(e){} }
+function beep(freqs, vol){
+  try {
+    unlockAudio(); if (!actx) return;
+    const t0 = actx.currentTime;
+    (freqs || [880, 1175]).forEach((f, i) => {
+      const o = actx.createOscillator(), gn = actx.createGain(), t = t0 + i * 0.2;
+      o.type = 'sine'; o.frequency.value = f;
+      gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol || 0.28, t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+      o.connect(gn); gn.connect(actx.destination); o.start(t); o.stop(t + 0.2);
+    });
+  } catch(e){}
+}
+const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p || [300, 120, 300, 120, 500]); } catch(e){} };
+function flashTitle(msg){
+  if (document.visibilityState === 'visible' && document.hasFocus && document.hasFocus()) return;
+  if (flashTimer) return;
+  origTitle = document.title; let on = false;
+  flashTimer = setInterval(() => { on = !on; document.title = on ? msg : origTitle; }, 900);
+  const stop = () => { if (!flashTimer) return; clearInterval(flashTimer); flashTimer = null; document.title = origTitle; };
+  document.addEventListener('visibilitychange', stop, {once:true}); g.addEventListener('focus', stop, {once:true});
+}
+document.addEventListener('pointerdown', unlockAudio, {once:true});
+
+/* ---------- QR ---------- */
+async function qrSvg(text){
+  if (!g.qrcode) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
+  const qr = g.qrcode(0, 'M'); qr.addData(text); qr.make();
+  return qr.createSvgTag({cellSize:4, margin:0, scalable:true});
+}
+const pageUrl = (file, qs) => { try { return new URL(file + (qs || ''), location.href).href; } catch(e){ return file; } };
+
+/* ---------- 화면 공통 (Nowa와 같은 모양) ---------- */
+const SEAL = '<img class="markimg seal" src="seal.svg" alt="" width="30" height="30">';
+function hdrHtml(sub, actions){
+  return '<div class="hdr-in"><div class="brand"><div><h1 aria-label="하프물범 와플가게">' + SEAL + '<span class="wname">하프물범 와플가게</span>' + (sub ? '<span class="h1sub">' + esc(sub) + '</span>' : '') + '</h1><p id="hdrCls">1학년 5반</p></div></div><div class="hdr-actions">' + (actions || '') + '</div></div>';
+}
+const conn = {online:true, ever:false, slow:false, fatal:null};
+let connCb = () => {};
+function onConn(cb){ connCb = cb || (() => {}); }
+function connPill(){ return Data.mode === 'demo' ? '<span class="pill demo">데모</span>' : conn.online ? '<span class="pill live">LIVE</span>' : '<span class="pill">연결 끊김</span>'; }
+function connBanner(){
+  if (conn.fatal) return '<div class="banner err">' + esc(conn.fatal) + '</div>';
+  if (Data.mode === 'demo') return '<div class="banner">데모 화면이에요. 이 브라우저 안에서만 동작하는 연습용 데이터예요. 데모 PIN은 1111이에요.</div>';
+  if (!conn.online) return conn.ever ? '<div class="banner err">연결이 끊겼어요. 자동으로 다시 연결하고 있어요.</div>' : (conn.slow ? '<div class="banner err">서버에 연결하는 중이에요. 와이파이가 약하면 조금 걸릴 수 있어요.</div>' : '');
+  return '';
+}
+function watchConn(){
+  let t = null;
+  Data.onConnection(on => {
+    conn.online = on; if (on){ conn.ever = true; conn.slow = false; clearTimeout(t); }
+    else if (!conn.ever){ clearTimeout(t); t = setTimeout(() => { conn.slow = true; connCb(); }, 4000); }
+    connCb();
+  });
+}
+function fail(msg){ conn.fatal = msg; connCb(); }
+function boot(onData){
+  return Data.init().then(() => {
+    syncClock(); watchConn();
+    return Data.watch(onData, e => fail(e && /permission/i.test(String(e.code || e.message)) ? '데이터베이스 규칙에 waffle 항목이 아직 없어요. 운영진이 Firebase 규칙을 업데이트해야 해요.' : '서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'));
+  }).catch(e => { console.error(e); fail('서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'); });
+}
+
+/* 아래에서 올라오는 시트 (Nowa와 같은 동작) */
+function sheetPut(body, key, cls){
+  const host = $('#sheet'); if (!host) return;
+  const cur = host.querySelector('.sheet');
+  if (cur && host.querySelector('.scrim')){
+    const changed = cur.dataset.key !== key;
+    cur.className = 'sheet' + (cls ? ' ' + cls : '') + ' kept' + (changed ? ' swap' : '');
+    cur.dataset.key = key; cur.innerHTML = body; if (changed) cur.scrollTop = 0; return;
+  }
+  host.innerHTML = '<div class="scrim" data-act="closeSheet"></div><div class="sheet' + (cls ? ' ' + cls : '') + '" role="dialog" aria-modal="true" data-key="' + esc(key) + '">' + body + '</div>';
+}
+function sheetClose(){ const h = $('#sheet'); if (h) h.innerHTML = ''; }
+const sheetOpen = () => !!($('#sheet') && $('#sheet').querySelector('.sheet'));
+const sheetHead = (title, icon, color) => '<div class="sheet-head"><div class="sheet-title">' + (icon ? '<span class="tile"><span class="te">' + esc(icon) + '</span></span>' : '') + '<h2>' + esc(title) + '</h2></div><button class="x" data-act="closeSheet" aria-label="닫기">✕</button></div>';
+const CHECK = '<svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle class="c-ring" cx="26" cy="26" r="23"/><path class="c-tick" d="M15 27l8 8 14-16"/></svg>';
+const sw = (act, on, label, extra) => '<button class="switch" role="switch" aria-label="' + esc(label) + '" aria-checked="' + !!on + '" data-act="' + act + '"' + (extra || '') + '><i></i></button>';
+const setRow = (label, sub, ctl) => '<div class="st-row"><div><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (ctl || '') + '</div>';
+function confetti(n){
+  try {
+    if (g.matchMedia && g.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#3182F6', '#E23D4B', '#F2A100', '#0E8A43', '#0A7C99', '#CF2F8E', '#2457E6', '#FFD93D'];
+    const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < (n || 46); i++){
+      const p = document.createElement('i');
+      p.style.left = (Math.random() * 100) + '%'; p.style.background = colors[i % colors.length];
+      p.style.setProperty('--x', (Math.random() * 160 - 80) + 'px'); p.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      p.style.setProperty('--d', (1.7 + Math.random() * 1.4) + 's'); p.style.animationDelay = (Math.random() * 0.35) + 's';
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
+  } catch(e){}
+}
+const ico = e => '<span class="te">' + esc(e || '🧇') + '</span>';
+const colorOf = (m, i) => Number.isInteger(m && m.color) ? ((m.color % 8) + 8) % 8 : (cyrb53(String((m && (m.id || m.name)) || i)) % 8);
+/* 테마: Nowa처럼 기기 설정을 따라가고, 설정에서 바꿀 수 있어요 */
+function themeApply(v){ const r = document.documentElement; if (v === 'light' || v === 'dark') r.setAttribute('data-theme', v); else r.removeAttribute('data-theme'); }
+themeApply(store.get('theme', 'auto'));
+
+/* ---------- 새 버전 자동 확인 ---------- */
+(function(){
+  if (!/^https?:/.test(location.protocol)) return;
+  let shown = false;
+  async function check(){
+    try {
+      const r = await fetch('version.json?t=' + now(), {cache:'no-store'}); if (!r.ok) return;
+      const v = String((await r.json()).v || '');
+      if (!v || v === WV) return;
+      const key = 'wf.upd.' + v; if (sessionStorage.getItem(key)) return;
+      if (document.visibilityState === 'hidden' || g.WF_AUTO_RELOAD){ sessionStorage.setItem(key, '1'); const u = new URL(location.href); u.searchParams.set('u', v); location.replace(u.href); return; }
+      if (shown) return; shown = true;
+      const b = document.createElement('div'); b.id = 'updbar';
+      b.innerHTML = '<span>새 버전이 있어요</span><button type="button">지금 바꾸기</button>';
+      b.querySelector('button').onclick = () => { sessionStorage.setItem(key, '1'); const u = new URL(location.href); u.searchParams.set('u', v); location.replace(u.href); };
+      document.body.appendChild(b);
+    } catch(e){}
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  setTimeout(check, 5000); setInterval(check, 5 * 60 * 1000);
+})();
+
+g.WF = {WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
+  derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail,
+  SEAL, hdrHtml, conn, onConn, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
+})(window);

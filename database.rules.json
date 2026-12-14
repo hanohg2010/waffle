@@ -1,0 +1,76 @@
+{
+  "rules": {
+    "booths": {
+      ".read": true,
+      ".write": true,
+      "$boothId": {
+        ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 24"
+      }
+    },
+    "tickets": {
+      ".read": true,
+      ".write": true,
+      ".indexOn": [
+        "boothId"
+      ],
+      "$ticketId": {
+        ".validate": "newData.hasChildren(['boothId','name','no','status','createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('size').val() >= 1 && newData.child('size').val() <= 8 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'called' || newData.child('status').val() == 'done' || newData.child('status').val() == 'noshow' || newData.child('status').val() == 'cancelled')"
+      }
+    },
+    "notice": {
+      ".read": true,
+      ".write": true,
+      ".validate": "newData.hasChildren(['text','createdAt']) && newData.child('text').isString() && newData.child('text').val().length <= 80"
+    },
+    "counters": {
+      ".read": true,
+      ".write": true
+    },
+    "pins": {
+      ".read": true,
+      ".write": true
+    },
+    "event": {
+      ".read": true,
+      ".write": true,
+      ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 30"
+    },
+    "waffle": {
+      ".read": true,
+      "shop": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 20"
+      },
+      "menu": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['name','price']) && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('price').val() <= 100000"
+        }
+      },
+      "seats": {
+        ".write": true,
+        ".indexOn": [
+          "status"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['name','no','status','createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('size').val() >= 1 && newData.child('size').val() <= 8 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'called' || newData.child('status').val() == 'done' || newData.child('status').val() == 'noshow' || newData.child('status').val() == 'cancelled')"
+        }
+      },
+      "orders": {
+        ".write": true,
+        ".indexOn": [
+          "status"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['items','total','no','status','createdAt']) && newData.child('total').isNumber() && newData.child('total').val() >= 0 && newData.child('total').val() <= 1000000 && (newData.child('status').val() == 'unpaid' || newData.child('status').val() == 'cooking' || newData.child('status').val() == 'ready' || newData.child('status').val() == 'done' || newData.child('status').val() == 'cancelled')"
+        }
+      },
+      "counters": {
+        ".write": true
+      },
+      "pin": {
+        ".write": true
+      }
+    }
+  }
+}

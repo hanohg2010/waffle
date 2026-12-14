@@ -1,0 +1,29 @@
+{
+  "name": "하프물범 와플가게 전광판",
+  "short_name": "와플 전광판",
+  "id": "board.html",
+  "start_url": "board.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#F2F4F6",
+  "theme_color": "#F2F4F6",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-board-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-board-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-board-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

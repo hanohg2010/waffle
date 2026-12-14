@@ -1,0 +1,11 @@
+/*
+Tossface — Copyright (c) 2022, 2023 Viva Republica. https://github.com/toss/tossface
+라이선스 전문: 같은 폴더의 tossface-LICENSE.txt (https://toss.im/tossface/copyright)
+이 파일은 Nowa 앱에서 쓰는 이모지만 담은 부분 파일이에요. (원본: TossFaceFontMac.ttf)
+*/
+@font-face {
+  font-family: "Tossface";
+  src: url("./tossface-nowa.woff2") format("woff2");
+  font-display: block;
+  unicode-range: U+200D, U+FE0F, U+23F0, U+23F1, U+2600, U+2601, U+2602, U+2615, U+267B, U+26A0, U+26C4, U+26C8, U+270B, U+2744, U+2B50, U+FE0F, U+1F319, U+1F324, U+1F326, U+1F327, U+1F328, U+1F32B, U+1F362, U+1F366, U+1F36A, U+1F381, U+1F384, U+1F385, U+1F389, U+1F3A4, U+1F3A8, U+1F3AA, U+1F3AE, U+1F3AF, U+1F3B2, U+1F3B5, U+1F447, U+1F4AC, U+1F4BB, U+1F4C9, U+1F4CA, U+1F4E2, U+1F4F1, U+1F4F7, U+1F4FA, U+1F510, U+1F514, U+1F515, U+1F52C, U+1F52E, U+1F5A8, U+1F5FA, U+1F605, U+1F60A, U+1F60D, U+1F60E, U+1F610, U+1F615, U+1F622, U+1F62D, U+1F642, U+1F64F, U+1F914, U+1F91D, U+1F941, U+1F98C, U+1F9E0, U+1F9E3, U+1F9E9, U+1F9EA, U+1FA99;
+}

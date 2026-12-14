@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하프물범 와플가게 · QR 포스터</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-queue.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-queue-180.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="nowa.css?v=4">
+<link rel="stylesheet" href="wf.css?v=4">
+<style>
+@page{size:A4;margin:0}
+body{background:#DDE6F0}
+.bar{max-width:210mm;margin:16px auto;display:flex;gap:10px;align-items:center;padding:0 10px}
+.page{width:210mm;height:297mm;margin:0 auto 30px;background:linear-gradient(180deg,#E8F3FF 0,#FFFFFF 46%);box-shadow:0 10px 40px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;text-align:center;padding:20mm 18mm 14mm;position:relative;overflow:hidden}
+.page .cls{font-size:7mm;font-weight:800;color:#1B64DA;letter-spacing:.3mm}
+.page h1{font-size:19mm;margin:2mm 0 0;letter-spacing:-.8mm;line-height:1.05}
+.page .seal{width:58mm;height:58mm;margin:8mm 0 4mm}
+.page .qr{width:92mm;height:92mm;background:#fff;border-radius:7mm;padding:6mm;box-shadow:0 2mm 8mm rgba(21,32,51,.12)}
+.page .qr svg{width:100%;height:100%}
+.page .how{font-size:10mm;font-weight:900;margin:8mm 0 2mm;letter-spacing:-.4mm}
+.page .sub{font-size:5.6mm;color:#5F6E84;font-weight:600;line-height:1.5}
+.page .steps{display:flex;gap:5mm;margin-top:auto;width:100%}
+.page .steps div{flex:1;background:#F2F7FC;border-radius:5mm;padding:4mm;font-size:4.4mm;font-weight:700}
+.page .steps b{display:block;font-size:8mm}
+.page .ft{font-size:3.6mm;color:#8A97A8;margin-top:6mm}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="bar"><button class="btn" onclick="print()">🖨️ 인쇄하기</button><span style="color:var(--muted);font-size:.85rem">A4 · 여백 없음으로 인쇄하면 가장 예뻐요</span></div>
+<div class="page">
+  <div class="cls" id="cls">1학년 5반</div>
+  <h1 id="nm">하프물범 와플가게</h1>
+  <img class="seal" src="seal.svg" alt="">
+  <div class="qr" id="qr"></div>
+  <div class="how">QR 찍고 바로 줄서기</div>
+  <div class="sub">이름만 적으면 끝! 차례가 되면 폰이 울려요.<br>음식 주문은 부스 앞 키오스크에서 해 주세요.</div>
+  <div class="steps"><div><b>📱</b>QR 찍기</div><div><b>✍️</b>이름 적고 줄서기</div><div><b>🔔</b>폰이 울리면 입장</div></div>
+  
+</div>
+<script src="config.js"></script>
+<script src="wf.js?v=4"></script>
+<script>
+WF.qrSvg(WF.pageUrl('visitor.html')).then(s => { document.getElementById('qr').innerHTML = s; });
+WF.boot(s => { const d = WF.derive(s.shop, s.menu, s.seats, s.orders); document.getElementById('nm').textContent = d.shop.name; document.getElementById('cls').textContent = d.shop.cls; });
+</script>
+</body>
+</html>

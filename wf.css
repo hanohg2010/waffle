@@ -1,0 +1,223 @@
+/* 하프물범 와플가게 – Nowa 스타일(nowa.css) 위에 얹는 추가분
+   가로 화면과 세로 화면의 배치를 따로 잡아요. */
+
+/* 머리글: 물범 로고 + 가게 이름 */
+.markimg.seal{height:30px;width:30px;border-radius:50%}
+.wname{font-size:1.18rem;font-weight:800;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
+#hdr h1{display:flex;align-items:center;gap:8px}
+@media (max-width:380px){.wname{font-size:1.02rem}}
+
+/* 숫자 팝 */
+.bump{animation:bumpk .35s var(--spring,cubic-bezier(.3,1.5,.5,1))}
+@keyframes bumpk{40%{transform:scale(1.06)}}
+
+/* 업데이트 막대 */
+#updbar{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;z-index:60;font-weight:600;font-size:.92rem;box-shadow:var(--sh3)}
+#updbar button{border:0;background:var(--brand);color:#fff;font-weight:800;border-radius:12px;padding:9px 12px}
+
+/* ===== 손님 화면 ===== */
+.joincta{margin:14px 0 6px}
+.menu-h{display:flex;align-items:center;justify-content:space-between;margin:26px 0 10px}
+.menu-h b{font-size:1.05rem}
+.menu-h span{font-size:.82rem;color:var(--muted)}
+.bcard .price{font-weight:800;color:var(--ink)}
+.bcard.out{opacity:.5}
+.t-items{list-style:none;margin:0;padding:0;font-size:.86rem;display:grid;gap:3px}
+.t-items li{display:flex;justify-content:space-between;gap:10px;opacity:.95}
+.t-pay{font-size:.86rem;background:rgba(255,255,255,.16);border-radius:12px;padding:9px 12px}
+.ticket.called .t-pay{background:rgba(20,20,31,.08)}
+.cols-mine{display:grid;gap:14px}
+
+/* 손님 – 가로 화면: 왼쪽 줄서기, 오른쪽 메뉴 / 번호표는 두 줄 */
+@media (orientation:landscape) and (min-width:640px){
+  body.cust .wrap,body.cust #nav .in{max-width:1080px}
+  body.cust #nav{max-width:1056px}
+  .home-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+  .home-grid .menu-h{margin-top:12px}
+  .home-grid .bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cols-mine{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+/* 폰을 눕혔을 때(낮은 화면): 머리글과 영웅 영역을 줄여요 */
+@media (orientation:landscape) and (max-height:500px){
+  .hero{padding:14px 16px 12px}.hero .lead{font-size:1.25rem}
+  #nav button{padding-top:6px;padding-bottom:6px}
+}
+
+/* ===== 키오스크 ===== */
+body.kiosk{overflow:hidden;height:100vh;height:100dvh;user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+body.kiosk::before{display:none}
+.k-app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.k-app #hdr{position:static;padding:14px 22px 10px;background:var(--bg)}
+.k-body{flex:1;min-height:0;display:grid;gap:18px;padding:0 22px 22px}
+.k-menu{min-height:0;overflow:auto;padding:2px 2px 10px;scrollbar-width:none}
+.k-menu .filters{margin:0 0 14px}
+.k-menu .bgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.k-menu .bcard{text-align:left}
+.k-menu .bcard .bc-ico .te{font-size:2.3rem}
+.k-menu .bcard .price{font-size:1.15rem}
+.k-cart{min-height:0;display:flex;flex-direction:column;gap:12px}
+.k-cart .qlist{flex:1;min-height:0;overflow:auto;align-content:start}
+.k-cart .qi .t{gap:10px}
+.k-cart .qi .t .te{font-size:1.5rem}
+.k-cart .stepper button{width:40px;height:40px}
+.k-tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.k-tot b{font-size:2rem;letter-spacing:-.04em}
+.k-cart .btn.lg{min-height:64px;font-size:1.2rem}
+.qbadge{background:var(--brand);color:#fff;border-radius:999px;min-width:28px;height:28px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+/* 키오스크 – 가로: 메뉴 | 장바구니 */
+@media (orientation:landscape){
+  .k-body{grid-template-columns:minmax(0,1fr) 370px}
+  .k-cart{background:var(--surface);border-radius:26px;padding:18px;box-shadow:var(--sh2)}
+}
+/* 키오스크 – 세로: 메뉴 위, 장바구니는 아래 고정 */
+@media (orientation:portrait){
+  .k-body{grid-template-rows:minmax(0,1fr) auto;padding:0 16px 16px;gap:12px}
+  .k-menu .bgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .k-cart{background:var(--surface);border-radius:26px;padding:14px 16px 16px;box-shadow:0 -6px 24px rgba(25,31,40,.08);max-height:42vh}
+  .k-cart .qlist{max-height:22vh}
+  .k-tot b{font-size:1.6rem}
+}
+.k-full{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px}
+.k-attract{cursor:pointer;margin:0 22px 22px;border-radius:36px;background-image:linear-gradient(160deg,var(--brand-soft),color-mix(in srgb,var(--brand-soft) 40%,var(--surface)))}
+.k-attract .seal-big{width:min(30vh,240px);height:auto;animation:bob 3s ease-in-out infinite}
+.k-attract .lead{font-size:clamp(2rem,4.6vw,3.2rem);margin:18px 0 4px}
+.k-attract .btn.lg{margin-top:26px;min-height:70px;padding:0 48px;font-size:1.35rem;border-radius:22px;animation:breathe 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
+@keyframes breathe{50%{transform:scale(1.04)}}
+@media (orientation:portrait){.k-attract{margin:0 16px 16px}.k-attract .seal-big{width:min(34vw,300px)}}
+.k-pay{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:24px 0 14px}
+.k-pay .bcard{width:min(290px,40vw);min-height:190px;align-content:center;justify-items:center;text-align:center}
+.k-pay .bcard .te{font-size:3.2rem}
+.k-pay .bcard b{font-size:1.4rem}
+@media (orientation:portrait){.k-pay{flex-direction:column;align-items:center}.k-pay .bcard{width:min(420px,80vw);min-height:150px}}
+.k-done{display:grid;gap:20px;align-items:center;justify-items:center}
+.k-done .done-no{font-size:clamp(5rem,14vh,9rem)}
+.k-done-side{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+@media (orientation:landscape) and (min-width:900px){
+  .k-done{grid-template-columns:1fr 1fr;max-width:980px;width:100%;text-align:left;justify-items:start}
+  .k-done .done{justify-items:start;text-align:left}
+}
+.qrcard{background:var(--surface);border-radius:24px;padding:16px;box-shadow:var(--sh2);width:210px;text-align:center}
+.qrcard svg{width:100%;height:auto;display:block}
+.qrcard p{margin:10px 0 0;font-size:.9rem;font-weight:700}
+.paybox{background:var(--hl);color:var(--hl-ink);border-radius:18px;padding:14px 18px;font-weight:700;font-size:1.05rem}
+.pinpad{display:grid;grid-template-columns:repeat(3,84px);gap:12px;justify-content:center;margin:18px 0}
+.pinpad button{height:70px;border:0;border-radius:20px;background:var(--surface);box-shadow:var(--sh1);font-size:1.6rem;font-weight:700}
+.pinpad button.fn{font-size:1rem;color:var(--muted)}
+.dots{display:flex;gap:12px;justify-content:center;height:18px;margin-top:10px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--brand)}
+
+/* ===== 운영 화면 ===== */
+body.op .wrap{max-width:1180px}
+.tabseg{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:15;display:flex;margin:4px 0 14px}
+.tabseg .seg{flex:1;display:flex}
+.tabseg .seg button{flex:1;position:relative}
+.tabseg .n{display:inline-flex;min-width:18px;height:18px;border-radius:9px;background:#FF3B30;color:#fff;font-size:.7rem;align-items:center;justify-content:center;padding:0 5px;margin-left:5px;vertical-align:1px}
+.kanban{display:grid;gap:14px;align-items:start}
+.kanban .panel{gap:10px}
+.kanban h3{display:flex;align-items:center;gap:8px;margin:0;font-size:1rem}
+.oq{background:var(--bg);border-radius:18px;padding:12px 14px;display:grid;gap:8px;border-left:5px solid var(--line)}
+.oq.unpaid{border-left-color:var(--busy-s)} .oq.cooking{border-left-color:var(--brand)} .oq.ready{border-left-color:var(--ok-s)}
+.oq .oh{display:flex;align-items:center;gap:8px}
+.oq .oh b{font-size:1.5rem;letter-spacing:-.04em}
+.oq .oh small{color:var(--muted);font-size:.78rem}
+.oq .oh .pill{margin-left:auto}
+.oq ul{list-style:none;margin:0;padding:0;font-size:.95rem;display:grid;gap:2px}
+.oq li{display:flex;gap:8px}
+.oq li em{font-style:normal;margin-left:auto;font-weight:800}
+.oq .btnrow .btn{flex:1}
+.cookline{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.cookline span{background:var(--surface);border-radius:14px;padding:8px 12px;font-weight:700;box-shadow:var(--sh1);font-size:.92rem}
+.cookline span b{color:var(--brand-text);font-size:1.1rem;margin-left:4px}
+.cookline .k{background:var(--ink);color:var(--bg)}
+.qi.late{background:var(--busy-bg);box-shadow:inset 0 0 0 1.5px var(--busy-s)}
+.qi .t small{color:var(--muted);font-size:.78rem}
+.sgrid{display:grid;gap:14px;align-items:start}
+.st-row .field{margin:0;flex:1}
+.st-inline{display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end}
+.st-inline input{width:100%;max-width:280px;padding:11px 13px;border-radius:12px;border:0;background:var(--bg);font:inherit}
+.st-inline input:focus{outline:2px solid var(--brand)}
+.st-inline input[type=number]{max-width:90px}
+.qr-inline{width:170px;margin:8px auto 4px}
+.qr-inline svg{width:100%;height:auto}
+table.sales{width:100%;border-collapse:collapse;font-size:.92rem}
+table.sales td{padding:8px 0;border-top:1px solid var(--line)}
+table.sales td:last-child{text-align:right;font-weight:700}
+/* 운영 – 가로: 주문 3칸, 자리·설정 2칸 */
+@media (orientation:landscape) and (min-width:820px){
+  .kanban{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 운영 – 세로: 한 줄로, 지금 처리할 것부터 */
+@media (orientation:portrait),(max-width:819px){
+  .kanban .panel.empty-col{display:none}
+}
+
+/* ===== 전광판 ===== */
+body.board::before{display:none}
+#tv{display:block}
+.tvb{display:grid;gap:18px;min-height:0}
+.tvb .tv-card{align-content:start}
+.ready-nums{display:flex;flex-wrap:wrap;gap:14px}
+.ready-nums b{min-width:2.6em;padding:.1em .35em;border-radius:22px;background:var(--ok-s);color:#fff;font-size:clamp(3rem,8vmin,6.5rem);font-weight:900;letter-spacing:-.04em;text-align:center;line-height:1.25;font-variant-numeric:tabular-nums}
+.ready-nums b.new{animation:readypop 1s ease-in-out 4}
+@keyframes readypop{50%{background:var(--hl);color:var(--hl-ink);transform:scale(1.07)}}
+.seat-nums{display:flex;flex-wrap:wrap;gap:12px}
+.seat-nums b{background:var(--hl);color:var(--hl-ink);border-radius:20px;padding:.12em .45em;font-size:clamp(2.4rem,6vmin,4.6rem);font-weight:900;letter-spacing:-.03em}
+.seat-nums b small{font-size:.38em;margin-left:.3em;font-weight:700}
+.tv-sub{color:var(--muted);font-size:clamp(1rem,2.2vmin,1.4rem);font-weight:700}
+.tv-wait{display:flex;gap:12px}
+.tv-wait div{flex:1;background:var(--bg);border-radius:18px;padding:14px 16px}
+.tv-wait b{display:block;font-size:clamp(2rem,5vmin,3.4rem);font-weight:900;letter-spacing:-.04em;line-height:1.1}
+.tv-wait span{color:var(--muted);font-weight:700;font-size:.95rem}
+.cook-nums{display:flex;flex-wrap:wrap;gap:8px}
+.cook-nums span{background:var(--bg);border-radius:12px;padding:4px 12px;font-weight:800;font-size:clamp(1.1rem,2.6vmin,1.6rem)}
+.tv-joinqr{display:flex;align-items:center;gap:18px}
+.tv-joinqr .q{background:#fff;border-radius:18px;padding:10px;width:clamp(120px,20vmin,200px);flex:none}
+.tv-joinqr .q svg{width:100%;height:auto;display:block}
+.tv-joinqr p{margin:0;font-size:clamp(1.1rem,2.6vmin,1.7rem);font-weight:800}
+.tv-joinqr p small{display:block;color:var(--muted);font-size:.7em;font-weight:600}
+.tvtap{position:fixed;left:18px;bottom:18px;z-index:5;background:var(--hl);color:var(--hl-ink);border-radius:14px;padding:10px 14px;font-weight:800;cursor:pointer}
+/* 전광판 – 가로 TV: 나온 주문(넓게) | 자리 호출 */
+@media (orientation:landscape){ .tvb{grid-template-columns:1.5fr 1fr} }
+/* 전광판 – 세로 모니터: 위아래로, QR은 맨 아래 크게 */
+@media (orientation:portrait){
+  .tvb{grid-template-columns:1fr}
+  .ready-nums b{font-size:clamp(3.4rem,11vmin,8rem)}
+  .tv-joinqr .q{width:clamp(160px,28vmin,280px)}
+}
+.err{color:var(--full);font-size:.86rem;min-height:1.2em;margin:4px 2px}
+
+/* ---- 다듬기 ---- */
+.st-row small{display:block}
+@media (max-width:520px){
+  body.op .h1sub{display:none}
+  body.op .hdr-actions .pill.ok,body.op .hdr-actions .pill.busy{display:none}
+  .wname{font-size:1.02rem}
+}
+.pinpad button{display:grid;place-items:center;text-align:center;color:var(--ink)}
+.k-app #banner{padding:0 22px}
+@media (orientation:portrait){.k-app #banner{padding:0 16px}}
+.k-cart .qi .nm{display:grid;line-height:1.3}
+.k-cart .qi .nm strong{font-size:1rem}
+.k-cart .qi .nm small{color:var(--muted);font-size:.8rem}
+.bgrid .bc-top>.bc-ico{font-size:clamp(2rem,7vw,2.8rem)}
+.k-menu .bc-top>.bc-ico{font-size:3rem}
+.k-menu .bc-top{min-height:110px}
+@media (orientation:portrait){.k-menu .bc-top>.bc-ico{font-size:2.6rem}.k-menu .bc-top{min-height:90px}}
+/* 전광판은 화면을 꽉 채워요 */
+body.board #tv{display:flex;flex-direction:column;padding:clamp(16px,2.4vmin,36px)}
+body.board .tvb{flex:1}
+body.board .tv-card{height:100%}
+.tvlogo .markimg.seal{height:1.15em;width:1.15em}
+body.board .tv-top h2{display:flex;align-items:center;gap:.35em}
+@media (orientation:portrait){body.board .tvb{grid-template-rows:1.3fr 1fr}}
+body.board .ready-nums b{font-size:clamp(3.4rem,13vmin,11rem);border-radius:.25em}
+body.board .seat-nums b{font-size:clamp(2.4rem,8vmin,6rem)}
+body.board .tv-card .n{font-size:clamp(1.3rem,3.4vmin,2.6rem)}
+body.board .tv-top h2{font-size:clamp(1.7rem,4.6vmin,3.4rem)}
+body.board .tv-card .tile{width:clamp(48px,7vmin,84px);height:clamp(48px,7vmin,84px);font-size:clamp(1.5rem,4vmin,2.6rem)}
+body.board .tv-card .chip{font-size:clamp(.85rem,1.8vmin,1.3rem)}
+@media (orientation:portrait){body.board .ready-nums b{font-size:clamp(4rem,15vmin,12rem)}body.board .tv-joinqr .q{width:clamp(180px,30vmin,320px)}}
+@media (orientation:portrait) and (min-width:700px){.k-menu .bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.k-menu .bc-top{min-height:130px}}
