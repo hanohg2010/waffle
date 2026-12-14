@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=12">
-<link rel="stylesheet" href="nowa.css?v=12">
-<link rel="stylesheet" href="wf.css?v=12">
+<link rel="stylesheet" href="tossface.css?v=13">
+<link rel="stylesheet" href="nowa.css?v=13">
+<link rel="stylesheet" href="wf.css?v=13">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -30,9 +30,9 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=12"></script>
-<script src="game.js?v=12"></script>
-<script src="pet.js?v=12"></script>
+<script src="wf.js?v=13"></script>
+<script src="game.js?v=13"></script>
+<script src="pet.js?v=13"></script>
 <script>
 (function(){
 'use strict';
@@ -186,7 +186,7 @@ document.addEventListener('pointerdown', e => {
   const el = e.target.closest('.pet'); if (!el) return;
   e.preventDefault();
   try { el.setPointerCapture(e.pointerId); } catch (er) {}
-  petting = {el, id:e.pointerId, x:e.clientX, y:e.clientY, run:0, moved:0};
+  petting = {el, id:e.pointerId, x:e.clientX, y:e.clientY, run:0, moved:0}; buzz(6);
   el.classList.add('touch'); petMood(el); petDecay();
 });
 document.addEventListener('pointermove', e => {
@@ -198,7 +198,7 @@ document.addEventListener('pointermove', e => {
   const lx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), ly = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
   p.el.style.setProperty('--tx', (lx * 5).toFixed(1) + 'px'); p.el.style.setProperty('--ty', (ly * 3).toFixed(1) + 'px');
   p.el.style.setProperty('--tilt', (lx * 9 + Math.max(-6, Math.min(6, dx * .4))).toFixed(1) + 'deg');
-  if (p.run > 46){ p.run = 0; petCount(p.el, e.clientX, e.clientY); }
+  if (p.run > 46){ p.run = 0; petCount(p.el, e.clientX, e.clientY); buzz(5); }
   petMood(p.el);
 });
 function petEnd(e){

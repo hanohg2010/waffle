@@ -59,7 +59,7 @@ function chirp(up){
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
   o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.25);
 }
-const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const buzz = ms => { try { if (window.WF && WF.buzz) WF.buzz(ms); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 
 /* ---------- 물범 만들기 ---------- */
 function build(){
@@ -310,7 +310,7 @@ function down(e){
   const p = pos(e);
   if (!inBody(p.x, p.y)) return;
   e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-  stroke = {id:e.pointerId, x:p.x, y:p.y, run:0, heart:0, sp:0, moved:0};
+  stroke = {id:e.pointerId, x:p.x, y:p.y, run:0, heart:0, sp:0, moved:0}; buzz(6);
   if (!hinted){ hinted = true; box.querySelector('.pr-hint').classList.add('off'); }
 }
 function move(e){
@@ -324,7 +324,7 @@ function move(e){
 function up(e){
   if (drag && drag.id === e.pointerId && !drag.fly){
     const [mx, my] = mouthPos(), d = Math.hypot(drag.x - mx, drag.y - my), sn = drag.sn;
-    if (d < seal.R * 0.6){ drag = null; eat(sn); }
+    if (d < seal.R * 0.6){ drag = null; buzz(12); eat(sn); }
     else if (drag.moved < 12){ throwSnack(sn, drag.x, drag.y); }
     else { parts.push({k:'h', x:drag.x, y:drag.y, vx:0, vy:0, t:0, life:30, e:sn.e, fall:1}); drag = null; say('입에 쏙 넣어 줘요!', 1200); }
     return;
@@ -337,7 +337,7 @@ function trayDown(e){
   const b = e.target.closest('[data-sn]'); if (!b) return;
   e.preventDefault(); audio();
   const sn = SNACKS.find(x => x.id === b.dataset.sn), p = pos(e);
-  drag = {sn, id:e.pointerId, x:p.x, y:p.y, sx:p.x, sy:p.y, moved:0};
+  drag = {sn, id:e.pointerId, x:p.x, y:p.y, sx:p.x, sy:p.y, moved:0}; buzz(6);
   try { box.setPointerCapture(e.pointerId); } catch (x) {}
   if (!hinted){ hinted = true; box.querySelector('.pr-hint').classList.add('off'); }
 }

@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '12';
+const WV = '13';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -245,7 +245,17 @@ function beep(freqs, vol){
     });
   } catch(e){}
 }
-const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p || [300, 120, 300, 120, 500]); } catch(e){} };
+// 진동: 안드로이드는 vibrate, 아이폰은 사파리 스위치 햅틱(iOS 17.4~26.4)을 빌려 써요
+let hapL = null;
+function iosTap(){
+  try {
+    if (!hapL){ const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.id = 'wfHap'; i.style.cssText = 'position:fixed;opacity:0;pointer-events:none;width:1px;height:1px;left:-9px';
+      hapL = document.createElement('label'); hapL.htmlFor = 'wfHap'; hapL.style.cssText = 'position:fixed;opacity:0;pointer-events:none;width:1px;height:1px;left:-9px'; hapL.setAttribute('aria-hidden', 'true'); i.tabIndex = -1;
+      document.body.append(i, hapL); }
+    hapL.click();
+  } catch(e){}
+}
+const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p || [300, 120, 300, 120, 500]); else iosTap(); } catch(e){} };
 function flashTitle(msg){
   if (document.visibilityState === 'visible' && document.hasFocus && document.hasFocus()) return;
   if (flashTimer) return;
