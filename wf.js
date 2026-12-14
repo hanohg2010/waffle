@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '7';
+const WV = '8';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -117,7 +117,7 @@ function firebaseData(){
       db = g.firebase.database();
     },
     watch(cb, err){
-      const r = R(); const f = s => { const v = s.val() || {}; cb({shop:v.shop || null, menu:toList(v.menu), seats:toList(v.seats), orders:toList(v.orders), scores:toList(v.scores), pin:v.pin || null, hasPin:!!v.pin}); };
+      const r = R(); const f = s => { const v = s.val() || {}; cb({shop:v.shop || null, menu:toList(v.menu), seats:toList(v.seats), orders:toList(v.orders), scores:v.scores || {}, pin:v.pin || null, hasPin:!!v.pin}); };
       r.on('value', f, err); return () => r.off('value', f);
     },
     onConnection(cb){ const r = db.ref('.info/connected'); const f = s => cb(!!s.val()); r.on('value', f); return () => r.off('value', f); },
@@ -134,8 +134,8 @@ function firebaseData(){
     async upSeat(id, p){ await R('seats/' + id).update(p); },
     async upOrder(id, p){ await R('orders/' + id).update(p); },
     async reset(o){ const up = {seats:null, orders:null, counters:null, scores:null}; if (o && o.menu) up.menu = null; await R().update(up); },
-    async saveScore(id, d){ if (!id) return; await R('scores/' + id).transaction(cur => (!cur || (+cur.score || 0) < d.score) ? {name:d.name, score:d.score, at:TS()} : (cur.name !== d.name ? Object.assign({}, cur, {name:d.name}) : undefined)); },
-    async topScores(n){ const s = await R('scores').orderByChild('score').limitToLast(n).once('value'); return toList(s.val()).sort((a, b) => b.score - a.score || (a.at || 0) - (b.at || 0)); }
+    async saveScore(game, id, d){ if (!id) return; await R('scores/' + game + '/' + id).transaction(cur => (!cur || (+cur.score || 0) < d.score) ? {name:d.name, score:d.score, at:TS()} : (cur.name !== d.name ? Object.assign({}, cur, {name:d.name}) : undefined)); },
+    async topScores(game, n){ const s = await R('scores/' + game).orderByChild('score').limitToLast(n).once('value'); return toList(s.val()).sort((a, b) => b.score - a.score || (a.at || 0) - (b.at || 0)); }
   };
 }
 function demoData(){
@@ -144,7 +144,7 @@ function demoData(){
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
   const id = () => 'd' + Math.random().toString(36).slice(2, 9) + now().toString(36).slice(-3);
-  const snap = () => ({shop:st.shop, menu:toList(st.menu), seats:toList(st.seats), orders:toList(st.orders), scores:toList(st.scores || {}), pin:st.pin || null, hasPin:!!st.pin});
+  const snap = () => ({shop:st.shop, menu:toList(st.menu), seats:toList(st.seats), orders:toList(st.orders), scores:st.scores || {}, pin:st.pin || null, hasPin:!!st.pin});
   const emit = () => { save(); const s = snap(); subs.forEach(f => { try { f(s); } catch(e){ console.error(e); } }); };
   function init(){
     st = load();
@@ -174,8 +174,8 @@ function demoData(){
     async upSeat(i, p){ sync(); if (st.seats[i]) st.seats[i] = Object.assign({}, st.seats[i], p); emit(); },
     async upOrder(i, p){ sync(); if (st.orders[i]) st.orders[i] = Object.assign({}, st.orders[i], p); emit(); },
     async reset(o){ sync(); st.seats = {}; st.orders = {}; st.counters = {}; st.scores = {}; if (o && o.menu) st.menu = {}; emit(); },
-    async saveScore(id, d){ if (!id) return; sync(); st.scores = st.scores || {}; const c = st.scores[id]; if (!c || c.score < d.score) st.scores[id] = {name:d.name, score:d.score, at:now()}; save(); },
-    async topScores(n){ sync(); return toList(st.scores || {}).sort((a, b) => b.score - a.score || a.at - b.at).slice(0, n); }
+    async saveScore(game, id, d){ if (!id) return; sync(); st.scores = st.scores || {}; const b = st.scores[game] = st.scores[game] || {}; const c = b[id]; if (!c || c.score < d.score) b[id] = {name:d.name, score:d.score, at:now()}; save(); emit(); },
+    async topScores(game, n){ sync(); return toList((st.scores || {})[game] || {}).sort((a, b) => b.score - a.score || a.at - b.at).slice(0, n); }
   };
 }
 const useFb = !!(CFG.firebase && CFG.firebase.databaseURL && CFG.firebase.apiKey);

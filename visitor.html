@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=7">
-<link rel="stylesheet" href="nowa.css?v=7">
-<link rel="stylesheet" href="wf.css?v=7">
+<link rel="stylesheet" href="tossface.css?v=8">
+<link rel="stylesheet" href="nowa.css?v=8">
+<link rel="stylesheet" href="wf.css?v=8">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -30,8 +30,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=7"></script>
-<script src="game.js?v=7"></script>
+<script src="wf.js?v=8"></script>
+<script src="game.js?v=8"></script>
 <script>
 (function(){
 'use strict';
@@ -117,8 +117,7 @@ let tmiI = Math.floor(Math.random() * TMI.length);
 function funHtml(seat, mine){
   const pats = store.get('pats', 0), t = TMI[tmiI % TMI.length];
   if (mine && !seat && !liveOrders().length) return '';
-  const best = window.WFGame ? WFGame.best() : 0;
-  return '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>미니게임 · 물범의 와플 받기</h3><p>' + (best ? '내 최고 ' + best + '점 · ' : '') + '오늘의 와플왕에 도전해 보세요!</p></div><span class="gm-go">하기</span></button><div class="funcard"><button class="petbox" data-act="pet" aria-label="물범 쓰다듬기"><img src="seal.svg" alt=""></button><div><h3>' + (seat ? '기다리는 동안 물범 쓰다듬기' : '물범 쓰다듬기') + '</h3><p>눌러 보세요! 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div></div>' +
+  return '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><div class="funcard"><button class="petbox" data-act="pet" aria-label="물범 쓰다듬기"><img src="seal.svg" alt=""></button><div><h3>' + (seat ? '기다리는 동안 물범 쓰다듬기' : '물범 쓰다듬기') + '</h3><p>눌러 보세요! 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div></div>' +
     '<div class="funcard tmi"><span class="te">' + t[0] + '</span><div><h3>하프물범 TMI</h3><p id="tmi">' + t[1] + '</p></div></div></div>';
 }
 function pet(btn){
