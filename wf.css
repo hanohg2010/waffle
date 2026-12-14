@@ -244,3 +244,41 @@ body.enter .joincta{animation-delay:.1s}
 /* 화면(탭)을 바꿀 때 살짝 올라오며 바뀌어요 */
 .viewin{animation:rise .38s var(--ease) both}
 @media (prefers-reduced-motion:reduce){.viewin{animation:none}}
+
+/* ===== 손님 화면 꾸미기: 얼음 나라 하프물범 ===== */
+.hero.wf-hero{padding:16px 18px 16px!important;border-radius:28px!important;box-shadow:var(--sh1)!important;overflow:hidden;margin-top:8px!important;background-color:var(--brand-soft)!important;background-image:
+  radial-gradient(circle at 88% 18%,color-mix(in srgb,#fff 70%,transparent) 0 60px,transparent 61px),
+  repeating-linear-gradient(0deg,transparent 0 22px,color-mix(in srgb,var(--brand) 9%,transparent) 22px 24px),
+  repeating-linear-gradient(90deg,transparent 0 22px,color-mix(in srgb,var(--brand) 9%,transparent) 22px 24px),
+  linear-gradient(160deg,var(--brand-soft),color-mix(in srgb,var(--brand-soft) 40%,var(--surface)))!important}
+.wf-hero .lead{max-width:calc(100% - 112px);min-height:104px;display:flex;align-items:flex-end;padding-top:26px}
+.hero-seal{position:absolute;right:8px;top:10px;width:96px;height:96px;border:0;padding:0;background:none;z-index:1;cursor:pointer;animation:float 4.5s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(25,60,120,.18))}
+.hero-seal img{width:100%;height:100%;border-radius:50%}
+.hero-seal.squish img{animation:squish .45s var(--spring)}
+@keyframes squish{30%{transform:scale(1.12,.86)}60%{transform:scale(.94,1.08)}}
+.bubble{position:absolute;right:98px;top:10px;z-index:2;background:var(--surface);color:var(--ink);font-size:.78rem;font-weight:800;padding:7px 11px;border-radius:14px 14px 4px 14px;box-shadow:var(--sh1);max-width:150px;animation:pop .5s var(--spring) both}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(6px)}}
+.flakes{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.flakes i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--brand) 25%,transparent);opacity:.85;animation:flake linear infinite}
+@keyframes flake{to{transform:translate(var(--w),260px)}}
+.wf-hero .hero-stats{position:relative;z-index:1}
+/* 기다리는 동안 */
+.waitfun{margin-top:14px;display:grid;gap:10px}
+.funcard{position:relative;overflow:hidden;background:var(--surface);border-radius:22px;padding:16px;box-shadow:var(--sh1);display:flex;align-items:center;gap:14px}
+.funcard h3{margin:0 0 2px;font-size:1rem;letter-spacing:-.02em}
+.funcard p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.45}
+.petbox{width:78px;height:78px;flex:none;border:0;padding:0;background:none;cursor:pointer;position:relative}
+.petbox img{width:100%;height:100%;border-radius:50%;transition:transform .2s}
+.petbox:active img{transform:scale(.92)}
+.petcount{font-size:1.4rem;font-weight:900;color:var(--brand-text);letter-spacing:-.03em}
+.heart{position:absolute;pointer-events:none;font-size:1.3rem;animation:heart 1s ease-out forwards;z-index:3}
+@keyframes heart{to{transform:translate(var(--x),-70px) scale(1.4);opacity:0}}
+.tmi .te{font-size:2.2rem;flex:none}
+.tmi p{transition:opacity .3s}
+.menu-h b{display:flex;align-items:center;gap:6px}
+.menu-h b img{width:24px;height:24px;border-radius:50%}
+/* 번호표 진행 막대 위를 물범이 걸어가요 */
+.t-bar em.sealrun{background:none;box-shadow:none;width:34px;height:34px}
+.t-bar em.sealrun img{width:100%;height:100%;border-radius:50%;border:2px solid #fff;animation:waddle 1.2s ease-in-out infinite}
+@keyframes waddle{50%{transform:rotate(-10deg) translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.hero-seal,.flakes i,.t-bar em.sealrun img{animation:none}}
