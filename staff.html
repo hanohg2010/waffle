@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 운영자">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=6">
-<link rel="stylesheet" href="nowa.css?v=6">
-<link rel="stylesheet" href="wf.css?v=6">
+<link rel="stylesheet" href="tossface.css?v=7">
+<link rel="stylesheet" href="nowa.css?v=7">
+<link rel="stylesheet" href="wf.css?v=7">
 </head>
 <body class="op">
 <div class="wrap">
@@ -25,7 +25,7 @@
 </div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=6"></script>
+<script src="wf.js?v=7"></script>
 <script>
 (function(){
 'use strict';
@@ -153,7 +153,7 @@ function settingsHtml(){
     '<p class="st-h">화면 열기</p><div class="st-card">' + L('visitor.html', '📱', '손님 줄서기', 'QR 포스터로 찍는 화면') + L('kiosk.html', '🧇', '키오스크', '태블릿·노트북에서 열고 PIN으로 켜요') + L('board.html', '📺', '전광판', 'TV·모니터에 띄워요') + L('poster.html', '🖨️', 'QR 포스터', 'A4로 뽑아 붙여요') +
       '<div class="qr-inline" id="qr"></div><p class="st-h" style="text-align:center;margin:0 0 12px">손님 줄서기 QR</p></div>' +
     '<p class="st-h">반 운영 PIN</p><div class="st-card">' + setRow(raw.hasPin ? '설정돼 있어요' : '아직 없어요', '반 친구들은 이 PIN으로 운영 화면과 키오스크를 켜요', '') + '<div class="st-row" style="padding-top:0">' + inline('newpin', '', '새 PIN (숫자 4~12자리)', 'setpin', 'password', 12) + '</div></div>' +
-    '<p class="st-h">초기화</p><div class="st-card">' + setRow('주문·자리 기록 지우기', '리허설 뒤 행사 전에 한 번. 번호가 1번부터 다시 시작해요. 메뉴와 설정은 그대로예요', resetAsk ? '<span class="st-two"><button class="btn sm danger" data-act="resetYes">지우기</button><button class="btn ghost sm" data-act="resetNo">취소</button></span>' : '<button class="btn ghost sm" data-act="resetAsk">지우기</button>') + '</div>' +
+    '<p class="st-h">초기화</p><div class="st-card">' + setRow('주문·자리·게임 기록 지우기', '리허설 뒤 행사 전에 한 번. 번호가 1번부터 다시 시작하고 와플왕 랭킹도 지워져요. 메뉴와 설정은 그대로예요', resetAsk ? '<span class="st-two"><button class="btn sm danger" data-act="resetYes">지우기</button><button class="btn ghost sm" data-act="resetNo">취소</button></span>' : '<button class="btn ghost sm" data-act="resetAsk">지우기</button>') + '</div>' +
     '</div></div></section>';
 }
 
