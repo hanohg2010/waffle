@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>하프물범 와플가게 · 줄서기</title>
 <meta name="description" content="1학년 5반 하프물범 와플가게 – QR 찍고 바로 줄서기, 주문한 와플이 나오면 폰으로 알려 드려요.">
-<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#E3F1FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-queue.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-queue-180.png">
@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=15">
-<link rel="stylesheet" href="nowa.css?v=15">
-<link rel="stylesheet" href="wf.css?v=15">
+<link rel="stylesheet" href="tossface.css?v=16">
+<link rel="stylesheet" href="nowa.css?v=16">
+<link rel="stylesheet" href="wf.css?v=16">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -24,15 +24,15 @@
   <main id="view"><div class="skels"><div class="skel big"></div><div class="skel line"></div><div class="skel line"></div></div></main>
 </div>
 <nav id="nav" aria-label="화면 이동"><div class="in">
-  <button data-act="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>줄서기</button>
+  <button data-act="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>와플톡</button>
   <button data-act="tab" data-v="mine"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg>내 번호표</button>
   <button data-act="tab" data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=15"></script>
-<script src="game.js?v=15"></script>
-<script src="pet.js?v=15"></script>
+<script src="wf.js?v=16"></script>
+<script src="game.js?v=16"></script>
+<script src="pet.js?v=16"></script>
 <script>
 (function(){
 'use strict';
@@ -62,14 +62,20 @@ const liveOrders = () => myOrders().filter(o => o.status === 'unpaid' || o.statu
 function alerts(){
   mySeats().forEach(t => {
     const p = S.prev['s' + t.id];
-    if (p && p !== 'called' && t.status === 'called'){ if (window.WFGame && WFGame.isOpen()){ WFGame.close(); toast('🔔 차례예요! 부스로 와 주세요'); } if (S.sound){ beep([880, 1175, 1568]); buzz(); } flashTitle('🔔 차례예요!'); }
+    if (p && p !== t.status && t.status === 'done') chatEvent('seatDone', t);
+    if (p && p !== 'called' && t.status === 'called'){ chatEvent('called', t); if (window.WFGame && WFGame.isOpen()){ WFGame.close(); toast('🔔 차례예요! 부스로 와 주세요'); } if (S.sound){ beep([880, 1175, 1568]); buzz(); } flashTitle('🔔 차례예요!'); }
     S.prev['s' + t.id] = t.status;
   });
   myOrders().forEach(o => {
     const p = S.prev['o' + o.id];
-    if (p && p !== 'ready' && o.status === 'ready'){ if (window.WFGame && WFGame.isOpen()){ WFGame.close(); toast('🧇 와플이 나왔어요! 카운터에서 받아 가세요'); } if (S.sound){ beep([1046, 1318, 1568]); buzz([400, 150, 400]); } flashTitle('🧇 와플이 나왔어요!'); }
+    if (p && p === 'unpaid' && o.status === 'cooking') chatEvent('cooking', o);
+    if (p && p !== 'done' && o.status === 'done') chatEvent('done', o);
+    if (p && p !== 'ready' && o.status === 'ready'){ chatEvent('ready', o); if (window.WFGame && WFGame.isOpen()){ WFGame.close(); toast('🧇 와플이 나왔어요! 카운터에서 받아 가세요'); } if (S.sound){ beep([1046, 1318, 1568]); buzz([400, 150, 400]); } flashTitle('🧇 와플이 나왔어요!'); }
     S.prev['o' + o.id] = o.status;
   });
+  const cp = raw.coupons && raw.coupons[cid], ck = cp ? 'y' + (cp.used ? 1 : 0) : 'n';
+  if (S.prev.cp === 'n' && ck === 'y0') chatEvent('coupon');
+  S.prev.cp = ck;
 }
 
 /* ---------- 머리글·알림 띠 ---------- */
@@ -81,7 +87,7 @@ function paintHeader(){
 function paintBanner(){
   let h = connBanner();
   if (D && D.shop.notice) h += '<div class="notice" role="status"><span class="n-ico" aria-hidden="true">📢</span><span class="n-text">' + esc(D.shop.notice) + '</span></div>';
-  if (D && S.tab !== 'mine'){
+  if (D && S.tab === 'set'){
     const seat = activeSeat();
     if (seat && seat.status === 'called') h += '<button class="banner call" data-act="tab" data-v="mine">자리가 났어요! 지금 와 주세요 (#' + seat.no + ')</button>';
     liveOrders().filter(o => o.status === 'ready').forEach(o => { h += '<button class="banner call" data-act="tab" data-v="mine">🧇 주문 #' + o.no + ' 나왔어요! 카운터에서 받아 가세요</button>'; });
@@ -333,17 +339,253 @@ function paintSheet(){
   }
 }
 
+/* ---------- 채팅: 물범 직원이랑 대화하며 줄서기 ---------- */
+const CK = 'wf.chat.v1';
+let C = (() => { try { return JSON.parse(sessionStorage.getItem(CK)) || []; } catch (e) { return []; } })();
+let typing = 0, botQ = Promise.resolve(), stage = {k:'idle'}, mid = Date.now();
+const saveC = () => { try { C = C.slice(-70); sessionStorage.setItem(CK, JSON.stringify(C)); } catch (e) {} };
+const hm = t => { const d = new Date(t); return (d.getHours() < 12 ? '오전 ' : '오후 ') + ((d.getHours() + 11) % 12 + 1) + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function push(m){ m.id = 'm' + (mid++); m.t = Date.now(); C.push(m); saveC(); paintChat(); return m; }
+function me(text){ push({from:'me', kind:'text', text}); }
+// 물범이 타자 치는 것처럼 하나씩 보내요
+function bot(...msgs){
+  botQ = botQ.then(async () => {
+    for (const m0 of msgs){
+      const m = typeof m0 === 'string' ? {kind:'text', text:m0} : m0;
+      typing++; paintChat();
+      await new Promise(r => setTimeout(r, m.kind === 'text' ? Math.min(1100, 380 + (m.text || '').length * 18) : 450));
+      typing--; push(Object.assign({from:'bot'}, m));
+      if (S.sound && document.visibilityState === 'visible') beep([1320], 0.04);
+    }
+  });
+  return botQ;
+}
+function setStage(k, x){ stage = Object.assign({k}, x || {}); paintChat(); if (k === 'name' || k === 'reviewText'){ setTimeout(() => { const i = $('#chIn'); if (i) i.focus(); }, 60); } }
+
+/* 대화 속 카드는 그릴 때마다 지금 상황으로 새로 그려요 */
+function liveCard(){
+  if (!D.seatOpen) return '<div class="ch-card"><b class="ch-k">' + (D.shop.status === 'closed' ? '오늘 영업 끝 👋' : '잠깐 쉬는 중 💤') + '</b><p>' + (D.shop.status === 'closed' ? '다음에 또 놀러 와요!' : '조금 뒤에 다시 줄서기를 열어요') + '</p></div>';
+  return '<div class="ch-card ch-live"><span class="ch-k">지금 와플가게</span><div class="ch-stats"><span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div></div>';
+}
+function seatCard(id){
+  const t = raw.seats.find(x => x.id === id); if (!t) return '';
+  const st = t.status, ahead = Math.max(0, seatAhead(D, t));
+  if (st !== 'waiting' && st !== 'called') return '<div class="ch-card ch-seat off"><span class="ch-k">자리 번호표</span><b class="ch-no">#' + t.no + '</b><p>' + ({done:'입장했어요 💙', noshow:'호출 뒤 오지 않아서 취소됐어요', cancelled:'취소한 번호표예요'}[st] || '') + '</p></div>';
+  let line;
+  if (st === 'called'){ const s = Math.ceil(Math.max(0, (t.calledAt || srvNow()) + NOSHOW_MIN * 60000 - srvNow()) / 1000); line = '<p class="ch-go">지금 부스로 와 주세요! <b>' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '</b></p>'; }
+  else line = '<p>내 앞에 <b>' + ahead + '팀</b> · ' + (ahead === 0 ? '다음 차례예요' : '약 ' + Math.max(1, D.waitFor(ahead)) + '분') + '</p>';
+  const a0 = Math.max(t.ahead0 != null ? t.ahead0 : ahead, 1), pct = st === 'called' ? 100 : ahead === 0 ? 92 : Math.max(8, Math.min(88, Math.round((a0 - ahead) / a0 * 100)));
+  return '<div class="ch-card ch-seat' + (st === 'called' ? ' call' : '') + '"><span class="ch-k">자리 번호표 · ' + esc(t.name) + ' 님 ' + (t.size || 1) + '명</span><b class="ch-no">#' + t.no + '</b>' + line +
+    '<div class="ch-bar"><i style="width:' + pct + '%"></i><em style="left:' + pct + '%"><img src="seal.svg" alt=""></em></div></div>';
+}
+function orderCard(id){
+  const o = raw.orders.find(x => x.id === id); if (!o) return '';
+  const st = {unpaid:'결제 대기 · 카운터에서 ' + won(o.total) + ' 내 주세요', cooking:'굽는 중 🔥 약 ' + D.eta(o) + '분', ready:'나왔어요! 카운터에서 받아 가세요 🧇', done:'받아 갔어요 💙', cancelled:'취소된 주문이에요'}[o.status] || '';
+  return '<div class="ch-card ch-order' + (o.status === 'ready' ? ' call' : o.status === 'done' || o.status === 'cancelled' ? ' off' : '') + '"><span class="ch-k">와플 주문</span><b class="ch-no">#' + o.no + '</b><p class="ch-items">' + (o.items || []).map(i => esc(i.name) + esc(WF.optLabel(i)) + ' ' + i.qty).join(', ') + '</p><p>' + st + '</p></div>';
+}
+function menuCard(){
+  if (!D.menu.length) return '<div class="ch-card"><p>메뉴를 준비 중이에요</p></div>';
+  return '<div class="ch-menu">' + D.menu.map(m => '<div class="ch-mi' + (m.out ? ' off' : '') + '"><span class="ch-mico">' + ico(m.emoji) + '</span><b>' + esc(m.name) + '</b><span>' + (m.out ? '품절' : (D.saleOff && m.eff < m.price ? '<s>' + won(m.price) + '</s> ' : '') + won(m.eff)) + '</span>' + (m.low && !m.out ? '<i>' + m.stock + '개 남음</i>' : '') + '</div>').join('') + '</div>';
+}
+function couponCard(){
+  const cp = raw.coupons && raw.coupons[cid]; if (!cp) return '';
+  return '<div class="ch-card ch-coupon' + (cp.used ? ' off' : '') + '"><span class="te">🎟️</span><div><b>' + esc(cp.reward || '토핑 하나 무료') + '</b><small>' + (cp.used ? '사용한 쿠폰이에요' : esc(cp.why || '미니게임 오늘의 1등') + ' · 카운터에서 보여 주세요') + '</small></div></div>';
+}
+function msgHtml(m){
+  if (m.kind === 'live') return liveCard();
+  if (m.kind === 'seat') return seatCard(m.ref);
+  if (m.kind === 'order') return orderCard(m.ref);
+  if (m.kind === 'menu') return menuCard();
+  if (m.kind === 'coupon') return couponCard();
+  return '<div class="ch-b">' + esc(m.text).replace(/\n/g, '<br>') + '</div>';
+}
+
+/* 아래쪽 빠른 답장 */
+function chips(){
+  const k = stage.k, seat = activeSeat(), c = (v, t, cls) => '<button class="ch-chip' + (cls ? ' ' + cls : '') + '" data-act="ch" data-v="' + v + '">' + t + '</button>';
+  if (k === 'name') return c('nameCancel', '그만할래요', 'ghost');
+  if (k === 'nameConfirm') return c('nameYes', '네, 맞아요', 'pri') + c('nameNew', '이름 바꿀래요');
+  if (k === 'size') return [1, 2, 3, 4, 5, 6, 7, 8].map(n => c('size' + n, n + '명', n === S.size ? 'pri' : '')).join('') + c('nameCancel', '그만할래요', 'ghost');
+  if (k === 'joining') return '';
+  if (k === 'cancel') return c('cancelYes', '네, 취소할게요', 'warn') + c('cancelNo', '아니요');
+  if (k === 'review') return WF.MOODS.map(m => c('mood' + m.v, '<span class="te">' + m.e + '</span> ' + m.t)).join('') + c('reviewSkip', '다음에 할게요', 'ghost');
+  if (k === 'reviewText') return c('reviewSend', '그냥 보낼게요', 'pri');
+  let h = '';
+  if (seat) h += c('mine', '🎫 내 번호표') ;
+  else if (D.seatOpen) h += c('join', '🙋 줄서기', 'pri');
+  h += c('menu', '🧇 메뉴') + c('game', '🎮 미니게임') + c('pet', '🦭 물범이랑 놀기') + c('tmi', '❄️ 물범 TMI') + c('status', '⏱️ 지금 몇 분?');
+  if (seat) h += c('cancel', '줄서기 취소', 'ghost');
+  return h;
+}
+function placeholder(){ return stage.k === 'name' ? '이름 (5자까지)' : stage.k === 'reviewText' ? '한 줄 후기 (60자까지)' : '메시지 보내기'; }
+
+function chatShell(){
+  return '<section id="chat"><div class="ch-head"><span class="ch-ava pet" aria-hidden="true"><img src="seal.svg" alt=""></span><div class="ch-who"><b>' + esc(D.shop.name) + '</b><small>' + esc(D.shop.cls) + (D.shop.loc ? ' · ' + esc(D.shop.loc) : '') + ' · 물범 직원이 바로 답해요</small></div><span id="chConn"></span></div>' +
+    '<div id="chLog" role="log" aria-live="polite"></div></section>' +
+    '<div id="chBox"><div class="ch-chips" id="chChips"></div><form id="chForm" autocomplete="off"><input id="chIn" maxlength="60" enterkeyhint="send" aria-label="메시지"><button class="ch-send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form></div>';
+}
+function paintChat(){
+  if (S.tab !== 'home' || !D) return;
+  const v = $('#view');
+  if (!$('#chat')){ v.innerHTML = chatShell(); lastHtml = ''; }
+  $('#chConn').innerHTML = connPill();
+  const log = $('#chLog'), nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 160;
+  let added = false, prev = null;
+  C.forEach((m, i) => {
+    let el = log.querySelector('[data-mid="' + m.id + '"]');
+    const html = msgHtml(m);
+    const first = !prev || prev.from !== m.from || m.t - prev.t > 120000;
+    const next = C[i + 1], last = !next || next.from !== m.from || next.t - m.t > 120000;
+    if (!el){
+      el = document.createElement('div'); el.dataset.mid = m.id; el.className = 'ch-row ' + m.from + ' in';
+      el.innerHTML = '<span class="ch-av">' + (m.from === 'bot' ? '<img src="seal.svg" alt="">' : '') + '</span><div class="ch-col"><div class="ch-body"></div><time></time></div>';
+      log.appendChild(el); added = true;
+    }
+    el.classList.toggle('first', first); el.classList.toggle('last', last);
+    const body = el.querySelector('.ch-body'); if (body._h !== html){ body._h = html; body.innerHTML = html; }
+    const tm = el.querySelector('time'), tt = last ? hm(m.t) : ''; if (tm.textContent !== tt) tm.textContent = tt;
+    prev = m;
+  });
+  let ty = log.querySelector('.ch-typing');
+  if (typing && !ty){ ty = document.createElement('div'); ty.className = 'ch-row bot first last ch-typing'; ty.innerHTML = '<span class="ch-av"><img src="seal.svg" alt=""></span><div class="ch-col"><div class="ch-body"><div class="ch-b dots"><i></i><i></i><i></i></div></div></div>'; log.appendChild(ty); added = true; }
+  else if (ty && !typing) ty.remove();
+  else if (ty) log.appendChild(ty);
+  const ch = chips(); const cc = $('#chChips'); if (cc._h !== ch){ cc._h = ch; cc.innerHTML = ch; cc.scrollLeft = 0; }
+  const inp = $('#chIn'); if (inp.placeholder !== placeholder()) inp.placeholder = placeholder();
+  inp.maxLength = stage.k === 'name' ? 5 : 60;
+  const box = $('#chBox'); document.documentElement.style.setProperty('--chbox', box.offsetHeight + 'px');
+  if (added && (nearBottom || C.length < 6)) requestAnimationFrame(() => window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'}));
+}
+
+/* 처음 들어왔을 때 인사 */
+function greet(){
+  const seat = activeSeat(), orders = liveOrders(), n = getMe();
+  if (C.length){ // 새로고침이면 지금 상황만 이어서
+    if (seat && !C.some(m => m.kind === 'seat' && m.ref === seat.id)) bot({kind:'seat', ref:seat.id});
+    orders.forEach(o => { if (!C.some(m => m.kind === 'order' && m.ref === o.id)) bot({kind:'order', ref:o.id}); });
+    return;
+  }
+  const h = new Date().getHours();
+  bot((n ? n + ' 님, ' : '') + (h < 11 ? '좋은 아침이에요!' : '안녕하세요!') + ' 하프물범 와플가게예요 🦭🧇', {kind:'live'});
+  if (seat) bot('줄 서 계시네요! 차례가 되면 바로 알려 드릴게요', {kind:'seat', ref:seat.id});
+  orders.forEach(o => bot({kind:'order', ref:o.id}));
+  if (!seat && D.seatOpen) bot('자리에 앉아서 먹고 싶으면 아래 [줄서기]를 눌러 주세요!\n와플 주문은 부스 앞 키오스크에서 해요.');
+  const cp = raw.coupons && raw.coupons[cid]; if (cp && !cp.used) bot('쿠폰이 있어요! 🎉', {kind:'coupon'});
+}
+
+/* 대화 동작 */
+async function joinStart(){
+  me('줄 설래요');
+  if (!D.seatOpen) return bot('지금은 줄서기를 받지 않아요 😢');
+  const seat = activeSeat(); if (seat) return bot('이미 줄 서 있어요!', {kind:'seat', ref:seat.id});
+  const n = getMe();
+  if (n){ setStage('nameConfirm'); bot(n + ' 님 이름으로 줄 설까요?'); }
+  else { setStage('name', {after:'join'}); bot('좋아요! 이름을 알려 주세요 ✍️\n차례가 되면 이 이름으로 불러요.'); }
+}
+async function askSize(){ setStage('size'); bot('몇 명이 함께 오나요?'); }
+async function chatJoin(size){
+  const name = getMe(); S.size = size; store.set('size', size);
+  if (!name) return setStage('name', {after:'join'});
+  if (activeSeat()){ setStage('idle'); return bot('이미 줄 서 있어요!', {kind:'seat', ref:activeSeat().id}); }
+  if (!WF.needOnline()){ setStage('size'); return bot('인터넷 연결이 끊겼어요 📶\n와이파이나 데이터를 확인하고 다시 골라 주세요.'); }
+  setStage('joining'); typing++; paintChat();
+  try {
+    const ahead = D.S.waiting.length;
+    const r = await WF.timeout(Data.addSeat({name, size, cid, ahead0:ahead}), 20000);
+    const ids = store.get('seats', []); ids.unshift(r.id); store.set('seats', ids.slice(0, 8));
+    S.prev['s' + r.id] = 'waiting'; typing--; setStage('idle');
+    confetti(); if (S.sound) beep([784, 1046]);
+    bot('줄 섰어요! 🎉', {kind:'seat', ref:r.id}, (ahead === 0 ? '곧 불러 드릴게요!' : '내 앞에 ' + ahead + '팀, 약 ' + Math.max(1, D.waitFor(ahead)) + '분 기다려요.') + '\n차례가 되면 소리랑 진동으로 알려 드려요. 화면은 켜 두세요 📱', '기다리는 동안 미니게임 하거나 저랑 놀아요 🦭');
+  } catch (e){ console.error(e); typing = Math.max(0, typing - 1); setStage('size'); bot('앗, 줄서기에 실패했어요 😢\n인원을 다시 한 번 눌러 주세요.'); }
+}
+async function onText(t){
+  t = t.trim(); if (!t) return;
+  if (stage.k === 'nameConfirm' || stage.k === 'size' && !getMe()) stage = {k:'name', after:'join'};
+  if (stage.k === 'name'){
+    me(t); const bad = checkName(t);
+    if (bad) return bot(bad + ' 다시 알려 주세요!');
+    store.set('name', t); paintHeader(); const after = stage.after; setStage('idle');
+    if (after === 'game'){ await bot(t + ' 님, 랭킹에 이 이름으로 올라가요! 🎮'); return openGame(); }
+    await bot(t + ' 님 반가워요! 💙'); return askSize();
+  }
+  if (stage.k === 'reviewText'){ me(t); return sendReview(t); }
+  me(t);
+  if (WF.hasBad(t)) return bot('바르고 고운 말로 해 주세요 🥺');
+  const has = (...w) => w.some(x => t.indexOf(x) >= 0);
+  if (has('취소')) return activeSeat() ? (bot('줄서기를 취소할까요? 다시 줄 서면 맨 뒤로 가요.'), setStage('cancel')) : bot('취소할 번호표가 없어요!');
+  if (has('줄', '자리', '앉')) return joinStartQuiet();
+  if (has('메뉴', '얼마', '가격', '뭐 팔')) return bot('오늘의 메뉴예요!', {kind:'menu'}, '주문은 부스 앞 키오스크에서 해 주세요 🧇');
+  if (has('몇 분', '몇분', '대기', '언제', '얼마나')) return activeSeat() ? bot({kind:'seat', ref:activeSeat().id}) : bot({kind:'live'});
+  if (has('게임')) return openGame();
+  if (has('쓰담', '쓰다듬', '귀여', '물범')) return bot(['헤헤 고마워요 💙', '꾸르르… 🦭', '저 쓰다듬어 줄래요?'][Math.random() * 3 | 0]);
+  if (has('안녕', '하이', 'ㅎㅇ')) return bot('안녕하세요! 🦭 무엇을 도와드릴까요?');
+  if (has('주문', '와플', '먹')) return bot('와플 주문은 부스 앞 키오스크에서 해요! 🧇\n주문하고 영수증 QR을 찍으면 여기서 따라갈 수 있어요.');
+  if (has('고마', '감사', '땡큐')) return bot('저도 고마워요! 💙');
+  return bot(['음… 제가 물범이라 어려운 말은 잘 몰라요 🦭', '아래 버튼을 눌러 주면 바로 도와드릴게요!'][C.length % 2]);
+}
+async function joinStartQuiet(){
+  if (!D.seatOpen) return bot('지금은 줄서기를 받지 않아요 😢');
+  const seat = activeSeat(); if (seat) return bot('이미 줄 서 있어요!', {kind:'seat', ref:seat.id});
+  const n = getMe();
+  if (n){ setStage('nameConfirm'); bot(n + ' 님 이름으로 줄 설까요?'); } else { setStage('name', {after:'join'}); bot('좋아요! 이름을 알려 주세요 ✍️'); }
+}
+function openGame(){
+  if (!getMe()){ bot('랭킹에 올릴 이름을 먼저 알려 주세요!'); return setStage('name', {after:'game'}); }
+  WFGame.open({cid, name:getMe, onClose:() => { paintChat(); }});
+}
+async function sendReview(text){
+  const st = stage; setStage('idle');
+  if (WF.hasBad(text || '')){ return setStage('reviewText', st), bot('바르고 고운 말로 다시 써 줄래요? 🥺'); }
+  try { await Data.addReview(st.id, {mood:st.mood, text:(text || '').slice(0, 60), name:getMe() || ''}); confetti(24); bot('고마워요! 후기는 1학년 5반이 다 같이 볼게요 💙'); }
+  catch (x){ bot('후기를 못 보냈어요 😢 잠시 뒤 다시 해 주세요'); }
+}
+async function chAct(v){
+  if (v === 'join') return joinStart();
+  if (v === 'nameYes'){ me('네, 맞아요'); return askSize(); }
+  if (v === 'nameNew'){ me('이름 바꿀래요'); return setStage('name', {after:'join'}), bot('새 이름을 알려 주세요 ✍️'); }
+  if (v === 'nameCancel'){ me('그만할래요'); setStage('idle'); return bot('알겠어요! 필요하면 언제든 불러 주세요 🦭'); }
+  if (/^size\d$/.test(v)){ const n = +v.slice(4); me(n + '명이요'); return chatJoin(n); }
+  if (v === 'mine'){ return go('mine'); }
+  if (v === 'menu'){ me('메뉴 보여 줘'); return bot('오늘의 메뉴예요!', {kind:'menu'}, '주문은 부스 앞 키오스크에서 해 주세요 🧇'); }
+  if (v === 'game'){ me('미니게임 할래'); await bot('좋아요! 오늘의 1등에 도전해 봐요 🏆'); return openGame(); }
+  if (v === 'pet'){ me('물범이랑 놀래'); await bot('와! 쓰다듬어 주고 간식도 주세요 🐟'); return WFPet.open({sound:() => S.sound, onClose:() => { paintChat(); bot(['재밌었어요! 또 놀아요 💙', '배 쓰다듬어 줘서 고마워요 🦭', '헤헤 행복해요'][Math.random() * 3 | 0]); }}); }
+  if (v === 'tmi'){ me('물범 TMI 알려 줘'); const t = TMI[tmiI++ % TMI.length]; return bot(t[0] + ' ' + t[1]); }
+  if (v === 'status'){ me('지금 몇 분 기다려?'); const s = activeSeat(); return s ? bot({kind:'seat', ref:s.id}) : bot({kind:'live'}); }
+  if (v === 'cancel'){ me('줄서기 취소할래'); return setStage('cancel'), bot('정말 취소할까요?\n다시 줄 서면 맨 뒤로 가요.'); }
+  if (v === 'cancelNo'){ me('아니요'); setStage('idle'); return bot('좋아요, 계속 기다려요! 🐾'); }
+  if (v === 'cancelYes'){
+    me('네, 취소할게요'); setStage('idle'); const t = activeSeat(); if (!t) return bot('취소할 번호표가 없어요!');
+    try { await Data.upSeat(t.id, {status:'cancelled', endAt:WF.TS()}); bot('줄서기를 취소했어요. 또 와요! 👋'); } catch (x){ bot('취소하지 못했어요 😢 다시 눌러 주세요'); }
+    return;
+  }
+  if (/^mood\d$/.test(v)){ const m = WF.MOODS.find(x => x.v === +v.slice(4)); me(m.e + ' ' + m.t); return setStage('reviewText', {id:stage.id, mood:m.v}), bot(m.v >= 4 ? '와 기뻐요! 💙' : m.v === 3 ? '다음엔 더 맛있게 구울게요!' : '아쉬웠군요… 더 노력할게요 🥺', '한 줄 후기도 남길래요? (안 써도 돼요)'); }
+  if (v === 'reviewSkip'){ me('다음에 할게요'); setStage('idle'); return bot('알겠어요! 맛있게 먹어 줘서 고마워요 🧇'); }
+  if (v === 'reviewSend') return sendReview('');
+}
+// 주문·자리 상태가 바뀌면 물범이 먼저 말을 걸어요
+function chatEvent(kind, x){
+  if (kind === 'called') bot('🔔 ' + (x.name ? x.name + ' 님 ' : '') + '차례예요!\n지금 부스로 와 주세요. ' + NOSHOW_MIN + '분 안에 오지 않으면 취소돼요.', {kind:'seat', ref:x.id});
+  else if (kind === 'cooking') bot('주문 #' + x.no + ' 와플 굽기 시작했어요 🔥', {kind:'order', ref:x.id});
+  else if (kind === 'ready') bot('🧇 주문 #' + x.no + ' 나왔어요! 카운터에서 받아 가세요', {kind:'order', ref:x.id});
+  else if (kind === 'done'){ if (!(raw.reviews || []).some(r => r.id === x.id)) bot('맛있게 드세요! 와플 #' + x.no + ' 어땠어요?').then(() => setStage('review', {id:x.id})); }
+  else if (kind === 'seatDone') bot('입장 완료! 맛있게 드세요 💙');
+  else if (kind === 'coupon') bot('미니게임 1등 쿠폰이 왔어요! 🎉', {kind:'coupon'});
+}
+document.addEventListener('submit', e => { if (e.target.id === 'chForm'){ e.preventDefault(); const i = $('#chIn'); const t = i.value; i.value = ''; onText(t); } });
+
 /* ---------- 그리기 ---------- */
 function render(){
   if (petting || petLove > 0){ petNeedRender = true; return; } // 쓰다듬는 중엔 화면을 다시 그리지 않아요
   paintHeader();
   if (!D){ paintBanner(); return; }
   alerts(); paintBanner(); paintNav();
-  const html = S.tab === 'mine' ? mineHtml() : S.tab === 'set' ? setHtml() : homeHtml();
+  document.body.classList.toggle('chatmode', S.tab === 'home');
+  if (S.tab === 'home'){ paintChat(); return; }
+  const html = S.tab === 'mine' ? mineHtml() : setHtml();
   if (html !== lastHtml){ lastHtml = html; $('#view').innerHTML = html; } // 바뀐 게 없으면 그대로 둬서 움직임이 끊기지 않아요
   if (S.sheet && (S.sheet.type === 'join' || (S.sheet.type === 'size' && !S.busy))) paintSheet();
 }
-function go(tab){ lastHtml = ''; S.tab = tab; window.scrollTo(0, 0); render(); const v = $('#view'); v.classList.remove('viewin'); void v.offsetWidth; v.classList.add('viewin'); }
+function go(tab){ lastHtml = ''; S.tab = tab; $('#view').innerHTML = ''; window.scrollTo(0, 0); render(); if (tab === 'home') requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); const v = $('#view'); v.classList.remove('viewin'); void v.offsetWidth; v.classList.add('viewin'); }
 
 async function doJoin(){
   if (S.busy) return;
@@ -377,7 +619,8 @@ document.addEventListener('submit', e => {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
-  if (a === 'tab') go(b.dataset.v);
+  if (a === 'ch') chAct(b.dataset.v);
+  else if (a === 'tab') go(b.dataset.v);
   else if (a === 'closeSheet'){ S.sheet = null; paintSheet(); }
   else if (a === 'joinOpen'){ S.sheet = {type:'join'}; paintSheet(); }
   else if (a === 'stepNext'){ const me = getMe(); S.sheet = me ? {type:'size', name:me} : {type:'name', name:''}; paintSheet(); }
@@ -404,10 +647,12 @@ document.addEventListener('click', async e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet){ S.sheet = null; paintSheet(); } });
 
 WF.splashShow('줄서기');
+const setNavH = () => { const n = $('#nav'); if (n) document.documentElement.style.setProperty('--navh', (n.offsetHeight - (parseFloat(getComputedStyle(n).paddingBottom) || 0)) + 'px'); }; setNavH(); window.addEventListener('resize', setNavH);
 onConn(() => { paintHeader(); paintBanner(); });
 render();
-WF.boot(s => { raw = s; D = derive(s.shop, s.menu, s.seats, s.orders); render(); });
-setInterval(() => { const t = activeSeat(); if (t && t.status === 'called' && S.tab === 'mine') render(); }, 1000);
+let greeted = false;
+WF.boot(s => { raw = s; D = derive(s.shop, s.menu, s.seats, s.orders); render(); if (!greeted){ greeted = true; greet(); } });
+setInterval(() => { const t = activeSeat(); if (t && t.status === 'called') render(); }, 1000);
 })();
 </script>
 </body>
