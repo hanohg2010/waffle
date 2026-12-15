@@ -587,3 +587,6 @@ body.chatmode #view{padding-bottom:calc(var(--chbox,120px) + 84px)}
 @media (prefers-reduced-motion:reduce){#splash.wf-sp3 *{animation:none!important;opacity:1!important}#splash.wf-sp3{transition:opacity .3s}#splash.wf-sp3.out{clip-path:none;opacity:0}}
 /* 화면 카드가 들어올 때: 통통 튀며 나타나요 (노와의 스르륵 올라오기 대신) */
 @keyframes rise{0%{opacity:0;transform:translateY(16px) scale(.88) rotate(-1.5deg)}55%{opacity:1;transform:translateY(-4px) scale(1.03) rotate(.5deg)}80%{transform:translateY(1px) scale(.99)}100%{opacity:1;transform:none}}
+
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background-image:radial-gradient(circle at 12% 8%,rgba(255,255,255,.07) 0 2px,transparent 3px)} :root:not([data-theme="light"]) .wf-hero::after{opacity:.25}}
+:root[data-theme="dark"] body{background-image:radial-gradient(circle at 12% 8%,rgba(255,255,255,.07) 0 2px,transparent 3px)} :root[data-theme="dark"] .wf-hero::after{opacity:.25}

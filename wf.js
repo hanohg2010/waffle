@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '18';
+const WV = '19';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -409,7 +409,8 @@ const SPLASH_SEAL = '<svg class="wf-sp-seal" viewBox="0 0 128 128" aria-hidden="
 let splashAt = 0, splashEl = null;
 const D_CLS = () => (g.WF_CLS || '1학년 5반');
 function splashShow(sub, line){
-  try { if (sessionStorage.getItem('wf.splash.' + location.pathname)) return; } catch(e){}
+  // 새 버전이 나오면 다시 보여 주고, 그 뒤엔 10분에 한 번만 보여요
+  try { const k = localStorage.getItem('wf.sp.' + location.pathname); if (k && k.split('|')[0] === WV && Date.now() - +k.split('|')[1] < 600000) return; } catch(e){}
   // 얼음 위로 물범이 미끄러져 들어오고, 와플이 떨어지고, 이름이 한 글자씩 튀어나와요
   const snow = Array.from({length:22}, (_, i) => '<i style="left:' + (i * 4.6 + Math.random() * 3).toFixed(1) + '%;animation-duration:' + (3.5 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 4).toFixed(1) + 's;width:' + (4 + Math.random() * 6 | 0) + 'px"></i>').join('');
   const name = Array.from('하프물범 와플가게').map((ch, i) => ch === ' ' ? '<span class="sp" > </span>' : '<span style="animation-delay:' + (1.0 + i * 0.06).toFixed(2) + 's">' + esc(ch) + '</span>').join('');
@@ -422,7 +423,7 @@ function splashShow(sub, line){
 }
 function splashHide(now){
   const el = splashEl; if (!el || el.dataset.out) return;
-  el.dataset.out = '1'; try { sessionStorage.setItem('wf.splash.' + location.pathname, '1'); } catch(e){}
+  el.dataset.out = '1'; try { localStorage.setItem('wf.sp.' + location.pathname, WV + '|' + Date.now()); } catch(e){}
   const wait = now ? 0 : Math.max(0, 2700 - (Date.now() - splashAt));
   setTimeout(() => { el.classList.add('out'); document.body.classList.add('enter'); setTimeout(() => { el.remove(); }, 900); setTimeout(() => document.body.classList.remove('enter'), 2000); }, wait);
 }
