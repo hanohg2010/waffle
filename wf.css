@@ -549,3 +549,6 @@ body.chatmode #view{padding-bottom:calc(var(--chbox,120px) + 84px)}
 @media (prefers-reduced-motion:reduce){.ch-row.in,.ch-chip{animation:none}}
 .ch-mi .ch-mico .te{font-size:2.1rem;line-height:1.15}
 .cust .ticket:not(.called){background:linear-gradient(140deg,#6BC0FA,#3F95E6)!important;box-shadow:0 10px 26px rgba(63,149,230,.28)!important}
+.talkcard .talkava{width:52px;height:52px;border-radius:50%;background:#CFE8FF;flex:none;display:grid;place-items:center;position:relative}
+.talkcard .talkava img{width:100%;height:100%}
+.talkcard .talkava::after{content:"";position:absolute;right:0;bottom:2px;width:12px;height:12px;border-radius:50%;background:#2FD07A;box-shadow:0 0 0 2px var(--surface)}

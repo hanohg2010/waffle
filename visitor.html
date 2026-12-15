@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=16">
-<link rel="stylesheet" href="nowa.css?v=16">
-<link rel="stylesheet" href="wf.css?v=16">
+<link rel="stylesheet" href="tossface.css?v=17">
+<link rel="stylesheet" href="nowa.css?v=17">
+<link rel="stylesheet" href="wf.css?v=17">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -24,15 +24,16 @@
   <main id="view"><div class="skels"><div class="skel big"></div><div class="skel line"></div><div class="skel line"></div></div></main>
 </div>
 <nav id="nav" aria-label="화면 이동"><div class="in">
-  <button data-act="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>와플톡</button>
+  <button data-act="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>줄서기</button>
+  <button data-act="tab" data-v="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>와플톡</button>
   <button data-act="tab" data-v="mine"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg>내 번호표</button>
   <button data-act="tab" data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=16"></script>
-<script src="game.js?v=16"></script>
-<script src="pet.js?v=16"></script>
+<script src="wf.js?v=17"></script>
+<script src="game.js?v=17"></script>
+<script src="pet.js?v=17"></script>
 <script>
 (function(){
 'use strict';
@@ -87,7 +88,7 @@ function paintHeader(){
 function paintBanner(){
   let h = connBanner();
   if (D && D.shop.notice) h += '<div class="notice" role="status"><span class="n-ico" aria-hidden="true">📢</span><span class="n-text">' + esc(D.shop.notice) + '</span></div>';
-  if (D && S.tab === 'set'){
+  if (D && (S.tab === 'home' || S.tab === 'set')){
     const seat = activeSeat();
     if (seat && seat.status === 'called') h += '<button class="banner call" data-act="tab" data-v="mine">자리가 났어요! 지금 와 주세요 (#' + seat.no + ')</button>';
     liveOrders().filter(o => o.status === 'ready').forEach(o => { h += '<button class="banner call" data-act="tab" data-v="mine">🧇 주문 #' + o.no + ' 나왔어요! 카운터에서 받아 가세요</button>'; });
@@ -99,7 +100,8 @@ function paintNav(){
   $$('#nav [data-act=tab]').forEach(b => {
     if (b.dataset.v === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     let bd = b.querySelector('.badge');
-    if (b.dataset.v === 'mine' && n){ if (!bd){ bd = document.createElement('span'); bd.className = 'badge'; b.appendChild(bd); } bd.textContent = n; } else if (bd) bd.remove();
+    const c = b.dataset.v === 'mine' ? n : b.dataset.v === 'chat' ? unread : 0;
+    if (c){ if (!bd){ bd = document.createElement('span'); bd.className = 'badge'; b.appendChild(bd); } bd.textContent = c; } else if (bd) bd.remove();
   });
 }
 
@@ -126,7 +128,7 @@ function funHtml(seat, mine){
   if (mine && !seat && !liveOrders().length) return '';
   const cp = raw.coupons && raw.coupons[cid];
   const cpH = cp && !cp.used && !mine ? '<div class="coupon"><span class="te">🎟️</span><div><b>' + esc(cp.reward || '토핑 하나 무료') + '</b><small>' + esc(cp.why || '미니게임 오늘의 1등') + ' 쿠폰 · 카운터에서 이 화면을 보여 주세요</small></div></div>' : '';
-  return cpH + '<div class="waitfun"><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><button class="funcard gamecard petcard" data-act="petroom"><span class="petbox"><img src="seal.svg" alt=""></span><div><h3>' + (seat ? '기다리는 동안 물범이랑 놀기' : '물범이랑 놀기') + '</h3><p>쓰다듬고 간식 주기 · 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div><span class="gm-go">놀기</span></button>' +
+  return cpH + '<div class="waitfun"><button class="funcard gamecard talkcard" data-act="tab" data-v="chat"><span class="talkava"><img src="seal.svg" alt=""></span><div><h3>와플톡 · 물범 직원에게 물어보기</h3><p>메뉴·가격·대기 시간·내 주문, 뭐든 물어보세요</p></div><span class="gm-go">톡</span></button><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>물범 미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 물범 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button><button class="funcard gamecard petcard" data-act="petroom"><span class="petbox"><img src="seal.svg" alt=""></span><div><h3>' + (seat ? '기다리는 동안 물범이랑 놀기' : '물범이랑 놀기') + '</h3><p>쓰다듬고 간식 주기 · 지금까지 <span class="petcount" id="pats">' + pats + '</span>번 쓰다듬었어요</p></div><span class="gm-go">놀기</span></button>' +
     '<div class="funcard tmi"><span class="te">' + t[0] + '</span><div><h3>하프물범 TMI</h3><p id="tmi">' + t[1] + '</p></div></div></div>';
 }
 /* ---------- 폰 기울기 → 빛 반사 ---------- */
@@ -342,10 +344,10 @@ function paintSheet(){
 /* ---------- 채팅: 물범 직원이랑 대화하며 줄서기 ---------- */
 const CK = 'wf.chat.v1';
 let C = (() => { try { return JSON.parse(sessionStorage.getItem(CK)) || []; } catch (e) { return []; } })();
-let typing = 0, botQ = Promise.resolve(), stage = {k:'idle'}, mid = Date.now();
+let typing = 0, botQ = Promise.resolve(), stage = {k:'idle'}, mid = Date.now(), unread = 0, greeted2 = false;
 const saveC = () => { try { C = C.slice(-70); sessionStorage.setItem(CK, JSON.stringify(C)); } catch (e) {} };
 const hm = t => { const d = new Date(t); return (d.getHours() < 12 ? '오전 ' : '오후 ') + ((d.getHours() + 11) % 12 + 1) + ':' + String(d.getMinutes()).padStart(2, '0'); };
-function push(m){ m.id = 'm' + (mid++); m.t = Date.now(); C.push(m); saveC(); paintChat(); return m; }
+function push(m){ m.id = 'm' + (mid++); m.t = Date.now(); C.push(m); saveC(); if (S.tab !== 'chat' && m.from === 'bot'){ unread++; paintNav(); } paintChat(); return m; }
 function me(text){ push({from:'me', kind:'text', text}); }
 // 물범이 타자 치는 것처럼 하나씩 보내요
 function bot(...msgs){
@@ -425,7 +427,7 @@ function chatShell(){
     '<div id="chBox"><div class="ch-chips" id="chChips"></div><form id="chForm" autocomplete="off"><input id="chIn" maxlength="60" enterkeyhint="send" aria-label="메시지"><button class="ch-send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form></div>';
 }
 function paintChat(){
-  if (S.tab !== 'home' || !D) return;
+  if (S.tab !== 'chat' || !D) return;
   const v = $('#view');
   if (!$('#chat')){ v.innerHTML = chatShell(); lastHtml = ''; }
   $('#chConn').innerHTML = connPill();
@@ -469,7 +471,7 @@ function greet(){
   bot((n ? n + ' 님, ' : '') + (h < 11 ? '좋은 아침이에요!' : '안녕하세요!') + ' 하프물범 와플가게예요 🦭🧇', {kind:'live'});
   if (seat) bot('줄 서 계시네요! 차례가 되면 바로 알려 드릴게요', {kind:'seat', ref:seat.id});
   orders.forEach(o => bot({kind:'order', ref:o.id}));
-  if (!seat && D.seatOpen) bot('자리에 앉아서 먹고 싶으면 아래 [줄서기]를 눌러 주세요!\n와플 주문은 부스 앞 키오스크에서 해요.');
+  bot('메뉴, 가격, 대기 시간, 내 주문… 뭐든 물어보세요!\n아래 버튼을 눌러도 돼요 👇');
   const cp = raw.coupons && raw.coupons[cid]; if (cp && !cp.used) bot('쿠폰이 있어요! 🎉', {kind:'coupon'});
 }
 
@@ -511,17 +513,70 @@ async function onText(t){
   if (stage.k === 'reviewText'){ me(t); return sendReview(t); }
   me(t);
   if (WF.hasBad(t)) return bot('바르고 고운 말로 해 주세요 🥺');
-  const has = (...w) => w.some(x => t.indexOf(x) >= 0);
-  if (has('취소')) return activeSeat() ? (bot('줄서기를 취소할까요? 다시 줄 서면 맨 뒤로 가요.'), setStage('cancel')) : bot('취소할 번호표가 없어요!');
-  if (has('줄', '자리', '앉')) return joinStartQuiet();
-  if (has('메뉴', '얼마', '가격', '뭐 팔')) return bot('오늘의 메뉴예요!', {kind:'menu'}, '주문은 부스 앞 키오스크에서 해 주세요 🧇');
-  if (has('몇 분', '몇분', '대기', '언제', '얼마나')) return activeSeat() ? bot({kind:'seat', ref:activeSeat().id}) : bot({kind:'live'});
-  if (has('게임')) return openGame();
-  if (has('쓰담', '쓰다듬', '귀여', '물범')) return bot(['헤헤 고마워요 💙', '꾸르르… 🦭', '저 쓰다듬어 줄래요?'][Math.random() * 3 | 0]);
-  if (has('안녕', '하이', 'ㅎㅇ')) return bot('안녕하세요! 🦭 무엇을 도와드릴까요?');
-  if (has('주문', '와플', '먹')) return bot('와플 주문은 부스 앞 키오스크에서 해요! 🧇\n주문하고 영수증 QR을 찍으면 여기서 따라갈 수 있어요.');
-  if (has('고마', '감사', '땡큐')) return bot('저도 고마워요! 💙');
-  return bot(['음… 제가 물범이라 어려운 말은 잘 몰라요 🦭', '아래 버튼을 눌러 주면 바로 도와드릴게요!'][C.length % 2]);
+  return answer(t);
+}
+
+/* ---------- 챗봇 두뇌: 지금 가게 데이터로 대답해요 ---------- */
+const jong = w => { const c = String(w).trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : 0; };
+const iye = w => w + (jong(w) ? '이에요' : '예요'), ro = w => w + (jong(w) && jong(w) !== 8 ? '으로' : '로'), neun = w => w + (jong(w) ? '은' : '는');
+const norm = x => String(x || '').replace(/\s+/g, '').toLowerCase();
+function findMenu(t){
+  const q = norm(t); let best = null, bl = 0;
+  D.menu.forEach(m => {
+    const n = norm(m.name), core = n.replace(/와플$/, '');
+    [n, core].forEach(k => { if (k.length >= 2 && q.indexOf(k) >= 0 && k.length > bl){ best = m; bl = k.length; } });
+  });
+  return best;
+}
+const priceTxt = m => (D.saleOff && m.eff < m.price ? won(m.price) + ' → ' : '') + won(m.eff);
+function payTxt(){
+  const p = []; if (D.shop.payCash !== false) p.push('현금'); if (D.shop.payBank && D.shop.bank) p.push('계좌이체');
+  return ro(p.length ? p.join(', ') : '현금') + ' 낼 수 있어요.' + (D.shop.payBank && D.shop.bank ? '\n🏦 ' + D.shop.bank : '') + '\n카드 결제는 안 돼요 🙏';
+}
+function answer(t){
+  const has = (...w) => w.some(x => t.indexOf(x) >= 0), seat = activeSeat();
+  if (WF.hasBad(t)) return bot('바르고 고운 말로 해 주세요 🥺');
+  // 주문 번호로 물어보면: "12번 나왔어?"
+  const no = t.match(/#?\s*(\d{1,3})\s*번?/);
+  if (no && has('번', '#') && has('나왔', '됐', '언제', '주문', '어디', '상태', '아직')){
+    const o = raw.orders.slice().reverse().find(x => String(x.no) === no[1]);
+    if (!o) return bot('주문 #' + no[1] + '번은 못 찾았어요 🤔\n키오스크 영수증의 번호를 다시 확인해 주세요.');
+    const mine = store.get('orders', []).indexOf(o.id) >= 0;
+    return mine ? bot({kind:'order', ref:o.id}) : bot('주문 #' + o.no + '번은 ' + ({unpaid:'지금 결제 대기 중이에요.', cooking:'지금 굽는 중이에요 🔥 (약 ' + D.eta(o) + '분)', ready:'나와 있어요! 카운터에서 받아 가세요 🧇', done:'이미 받아 갔어요.', cancelled:'취소된 주문이에요.'}[o.status] || '확인 중이에요.'));
+  }
+  if (has('취소')) return seat ? (setStage('cancel'), bot('줄서기를 취소할까요? 다시 줄 서면 맨 뒤로 가요.')) : bot('취소할 번호표가 없어요!\n와플 주문 취소는 카운터에 말해 주세요.');
+  const m = findMenu(t);
+  if (m){
+    if (has('품절', '있어', '남았', '재고', '돼', '되나')) return bot(m.out ? neun(m.name) + ' 지금 품절이에요 😢' : m.name + ' 있어요! ' + (m.low ? '근데 ' + m.stock + '개밖에 안 남았어요 서둘러요!' : '넉넉해요 👍'));
+    return bot(m.emoji + ' ' + m.name + ' · ' + priceTxt(m) + (m.out ? ' (지금 품절)' : '') + (m.desc ? '\n' + m.desc : '') + (m.opts && m.opts.length ? '\n추가: ' + m.opts.map(o => o.n + (o.p ? ' +' + won(o.p) : '')).join(', ') : '') + '\n주문은 부스 앞 키오스크에서 해요 🧇');
+  }
+  if (has('추천', '뭐 먹', '뭐먹', '맛있는', '인기', '베스트')){
+    const on = D.menu.filter(x => !x.out); if (!on.length) return bot('지금은 다 팔렸어요 😢');
+    const cnt = {}; raw.orders.forEach(o => (o.items || []).forEach(i => { cnt[i.name] = (cnt[i.name] || 0) + i.qty; }));
+    const top = on.slice().sort((a, b) => (cnt[b.name] || 0) - (cnt[a.name] || 0))[0];
+    return bot((cnt[top.name] ? '오늘 제일 많이 나간 건 ' : '제 추천은 ') + top.emoji + ' ' + iye(top.name) + '! ' + priceTxt(top) + '\n' + (top.desc || ''));
+  }
+  if (has('품절', '다 팔', '남은')){ const o = D.menu.filter(x => x.out); return bot(o.length ? '지금 품절: ' + o.map(x => x.name).join(', ') : '지금은 전부 판매 중이에요! 🎉'); }
+  if (has('세일', '할인', '싸게')) return bot(D.saleOff ? '지금 타임세일 중이에요! 메뉴마다 ' + won(D.saleOff) + '씩 깎아 드려요 ⏰' : '지금은 할인 중이 아니에요. 타임세일하면 제가 알려 드릴게요!');
+  if (has('메뉴', '얼마', '가격', '뭐 팔', '뭐팔', '종류')) return bot('오늘의 메뉴예요!', {kind:'menu'}, '주문은 부스 앞 키오스크에서 해 주세요 🧇');
+  if (has('결제', '카드', '현금', '계좌', '이체', '돈')) return bot(payTxt());
+  if (has('포장', '가져', '테이크')) return bot('포장 돼요! 키오스크에서 "가져갈게요"를 누르면 돼요 🛍️');
+  if (has('어디', '위치', '몇 층', '몇층', '교실', '찾아')) return bot(D.shop.loc ? '📍 ' + D.shop.cls + ' · ' + D.shop.loc + '에 있어요!' : D.shop.cls + ' 부스예요! 하프물범 간판을 찾아 주세요 🦭');
+  if (has('영업', '몇 시', '몇시', '언제까지', '열었', '닫', '마감')) return bot(D.shop.status === 'closed' ? '오늘 영업은 끝났어요. 또 놀러 와요 👋' : D.shop.status === 'paused' ? '잠깐 쉬는 중이에요. 곧 다시 열어요 💤' : '지금 영업 중이에요! 🧇' + (D.orderOpen ? '' : '\n(키오스크 주문은 잠깐 멈췄어요)'));
+  if (has('몇 분', '몇분', '대기', '얼마나', '오래', '기다', '내 차례', '몇 팀', '몇팀')) return seat ? bot({kind:'seat', ref:seat.id}) : bot({kind:'live'}, D.seatOpen ? '줄 서고 싶으면 "줄 설래"라고 말해 주세요!' : '');
+  if (has('줄', '자리', '앉', '예약', '테이블')) return joinStartQuiet();
+  if (has('내 주문', '주문 어떻게', '주문했', '와플 언제')){ const os = liveOrders(); return os.length ? bot(...os.map(o => ({kind:'order', ref:o.id}))) : bot('제가 아는 주문이 없어요 🤔\n키오스크 영수증의 QR을 찍으면 여기서 따라갈 수 있어요!'); }
+  if (has('주문', '시키', '사고')) return bot('와플 주문은 부스 앞 키오스크에서 해요! 🧇\n주문하고 영수증 QR을 찍으면 나올 때 제가 알려 드려요.');
+  if (has('쿠폰', '1등', '상품', '보상')) { const cp = raw.coupons && raw.coupons[cid]; return cp ? bot({kind:'coupon'}) : bot('미니게임 오늘의 1등이 되면 "' + (D.shop.reward || '토핑 하나 무료') + '" 쿠폰을 드려요! 🏆'); }
+  if (has('게임', '심심', '지루')) return openGame();
+  if (has('놀자', '쓰담', '쓰다듬', '간식', '밥')) return WFPet.open({sound:() => S.sound, onClose:() => paintChat()});
+  if (has('tmi', 'TMI', '물범은', '하프물범', '알려 줘', '알려줘', '재밌는')){ const x = TMI[tmiI++ % TMI.length]; return bot(x[0] + ' ' + x[1]); }
+  if (has('귀여', '예뻐', '사랑', '좋아')) return bot(['헤헤 고마워요 💙', '꾸르르… 🦭', '저도 좋아요!'][Math.random() * 3 | 0]);
+  if (has('이름', '누구', '너는', '넌')) return bot('저는 ' + D.shop.cls + ' 와플가게 물범 직원이에요 🦭\n줄서기, 메뉴, 대기 시간, 주문 상태를 알려 드려요!');
+  if (has('안녕', '하이', 'ㅎㅇ', '반가')) return bot('안녕하세요! 🦭 무엇이 궁금해요?');
+  if (has('고마', '감사', '땡큐', 'ㄱㅅ')) return bot('저도 고마워요! 💙');
+  if (has('도움', '뭐 할', '뭘 할', '사용법', '도와')) return bot('이런 걸 물어볼 수 있어요!\n• "딸기 와플 얼마야?"\n• "지금 몇 분 기다려?"\n• "12번 주문 나왔어?"\n• "뭐 추천해?" / "품절된 거 있어?"\n• "결제 어떻게 해?" / "어디야?"\n• "줄 설래" / "취소할래"');
+  return bot(['음… 제가 물범이라 그 말은 잘 모르겠어요 🦭', '어려운 말이에요… 🥺'][C.length % 2], '"도움말"이라고 치면 제가 할 수 있는 걸 알려 드려요!');
 }
 async function joinStartQuiet(){
   if (!D.seatOpen) return bot('지금은 줄서기를 받지 않아요 😢');
@@ -579,13 +634,13 @@ function render(){
   paintHeader();
   if (!D){ paintBanner(); return; }
   alerts(); paintBanner(); paintNav();
-  document.body.classList.toggle('chatmode', S.tab === 'home');
-  if (S.tab === 'home'){ paintChat(); return; }
-  const html = S.tab === 'mine' ? mineHtml() : setHtml();
+  document.body.classList.toggle('chatmode', S.tab === 'chat');
+  if (S.tab === 'chat'){ paintChat(); return; }
+  const html = S.tab === 'mine' ? mineHtml() : S.tab === 'set' ? setHtml() : homeHtml();
   if (html !== lastHtml){ lastHtml = html; $('#view').innerHTML = html; } // 바뀐 게 없으면 그대로 둬서 움직임이 끊기지 않아요
   if (S.sheet && (S.sheet.type === 'join' || (S.sheet.type === 'size' && !S.busy))) paintSheet();
 }
-function go(tab){ lastHtml = ''; S.tab = tab; $('#view').innerHTML = ''; window.scrollTo(0, 0); render(); if (tab === 'home') requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); const v = $('#view'); v.classList.remove('viewin'); void v.offsetWidth; v.classList.add('viewin'); }
+function go(tab){ lastHtml = ''; S.tab = tab; $('#view').innerHTML = ''; window.scrollTo(0, 0); render(); if (tab === 'chat'){ unread = 0; paintNav(); if (!greeted2){ greeted2 = true; greet(); } requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); } const v = $('#view'); v.classList.remove('viewin'); void v.offsetWidth; v.classList.add('viewin'); }
 
 async function doJoin(){
   if (S.busy) return;
@@ -650,8 +705,7 @@ WF.splashShow('줄서기');
 const setNavH = () => { const n = $('#nav'); if (n) document.documentElement.style.setProperty('--navh', (n.offsetHeight - (parseFloat(getComputedStyle(n).paddingBottom) || 0)) + 'px'); }; setNavH(); window.addEventListener('resize', setNavH);
 onConn(() => { paintHeader(); paintBanner(); });
 render();
-let greeted = false;
-WF.boot(s => { raw = s; D = derive(s.shop, s.menu, s.seats, s.orders); render(); if (!greeted){ greeted = true; greet(); } });
+WF.boot(s => { raw = s; D = derive(s.shop, s.menu, s.seats, s.orders); render(); if (S.tab === 'chat' && !greeted2){ greeted2 = true; greet(); } });
 setInterval(() => { const t = activeSeat(); if (t && t.status === 'called') render(); }, 1000);
 })();
 </script>
