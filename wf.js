@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '17';
+const WV = '18';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -407,12 +407,15 @@ const SPLASH_SEAL = '<svg class="wf-sp-seal" viewBox="0 0 128 128" aria-hidden="
   '<g class="wf-sp-waffle"><g transform="translate(64 101) rotate(-8)"><rect x="-17" y="-11" width="34" height="22" rx="5" fill="#F2B544"/><rect x="-17" y="-11" width="34" height="22" rx="5" fill="none" stroke="#C98A1E" stroke-width="2"/><path d="M-8.5 -10v20M0 -10v20M8.5 -10v20M-16 -3.7h32M-16 3.7h32" stroke="#C98A1E" stroke-width="2"/></g></g>' +
   '<g class="wf-sp-body"><ellipse cx="44" cy="98" rx="9" ry="6" fill="#fff" stroke="#E3EAF2" stroke-width="1.5"/><ellipse cx="84" cy="98" rx="9" ry="6" fill="#fff" stroke="#E3EAF2" stroke-width="1.5"/></g></svg>';
 let splashAt = 0, splashEl = null;
+const D_CLS = () => (g.WF_CLS || '1학년 5반');
 function splashShow(sub, line){
   try { if (sessionStorage.getItem('wf.splash.' + location.pathname)) return; } catch(e){}
-  const burst = ['#FFC81E','#fff','#8BC0FF'].map((c, i) => [0,30,60,90,120,150,180,210,240,270,300,330].filter((a, j) => j % 3 === i).map(a => '<i style="--a:' + a + 'deg;--d:' + (90 + (a / 30 % 3) * 40) + 'px;background:' + c + ';border-radius:' + (a % 60 ? '50%' : '3px') + '"></i>').join('')).join('');
-  splashEl = document.createElement('div'); splashEl.id = 'splash'; splashEl.className = 'sp2 wf-sp'; splashEl.setAttribute('aria-hidden', 'true');
-  splashEl.innerHTML = '<div class="ob-ibg"></div><div class="ob-ibox"><div class="ob-burst">' + burst + '</div>' + SPLASH_SEAL +
-    '<h1 class="wf-sp-name">하프물범 와플가게</h1>' + (sub ? '<span class="ob-by">' + esc(sub) + '</span>' : '') + '<p>' + esc(line || '갓 구운 와플, 줄은 폰이 대신 서요') + '</p></div><div class="ob-credit">1학년 5반</div>';
+  // 얼음 위로 물범이 미끄러져 들어오고, 와플이 떨어지고, 이름이 한 글자씩 튀어나와요
+  const snow = Array.from({length:22}, (_, i) => '<i style="left:' + (i * 4.6 + Math.random() * 3).toFixed(1) + '%;animation-duration:' + (3.5 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 4).toFixed(1) + 's;width:' + (4 + Math.random() * 6 | 0) + 'px"></i>').join('');
+  const name = Array.from('하프물범 와플가게').map((ch, i) => ch === ' ' ? '<span class="sp" > </span>' : '<span style="animation-delay:' + (1.0 + i * 0.06).toFixed(2) + 's">' + esc(ch) + '</span>').join('');
+  splashEl = document.createElement('div'); splashEl.id = 'splash'; splashEl.className = 'wf-sp3'; splashEl.setAttribute('aria-hidden', 'true');
+  splashEl.innerHTML = '<div class="sp3-snow">' + snow + '</div><div class="sp3-box"><div class="sp3-stage"><div class="sp3-ice"></div><div class="sp3-trail"><i></i><i></i><i></i><i></i></div><div class="sp3-seal">' + SPLASH_SEAL + '<span class="sp3-heart">💙</span></div></div>' +
+    '<h1 class="sp3-name">' + name + '</h1>' + (sub ? '<span class="sp3-sub">' + esc(D_CLS()) + ' · ' + esc(sub) + '</span>' : '') + '<p class="sp3-line">' + esc(line || '갓 구운 와플, 줄은 폰이 대신 서요') + '</p></div>';
   document.body.appendChild(splashEl); splashAt = Date.now();
   splashEl.addEventListener('click', () => splashHide(true));
   setTimeout(() => splashHide(), 6500);
@@ -420,8 +423,8 @@ function splashShow(sub, line){
 function splashHide(now){
   const el = splashEl; if (!el || el.dataset.out) return;
   el.dataset.out = '1'; try { sessionStorage.setItem('wf.splash.' + location.pathname, '1'); } catch(e){}
-  const wait = now ? 0 : Math.max(0, 2400 - (Date.now() - splashAt));
-  setTimeout(() => { el.classList.add('out'); document.body.classList.add('enter'); setTimeout(() => { el.remove(); }, 800); setTimeout(() => document.body.classList.remove('enter'), 2000); }, wait);
+  const wait = now ? 0 : Math.max(0, 2700 - (Date.now() - splashAt));
+  setTimeout(() => { el.classList.add('out'); document.body.classList.add('enter'); setTimeout(() => { el.remove(); }, 900); setTimeout(() => document.body.classList.remove('enter'), 2000); }, wait);
 }
 /* 시작 화면 없이 들어올 때도 카드가 차례로 올라와요 */
 function enterOnce(){ if (splashEl) return; document.body.classList.add('enter'); setTimeout(() => document.body.classList.remove('enter'), 1600); }
