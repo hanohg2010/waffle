@@ -93,6 +93,15 @@
         "$id": {
           ".validate": "newData.hasChildren(['mood']) && newData.child('mood').isNumber() && newData.child('mood').val() >= 1 && newData.child('mood').val() <= 5 && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 60))"
         }
+      },
+      "log": {
+        ".write": true,
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['by','what','t']) && newData.child('by').isString() && newData.child('by').val().length <= 6 && newData.child('what').isString() && newData.child('what').val().length <= 80"
+        }
       }
     }
   }

@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 주방">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=19">
-<link rel="stylesheet" href="nowa.css?v=19">
-<link rel="stylesheet" href="wf.css?v=19">
+<link rel="stylesheet" href="tossface.css?v=20">
+<link rel="stylesheet" href="nowa.css?v=20">
+<link rel="stylesheet" href="wf.css?v=20">
 <style>
 body.op .wrap{max-width:1400px}
 .kt-sum{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 16px}
@@ -45,13 +45,14 @@ body.op .wrap{max-width:1400px}
   <main id="view" style="padding-bottom:40px"><div class="skels"><div class="skel big"></div></div></main>
 </div>
 <script src="config.js"></script>
-<script src="wf.js?v=19"></script>
+<script src="wf.js?v=20"></script>
 <script>
 /* 주방 화면: 굽는 사람은 이것만 보면 돼요. 만들 와플이 크게 뜨고, 다 구우면 "다 됐어요"를 눌러요. */
 (function(){
 'use strict';
 const {$, esc, store, Data, toast, beep, buzz, hashPin, derive, CFG, TS, srvNow, hdrHtml, connPill, connBanner, onConn, ico} = WF;
-let D = null, raw = null, seen = null;
+let D = null, raw = null, seen = null, askedWho = false;
+WF.setPage('주방'); document.addEventListener('wf:who', () => render());
 function authed(){
   const a = store.get('staff'); if (!a || !raw || a.exp < Date.now()) return false;
   if (a.k === 'm') return (!!CFG.masterPin && a.h === hashPin(CFG.masterPin)) || (Data.mode === 'demo' && a.h === hashPin(Data.demoPin));
@@ -71,13 +72,14 @@ function card(o, wait){
     (wait ? '' : '<button class="btn lg block" data-act="ready" data-id="' + o.id + '">다 됐어요 · 호출하기</button>') + '</article>';
 }
 function render(){
-  $('#hdr').innerHTML = hdrHtml('주방', connPill() + (authed() ? '<button class="tvbtn" data-act="logout">나가기</button>' : ''));
+  $('#hdr').innerHTML = hdrHtml('주방', (authed() ? WF.whoChip() : '') + connPill() + (authed() ? '<button class="tvbtn" data-act="logout">나가기</button>' : ''));
   $('#banner').innerHTML = connBanner();
   if (!D) return;
   if (!authed()){
     if (!$('#login')) $('#view').innerHTML = '<section class="panel" style="max-width:440px;margin:24px auto"><div class="p-head"><span class="tile">' + ico('🔥') + '</span><div><h2>주방 화면</h2><p class="sub">반 운영 PIN을 넣어 주세요.</p></div></div><form id="login"><div class="field"><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN"></div><p class="err" id="pinErr"></p><button class="btn lg block">들어가기</button></form></section>';
     return;
   }
+  if (!askedWho && !WF.who()){ askedWho = true; WF.whoAsk(); }
   const cc = Object.keys(D.cookCount), cook = D.O.cooking.slice().sort((a, b) => a.no - b.no), wait = D.O.unpaid.slice().sort((a, b) => a.no - b.no);
   $('#view').innerHTML = (cc.length ? '<div class="kt-sum"><span class="k">🔥 지금 구울 것</span>' + cc.map(k => '<span>' + esc(k) + '<b>' + D.cookCount[k] + '</b></span>').join('') + '</div>' : '') +
     (cook.length || wait.length ? '<div class="kt-grid">' + cook.map(o => card(o, false)).join('') + wait.map(o => card(o, true)).join('') + '</div>'

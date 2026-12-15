@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 운영자">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=19">
-<link rel="stylesheet" href="nowa.css?v=19">
-<link rel="stylesheet" href="wf.css?v=19">
+<link rel="stylesheet" href="tossface.css?v=20">
+<link rel="stylesheet" href="nowa.css?v=20">
+<link rel="stylesheet" href="wf.css?v=20">
 </head>
 <body class="op">
 <div class="wrap">
@@ -25,12 +25,16 @@
 </div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=19"></script>
+<script src="wf.js?v=20"></script>
 <script>
 (function(){
 'use strict';
 const {$, esc, won, store, Data, toast, beep, buzz, hashPin, qrSvg, pageUrl, derive, CFG, ORDER_TXT, NOSHOW_MIN, srvNow, TS, MENU_DEFAULT, checkName,
   hdrHtml, connPill, connBanner, onConn, sheetPut, sheetClose, sheetHead, sw, setRow, ico, colorOf} = WF;
+WF.setPage('운영자');
+let askedWho = false;
+document.addEventListener('wf:who', () => render());
+const byl = x => x && x.by ? '<span class="byline">✍️ ' + esc(x.by) + (x.byAt ? ' · ' + hm(x.byAt) : '') + '</span>' : '';
 let D = null, raw = null, tab = store.get('tab', 'orders'), authed = false, seen = null, autoBusy = {}, sheet = null, setupDone = false, resetAsk = false, tick = 0;
 
 /* ---------- 로그인 ---------- */
@@ -62,7 +66,7 @@ const ago = t => { if (!t) return ''; const m = Math.floor((srvNow() - t) / 6000
 const hm = t => { if (!t) return ''; const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 function paintHeader(){
   const st = D ? (D.shop.status === 'open' ? '<span class="pill ok">영업 중</span>' : D.shop.status === 'paused' ? '<span class="pill busy">잠시 멈춤</span>' : '<span class="pill">마감</span>') : '';
-  $('#hdr').innerHTML = hdrHtml('운영자', (authed ? st : '') + connPill() + (authed ? '<button class="tvbtn" data-act="logout">나가기</button>' : ''));
+  $('#hdr').innerHTML = hdrHtml('운영자', (authed ? st : '') + (authed ? WF.whoChip() : '') + connPill() + (authed ? '<button class="tvbtn" data-act="logout">나가기</button>' : ''));
   if (D){ const c = $('#hdrCls'); if (c) c.textContent = D.shop.cls; }
 }
 function tabsHtml(){
@@ -78,7 +82,7 @@ function orderCard(o){
   if (o.status === 'cooking') acts = (o.paid ? '' : '<button class="btn ghost sm" data-act="paidonly" data-id="' + o.id + '">결제 확인</button>') + '<button class="btn sm" data-act="ready" data-id="' + o.id + '">다 됐어요 · 호출</button>';
   if (o.status === 'ready') acts = (o.paid ? '' : '<button class="btn ghost sm" data-act="paidonly" data-id="' + o.id + '">결제 확인</button>') + '<button class="btn sm" data-act="pickup" data-id="' + o.id + '">받아 갔어요</button><button class="btn ghost sm" data-act="recall" data-id="' + o.id + '">다시 호출</button>';
   return '<div class="oq ' + o.status + '"><div class="oh"><b>#' + o.no + '</b><small>' + (o.where === 'togo' ? '🛍️ 포장 · ' : o.where === 'here' ? '🍽️ 먹고 감 · ' : '') + hm(o.createdAt) + ' · ' + ago(o.status === 'ready' ? o.readyAt : o.createdAt) + '</small>' + pay + '</div>' +
-    '<ul>' + (o.items || []).map(it => '<li>' + ico(it.emoji) + '<span>' + esc(it.name) + (it.opts && it.opts.length ? '<small class="oopt">' + esc(it.opts.join(', ')) + '</small>' : '') + '</span><em>× ' + it.qty + '</em></li>').join('') + '</ul><div class="btnrow">' + acts + '</div></div>';
+    '<ul>' + (o.items || []).map(it => '<li>' + ico(it.emoji) + '<span>' + esc(it.name) + (it.opts && it.opts.length ? '<small class="oopt">' + esc(it.opts.join(', ')) + '</small>' : '') + '</span><em>× ' + it.qty + '</em></li>').join('') + '</ul>' + byl(o) + '<div class="btnrow">' + acts + '</div></div>';
 }
 function ordersHtml(){
   const cc = Object.keys(D.cookCount);
@@ -109,7 +113,7 @@ function seatsHtml(){
 function menuHtml(){
   return '<section class="st"><div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px"><b style="font-size:1.05rem">메뉴 ' + D.menu.length + '개</b><button class="btn sm" data-act="medit" data-id="">+ 메뉴 추가</button></div>' +
     '<p class="st-h" style="margin-top:0">스위치를 끄면 키오스크에서 바로 품절로 바뀌어요. 가격은 꼭 실제 가격으로 바꿔 주세요.</p>' +
-    (D.menu.length ? '<div class="st-card">' + D.menu.map((m, i) => '<div class="st-row"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span class="tile c' + colorOf(m, i) + '" style="width:44px;height:44px">' + ico(m.emoji) + '</span><div style="min-width:0"><b>' + esc(m.name) + '</b><small>' + won(m.price) + ' · ' + esc(m.cat || '메뉴') + (m.stock != null && m.stock !== '' ? ' · <b class="' + (m.out ? 'stk0' : m.low ? 'stklow' : '') + '">재고 ' + m.stock + '</b>' : '') + (m.opts.length ? ' · 옵션 ' + m.opts.length + '개' : '') + (m.cook ? ' · 🔥 굽는 메뉴' : '') + '</small></div></div>' +
+    (D.menu.length ? '<div class="st-card">' + D.menu.map((m, i) => '<div class="st-row"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span class="tile c' + colorOf(m, i) + '" style="width:44px;height:44px">' + ico(m.emoji) + '</span><div style="min-width:0"><b>' + esc(m.name) + '</b><small>' + won(m.price) + ' · ' + esc(m.cat || '메뉴') + (m.stock != null && m.stock !== '' ? ' · <b class="' + (m.out ? 'stk0' : m.low ? 'stklow' : '') + '">재고 ' + m.stock + '</b>' : '') + (m.opts.length ? ' · 옵션 ' + m.opts.length + '개' : '') + (m.cook ? ' · 🔥 굽는 메뉴' : '') + (m.by ? ' · ✍️ ' + esc(m.by) + (m.byAt ? ' ' + hm(m.byAt) : '') : '') + '</small></div></div>' +
       '<div style="display:flex;gap:10px;align-items:center;flex:none">' + sw('soldout', !m.soldOut, m.name + ' 판매 중', ' data-id="' + m.id + '"') + '<button class="btn ghost sm" data-act="medit" data-id="' + m.id + '">고치기</button></div></div>').join('') + '</div>'
       : '<div class="empty"><p>메뉴가 없어요</p><button class="btn" data-act="seed">기본 와플 메뉴 넣기</button></div>') + '</section>';
 }
@@ -183,6 +187,7 @@ function settingsHtml(){
     '<p class="st-h">마감 정산</p><div class="panel">' + settleHtml() + '</div>' +
     '<p class="st-h">미니게임 1등 쿠폰</p><div class="st-card">' + couponHtml() + '</div>' +
     '<p class="st-h">손님 후기</p><div class="panel">' + reviewHtml() + '</div>' +
+    '<p class="st-h">변경 기록 · 누가 무엇을 바꿨는지</p><div class="panel">' + (s.editBy ? '<p class="sub" style="margin:0 0 8px">마지막 설정 변경: <b>' + esc(s.editBy) + '</b>' + (s.editAt ? ' · ' + hm(s.editAt) : '') + '</p>' : '') + WF.logHtml(raw.log, 80) + '</div>' +
     '<p class="st-h">화면 열기</p><div class="st-card">' + L('visitor.html', '📱', '손님 줄서기', 'QR 포스터로 찍는 화면') + L('kiosk.html', '🧇', '키오스크', '태블릿·노트북에서 열면 바로 켜져요') + L('kitchen.html', '🔥', '주방 화면', '굽는 사람용 · 만들 와플만 크게') + L('board.html', '📺', '전광판', 'TV·모니터에 띄워요') + L('poster.html', '🖨️', 'QR 포스터', 'A4로 뽑아 붙여요') +
       '<div class="qr-inline" id="qr"></div><p class="st-h" style="text-align:center;margin:0 0 12px">손님 줄서기 QR</p></div>' +
     '<p class="st-h">반 운영 PIN</p><div class="st-card">' + setRow(raw.hasPin ? '설정돼 있어요' : '아직 없어요', '반 친구들은 이 PIN으로 운영·주방 화면을 열어요', '') + '<div class="st-row" style="padding-top:0">' + inline('newpin', '', '새 PIN (숫자 4~12자리)', 'setpin', 'password', 12) + '</div></div>' +
@@ -197,6 +202,7 @@ function render(){
   if (!D) return;
   if (!authed){ if (!$('#login') && !$('#firstpin') || (raw.pin && $('#firstpin'))){ $('#view').innerHTML = loginHtml(); setTimeout(() => { const p = $('#pin'); if (p) p.focus(); }, 50); } return; }
   const ae = document.activeElement, keepId = ae && ae.tagName === 'INPUT' && ae.id && !ae.closest('#sheet') ? ae.id : null, keepVal = keepId ? ae.value : null;
+  if (!askedWho && !WF.who() && !sheet){ askedWho = true; WF.whoAsk(); }
   const y = window.scrollY;
   $('#view').innerHTML = tabsHtml() + (tab === 'orders' ? ordersHtml() : tab === 'seats' ? seatsHtml() : tab === 'menu' ? menuHtml() : settingsHtml());
   if (keepId && $('#' + keepId)){ const el = $('#' + keepId); el.value = keepVal; el.focus(); }

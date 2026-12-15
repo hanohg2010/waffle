@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '19';
+const WV = '20';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -140,7 +140,7 @@ function firebaseData(){
       db = g.firebase.database();
     },
     watch(cb, err){
-      const r = R(); const f = s => { const v = s.val() || {}; cb({shop:v.shop || null, menu:toList(v.menu), seats:toList(v.seats), orders:toList(v.orders), scores:v.scores || {}, coupons:v.coupons || {}, reviews:toList(v.reviews), pin:v.pin || null, hasPin:!!v.pin}); };
+      const r = R(); const f = s => { const v = s.val() || {}; cb({shop:v.shop || null, menu:toList(v.menu), seats:toList(v.seats), orders:toList(v.orders), scores:v.scores || {}, coupons:v.coupons || {}, reviews:toList(v.reviews), log:toList(v.log), pin:v.pin || null, hasPin:!!v.pin}); };
       r.on('value', f, err); return () => r.off('value', f);
     },
     onConnection(cb){ const r = db.ref('.info/connected'); const f = s => cb(!!s.val()); r.on('value', f); return () => r.off('value', f); },
@@ -156,7 +156,7 @@ function firebaseData(){
     async addOrder(data){ const no = await this.next('order'); const ref = R('orders').push(); await ref.set(Object.assign({}, data, {no, createdAt:TS()})); return {id:ref.key, no}; },
     async upSeat(id, p){ await R('seats/' + id).update(p); },
     async upOrder(id, p){ await R('orders/' + id).update(p); },
-    async reset(o){ const up = {seats:null, orders:null, counters:null, scores:null, coupons:null, reviews:null}; if (o && o.menu) up.menu = null; await R().update(up); },
+    async reset(o){ const up = {seats:null, orders:null, counters:null, scores:null, coupons:null, reviews:null, log:null}; if (o && o.menu) up.menu = null; await R().update(up); },
     async takeStock(items){ // 재고가 정해진 메뉴만 줄여요. 모자라면 실패
       const need = {}; items.forEach(i => { need[i.id] = (need[i.id] || 0) + i.qty; });
       const done = [];
@@ -170,6 +170,8 @@ function firebaseData(){
     async giveCoupon(id, d){ await R('coupons/' + id).set(Object.assign({}, d, {used:false, at:TS()})); },
     async useCoupon(id){ await R('coupons/' + id).update({used:true, usedAt:TS()}); },
     async addReview(id, d){ await R('reviews/' + id).set(Object.assign({}, d, {at:TS()})); },
+    async addLog(d){ await R('log').push(Object.assign({}, d, {t:TS()})); },
+    ts:TS,
     async saveScore(game, id, d){ if (!id) return; await R('scores/' + game + '/' + id).transaction(cur => (!cur || (+cur.score || 0) < d.score) ? {name:d.name, score:d.score, at:TS()} : (cur.name !== d.name ? Object.assign({}, cur, {name:d.name}) : undefined)); },
     async topScores(game, n){ const s = await R('scores/' + game).orderByChild('score').limitToLast(n).once('value'); return toList(s.val()).sort((a, b) => b.score - a.score || (a.at || 0) - (b.at || 0)); }
   };
@@ -180,7 +182,7 @@ function demoData(){
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
   const id = () => 'd' + Math.random().toString(36).slice(2, 9) + now().toString(36).slice(-3);
-  const snap = () => ({shop:st.shop, menu:toList(st.menu), seats:toList(st.seats), orders:toList(st.orders), scores:st.scores || {}, coupons:st.coupons || {}, reviews:toList(st.reviews || {}), pin:st.pin || null, hasPin:!!st.pin});
+  const snap = () => ({shop:st.shop, menu:toList(st.menu), seats:toList(st.seats), orders:toList(st.orders), scores:st.scores || {}, coupons:st.coupons || {}, reviews:toList(st.reviews || {}), log:toList(st.log || {}), pin:st.pin || null, hasPin:!!st.pin});
   const emit = () => { save(); const s = snap(); subs.forEach(f => { try { f(s); } catch(e){ console.error(e); } }); };
   function init(){
     st = load();
@@ -209,13 +211,15 @@ function demoData(){
     async addOrder(data){ const no = await this.next('order'); const i = id(); st.orders[i] = Object.assign({}, data, {no, createdAt:now()}); emit(); return {id:i, no}; },
     async upSeat(i, p){ sync(); if (st.seats[i]) st.seats[i] = Object.assign({}, st.seats[i], p); emit(); },
     async upOrder(i, p){ sync(); if (st.orders[i]) st.orders[i] = Object.assign({}, st.orders[i], p); emit(); },
-    async reset(o){ sync(); st.seats = {}; st.orders = {}; st.counters = {}; st.scores = {}; st.coupons = {}; st.reviews = {}; if (o && o.menu) st.menu = {}; emit(); },
+    async reset(o){ sync(); st.seats = {}; st.orders = {}; st.counters = {}; st.scores = {}; st.coupons = {}; st.reviews = {}; st.log = {}; if (o && o.menu) st.menu = {}; emit(); },
     async takeStock(items){ sync(); const need = {}; items.forEach(i => { need[i.id] = (need[i.id] || 0) + i.qty; });
       for (const id of Object.keys(need)){ const m = st.menu[id]; if (m && m.stock != null && m.stock !== '' && +m.stock < need[id]) throw new Error('stock'); }
       Object.keys(need).forEach(id => { const m = st.menu[id]; if (m && m.stock != null && m.stock !== '') m.stock = +m.stock - need[id]; }); emit(); },
     async putStock(items){ sync(); items.forEach(i => { const m = st.menu[i.id]; if (m && m.stock != null && m.stock !== '') m.stock = +m.stock + i.qty; }); emit(); },
     async giveCoupon(id, d){ sync(); st.coupons = st.coupons || {}; st.coupons[id] = Object.assign({}, d, {used:false, at:now()}); emit(); },
     async useCoupon(id){ sync(); if (st.coupons && st.coupons[id]){ st.coupons[id].used = true; st.coupons[id].usedAt = now(); } emit(); },
+    async addLog(d){ sync(); st.log = st.log || {}; st.log[id()] = Object.assign({}, d, {t:now()}); const k = Object.keys(st.log); if (k.length > 200) delete st.log[k[0]]; emit(); },
+    ts:now,
     async addReview(id, d){ sync(); st.reviews = st.reviews || {}; st.reviews[id] = Object.assign({}, d, {at:now()}); emit(); },
     async saveScore(game, id, d){ if (!id) return; sync(); st.scores = st.scores || {}; const b = st.scores[game] = st.scores[game] || {}; const c = b[id]; if (!c || c.score < d.score) b[id] = {name:d.name, score:d.score, at:now()}; save(); emit(); },
     async topScores(game, n){ sync(); return toList((st.scores || {})[game] || {}).sort((a, b) => b.score - a.score || a.at - b.at).slice(0, n); }
@@ -223,6 +227,76 @@ function demoData(){
 }
 const useFb = !!(CFG.firebase && CFG.firebase.databaseURL && CFG.firebase.apiKey);
 const Data = useFb ? firebaseData() : demoData();
+
+/* ---------- 누가 바꿨는지 남기기 ----------
+   운영자·주방 화면에서 이름을 정하면, 그 기기에서 바꾼 것마다 이름과 시간이 남아요. */
+let LAST = null, PAGE = '';
+const who = () => { if (!PAGE) return ''; const n = store.get('who', ''); return typeof n === 'string' ? n : ''; };
+(function(){
+  const w0 = Data.watch.bind(Data);
+  Data.watch = (cb, err) => w0(s => { LAST = s; cb(s); }, err);
+  let SNAP = null; const find = (k, id) => { const L = SNAP || LAST; return L && (L[k] || []).find(x => x.id === id); };
+  const SEAT_W = {called:'호출했어요', done:'입장 처리', noshow:'미입장 처리', cancelled:'줄서기 취소', waiting:'다시 대기로'};
+  const SHOP_W = {status:'가게 상태', seatOpen:'줄서기 받기', orderOpen:'주문 받기', notice:'공지', saleOn:'타임세일', sale:'세일 금액', voice:'음성 호출', name:'가게 이름', cls:'반', loc:'위치', tables:'테이블 수', avgMin:'평균 이용 시간', cookMin:'굽는 시간', cookSlots:'굽는 판 수', payCash:'현금 결제', payBank:'계좌이체', bank:'계좌', payFirst:'먼저 결제', reward:'쿠폰 내용'};
+  const onoff = v => v === true ? '켬' : v === false ? '끔' : v === 'open' ? '영업 중' : v === 'paused' ? '잠시 멈춤' : v === 'closed' ? '마감' : (v === '' ? '비움' : String(v).slice(0, 20));
+  const log = what => { const by = who(); if (!by) return; Data.addLog({by, what:String(what).slice(0, 80), page:PAGE}).catch(() => {}); };
+  const wrap = (name, fn) => { const f = Data[name].bind(Data); Data[name] = async function(...a){ const before = LAST; const r = await f(...a); try { SNAP = before; fn(...a); } catch (e) {} finally { SNAP = null; } return r; }; };
+  const stamp = (name, i) => { const f = Data[name].bind(Data); Data[name] = function(...a){ const by = who(); if (by && a[i] && typeof a[i] === 'object' && !a[i].auto) a[i] = Object.assign({}, a[i], {by, byAt:Data.ts()}); return f(...a); }; };
+  stamp('upOrder', 1); stamp('upSeat', 1); stamp('saveMenu', 1);
+  { const f = Data.setShop.bind(Data); Data.setShop = p => { const by = who(); return f(by ? Object.assign({}, p, {editBy:by, editAt:Data.ts()}) : p); }; }
+  wrap('upOrder', (id, p) => { const o = find('orders', id), n = o ? '주문 #' + o.no : '주문';
+    if (p.status === 'cooking') log(n + (p.paid ? ' 결제 확인 → 만들기 시작' : ' 만들기 시작'));
+    else if (p.status === 'ready') log(n + ' 다 됐어요 (호출)');
+    else if (p.status === 'done') log(n + ' 손님에게 전달');
+    else if (p.status === 'cancelled') log(n + ' 취소');
+    else if (p.status === 'unpaid') log(n + ' 결제 대기로 되돌림');
+    else if (p.paid) log(n + ' 결제 확인');
+    else log(n + ' 수정'); });
+  wrap('upSeat', (id, p) => { if (p.auto) return; const t = find('seats', id); log('자리 #' + (t ? t.no + ' ' + t.name : '') + ' ' + (SEAT_W[p.status] || '수정')); });
+  wrap('saveMenu', (id, d) => { const m = id && find('menu', id), nm = d.name || (m && m.name) || '메뉴';
+    if (!id) return log('메뉴 추가: ' + nm);
+    const ch = [];
+    if (m && d.price != null && +d.price !== +m.price) ch.push('가격 ' + (+m.price).toLocaleString() + '→' + (+d.price).toLocaleString() + '원');
+    if (d.soldOut != null && !!d.soldOut !== !!(m && m.soldOut)) ch.push(d.soldOut ? '품절 표시' : '품절 풀기');
+    if (d.stock !== undefined && m && String(d.stock) !== String(m.stock == null ? '' : m.stock)) ch.push('재고 ' + (d.stock === '' || d.stock == null ? '제한 없음' : d.stock + '개'));
+    if (m && d.name && d.name !== m.name) ch.push('이름 ' + m.name + '→' + d.name);
+    log(nm + ' ' + (ch.length ? ch.join(', ') : '수정')); });
+  wrap('delMenu', id => { const m = find('menu', id); log('메뉴 삭제: ' + (m ? m.name : '')); });
+  wrap('setShop', p => { const k = Object.keys(p).filter(x => SHOP_W[x]); if (!k.length) return;
+    log(k.map(x => SHOP_W[x] + (x === 'bank' || x === 'notice' && p[x] ? ' 바꿈' : ' ' + onoff(p[x]))).join(', ')); });
+  wrap('setPin', () => log('반 운영 PIN 바꿈'));
+  wrap('reset', o => log('주문·자리 기록 초기화' + (o && o.menu ? ' (메뉴 포함)' : '')));
+  wrap('giveCoupon', (id, d) => log('쿠폰 지급: ' + (d && d.name || '')));
+  wrap('useCoupon', id => { const L = SNAP || LAST, c = L && L.coupons && L.coupons[id]; log('쿠폰 사용 처리: ' + (c && c.name || '')); });
+  wrap('addOrder', (d) => { if (PAGE === '운영자') log('주문 직접 받음'); });
+  wrap('addSeat', (d) => { if (PAGE === '운영자') log('현장 접수: ' + (d && d.name || '') + ' ' + (d && d.size || '') + '명'); });
+})();
+// 화면 위에 "👤 이름" 칩, 처음이면 이름 묻기
+function whoChip(){ const n = who(); return '<button class="whochip" data-wf="who" aria-label="작업자 이름 바꾸기">👤 ' + (n ? esc(n) : '이름 정하기') + '</button>'; }
+function whoAsk(force){
+  if (!force && who()) return false;
+  sheetPut('<div class="sheet-head"><span class="tile te">👤</span><h2 class="q" style="margin:0">지금 누가 일하고 있나요?</h2></div><p class="sub">이 기기에서 바꾼 것(결제 확인, 호출, 메뉴·설정 변경)마다 이 이름이 남아요. 실명 말고 별명도 괜찮아요.</p>' +
+    '<form id="whoForm" autocomplete="off"><div class="field"><input id="whoIn" maxlength="6" placeholder="예: 노와" value="' + esc(who()) + '" aria-label="작업자 이름"></div><p class="err" id="whoErr"></p><div class="sheet-foot"><button class="btn lg block">시작하기</button></div></form>', 'who', 'tall');
+  setTimeout(() => { const i = $('#whoIn'); if (i) i.focus(); }, 200);
+  return true;
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'whoForm') return; e.preventDefault();
+  const v = ($('#whoIn').value || '').trim();
+  if (!v){ $('#whoErr').textContent = '이름을 적어 주세요'; return; }
+  if (hasBad(v)){ $('#whoErr').textContent = '바른 말로 적어 주세요'; return; }
+  store.set('who', v.slice(0, 6)); sheetClose(); toast(v + ' 님, 이제 바꾼 기록에 이름이 남아요');
+  document.dispatchEvent(new CustomEvent('wf:who'));
+});
+document.addEventListener('click', e => { if (e.target.closest('[data-wf="who"]')) whoAsk(true); });
+const setPage = p => { PAGE = p; };
+// 변경 기록 목록
+function logHtml(list, n){
+  const L = (list || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, n || 60);
+  if (!L.length) return '<p class="sub" style="margin:0;padding:6px 2px">아직 기록이 없어요. 위 👤 칩에서 이름을 정하면 바꾼 것마다 여기에 남아요.</p>';
+  const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  return '<ul class="loglist">' + L.map(x => '<li><time>' + (x.t ? hm(x.t) : '') + '</time><b>' + esc(x.by || '?') + '</b><span>' + esc(x.what || '') + (x.page && x.page !== '운영자' ? ' <i>' + esc(x.page) + '</i>' : '') + '</span></li>').join('') + '</ul>';
+}
 const TS = () => (useFb && g.firebase ? g.firebase.database.ServerValue.TIMESTAMP : now());
 
 /* 서버 시각과 이 기기 시각의 차이 – "5분 지남" 같은 계산에 써요 */
@@ -458,7 +532,7 @@ const hasBad = t => { const n = String(t || '').replace(/[\s.,!?~\-_*]/g, ''); r
 const optLabel = it => it.opts && it.opts.length ? ' (' + it.opts.join(', ') + ')' : '';
 /* 1등 찾기: 게임별 오늘의 1등 */
 function kings(scores){ return [['catch','🧇 와플 받기'],['stack','🥞 와플 쌓기'],['jump','🦭 물범 점프']].map(([k, n]) => { const b = (scores || {})[k] || {}; const l = Object.keys(b).map(id => Object.assign({id}, b[id])).sort((a, c) => c.score - a.score || (a.at || 0) - (c.at || 0)); return l[0] ? {game:k, label:n, top:l[0]} : null; }).filter(Boolean); }
-g.WF = {MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
+g.WF = {who, whoChip, whoAsk, setPage, logHtml, MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
   derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail, splashShow, splashHide,
   SEAL, hdrHtml, conn, onConn, tilt, tiltStart, timeout, needOnline, keepAwake, freshen, errLog, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
 })(window);

@@ -590,3 +590,13 @@ body.chatmode #view{padding-bottom:calc(var(--chbox,120px) + 84px)}
 
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background-image:radial-gradient(circle at 12% 8%,rgba(255,255,255,.07) 0 2px,transparent 3px)} :root:not([data-theme="light"]) .wf-hero::after{opacity:.25}}
 :root[data-theme="dark"] body{background-image:radial-gradient(circle at 12% 8%,rgba(255,255,255,.07) 0 2px,transparent 3px)} :root[data-theme="dark"] .wf-hero::after{opacity:.25}
+
+/* 누가 바꿨는지 */
+.whochip{border:0;background:var(--brand-soft);color:var(--brand-text);font:inherit;font-size:.78rem;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.byline{display:inline-block;margin:6px 0 0;font-size:.72rem;font-weight:700;color:var(--muted);background:var(--brand-soft);padding:2px 8px;border-radius:999px}
+.loglist{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.loglist li{display:grid;grid-template-columns:44px auto 1fr;gap:8px;align-items:baseline;padding:8px 2px;border-bottom:1px solid var(--line);font-size:.86rem}
+.loglist li:last-child{border-bottom:0}
+.loglist time{color:var(--muted);font-size:.76rem;font-variant-numeric:tabular-nums}
+.loglist b{color:var(--brand-text);white-space:nowrap}
+.loglist span{min-width:0;overflow-wrap:anywhere}.loglist i{font-style:normal;font-size:.7rem;color:var(--muted);background:var(--brand-soft);border-radius:6px;padding:1px 5px}
