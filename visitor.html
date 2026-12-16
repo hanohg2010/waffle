@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=23">
-<link rel="stylesheet" href="nowa.css?v=23">
-<link rel="stylesheet" href="wf.css?v=23">
+<link rel="stylesheet" href="tossface.css?v=24">
+<link rel="stylesheet" href="nowa.css?v=24">
+<link rel="stylesheet" href="wf.css?v=24">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -31,8 +31,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=23"></script>
-<script src="game.js?v=23"></script>
+<script src="wf.js?v=24"></script>
+<script src="game.js?v=24"></script>
 <script>
 (function(){
 'use strict';
@@ -110,7 +110,7 @@ function funHtml(seat, mine){
   if (mine && !seat && !liveOrders().length) return '';
   const cp = raw.coupons && raw.coupons[cid];
   const cpH = cp && !cp.used && !mine ? '<div class="coupon"><span class="te">🎟️</span><div><b>' + esc(cp.reward || '토핑 하나 무료') + '</b><small>' + esc(cp.why || '미니게임 오늘의 1등') + ' 쿠폰 · 카운터에서 이 화면을 보여 주세요</small></div></div>' : '';
-  return cpH + '<div class="waitfun"><button class="funcard gamecard talkcard" data-act="tab" data-v="chat"><span class="talkava"><img src="waffle.svg" alt=""></span><div><h3>와플톡 · 궁금한 건 물어보세요</h3><p>메뉴·가격·대기 시간·내 주문, 뭐든 물어보세요</p></div><span class="gm-go">톡</span></button><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 와플 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button></div>';
+  return cpH + '<div class="waitfun"><button class="funcard gamecard talkcard" data-act="tab" data-v="chat"><span class="talkava"><img src="chef-face.svg" alt=""></span><div><h3>와플톡 · 궁금한 건 물어보세요</h3><p>메뉴·가격·대기 시간·내 주문, 뭐든 물어보세요</p></div><span class="gm-go">톡</span></button><button class="funcard gamecard" data-act="game"><span class="gm-ico"><span class="te">🎮</span></span><div><h3>미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 와플 점프 — 오늘의 1등에 도전!</p></div><span class="gm-go">하기</span></button></div>';
 }
 /* ---------- 폰 기울기 → 빛 반사 ---------- */
 WF.tiltStart();
@@ -125,7 +125,7 @@ function homeHtml(){
   const lead = !D.seatOpen ? (D.shop.status === 'closed' ? '오늘 영업이 끝났어요' : '잠시 줄서기를 쉬고 있어요')
     : seat ? (seat.status === 'called' ? '차례예요! 부스로 와 주세요' : '줄 서 있어요. 차례가 되면 알려 드릴게요')
     : D.S.waiting.length === 0 ? '지금 바로 들어올 수 있어요' : '지금 줄 서면 약 ' + Math.max(1, D.waitMin) + '분 기다려요';
-  const hero = '<section class="hero wf-hero">' + FLAKES + '<span class="hero-logo" aria-hidden="true"><img src="waffle.svg" alt=""></span><h2 class="lead">' + lead + '</h2><div class="hero-stats">' +
+  const hero = '<section class="hero wf-hero">' + FLAKES + '<span class="hero-logo" aria-hidden="true"><img src="chef-face.svg" alt=""></span><h2 class="lead">' + lead + '</h2><div class="hero-stats">' +
     '<span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div></section>';
   const cta = !D.seatOpen ? '' : seat ? '<button class="btn lg block joincta" data-act="tab" data-v="mine">내 번호표 보기 (#' + seat.no + ')</button>'
     : '<button class="btn lg block joincta" data-act="joinOpen">줄서기</button>';
@@ -170,7 +170,7 @@ const moodE = v => (WF.MOODS.find(m => m.v === +v) || {}).e || '';
 function mineHtml(){
   const seat = activeSeat(), orders = liveOrders();
   let h = (seat || orders.length) ? '<p class="keepon">📱 화면을 켜 두면 차례가 됐을 때 알려 드려요</p>' : '';
-  if (!seat && !orders.length) h += '<div class="empty"><img src="waffle.svg" alt="" width="84" height="84"><h2>아직 번호표가 없어요</h2><p>자리 줄서기를 하거나, 키오스크 영수증의 QR을 찍으면 여기에 떠요.</p>' + (D.seatOpen ? '<button class="btn" data-act="joinOpen">줄서기</button>' : '') + '</div>';
+  if (!seat && !orders.length) h += '<div class="empty"><img src="chef.svg" alt="" width="84" height="90"><h2>아직 번호표가 없어요</h2><p>자리 줄서기를 하거나, 키오스크 영수증의 QR을 찍으면 여기에 떠요.</p>' + (D.seatOpen ? '<button class="btn" data-act="joinOpen">줄서기</button>' : '') + '</div>';
   else h += '<div class="cols-mine">' + (seat ? seatTicket(seat) : '') + orders.map(orderTicket).join('') + '</div>' + funHtml(seat, true);
   const cp = raw.coupons && raw.coupons[cid];
   if (cp && !cp.used) h = '<div class="coupon"><span class="te">🎟️</span><div><b>' + esc(cp.reward || '토핑 하나 무료') + '</b><small>' + esc(cp.why || '미니게임 오늘의 1등') + ' 쿠폰 · 카운터에서 이 화면을 보여 주세요</small></div></div>' + h;
@@ -305,7 +305,7 @@ function chips(){
 function placeholder(){ return stage.k === 'name' ? '이름 (5자까지)' : stage.k === 'reviewText' ? '한 줄 후기 (60자까지)' : '메시지 보내기'; }
 
 function chatShell(){
-  return '<section id="chat"><div class="ch-head"><span class="ch-ava" aria-hidden="true"><img src="waffle.svg" alt=""></span><div class="ch-who"><b>' + esc(D.shop.name) + '</b><small>' + esc(D.shop.cls) + (D.shop.loc ? ' · ' + esc(D.shop.loc) : '') + ' · 챗봇이 바로 답해요</small></div><span id="chConn"></span></div>' +
+  return '<section id="chat"><div class="ch-head"><span class="ch-ava" aria-hidden="true"><img src="chef-face.svg" alt=""></span><div class="ch-who"><b>' + esc(D.shop.name) + '</b><small>' + esc(D.shop.cls) + (D.shop.loc ? ' · ' + esc(D.shop.loc) : '') + ' · 챗봇이 바로 답해요</small></div><span id="chConn"></span></div>' +
     '<div id="chLog" role="log" aria-live="polite"></div></section>' +
     '<div id="chBox"><div class="ch-chips" id="chChips"></div><form id="chForm" autocomplete="off"><input id="chIn" maxlength="60" enterkeyhint="send" aria-label="메시지"><button class="ch-send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form></div>';
 }
@@ -323,7 +323,7 @@ function paintChat(){
     const next = C[i + 1], last = !next || next.from !== m.from || next.t - m.t > 120000;
     if (!el){
       el = document.createElement('div'); el.dataset.mid = m.id; el.className = 'ch-row ' + m.from + ' in';
-      el.innerHTML = '<span class="ch-av">' + (m.from === 'bot' ? '<img src="waffle.svg" alt="">' : '') + '</span><div class="ch-col"><div class="ch-body"></div><time></time></div>';
+      el.innerHTML = '<span class="ch-av">' + (m.from === 'bot' ? '<img src="chef-face.svg" alt="">' : '') + '</span><div class="ch-col"><div class="ch-body"></div><time></time></div>';
       log.appendChild(el); added = true;
     }
     el.classList.toggle('first', first); el.classList.toggle('last', last);
@@ -332,7 +332,7 @@ function paintChat(){
     prev = m;
   });
   let ty = log.querySelector('.ch-typing');
-  if (typing && !ty){ ty = document.createElement('div'); ty.className = 'ch-row bot first last ch-typing'; ty.innerHTML = '<span class="ch-av"><img src="waffle.svg" alt=""></span><div class="ch-col"><div class="ch-body"><div class="ch-b dots"><i></i><i></i><i></i></div></div></div>'; log.appendChild(ty); added = true; }
+  if (typing && !ty){ ty = document.createElement('div'); ty.className = 'ch-row bot first last ch-typing'; ty.innerHTML = '<span class="ch-av"><img src="chef-face.svg" alt=""></span><div class="ch-col"><div class="ch-body"><div class="ch-b dots"><i></i><i></i><i></i></div></div></div>'; log.appendChild(ty); added = true; }
   else if (ty && !typing) ty.remove();
   else if (ty) log.appendChild(ty);
   const ch = chips(); const cc = $('#chChips'); if (cc._h !== ch){ cc._h = ch; cc.innerHTML = ch; cc.scrollLeft = 0; }

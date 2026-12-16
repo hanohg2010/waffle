@@ -183,7 +183,7 @@ function hit(text, x, y){ G.lives--; hud(); G.pops.push({text, x, y, t:0, c:'#5A
 function hub(opts){
   OPTS = opts || OPTS;
   shell();
-  $('#gmOver').innerHTML = '<div class="gm-card gm-hub"><img src="waffle.svg" alt="" width="72" height="72"><h2>와플 미니게임</h2><p>기다리는 동안 한 판! 게임마다 오늘의 1등이 전광판에 떠요.</p><div class="gm-list">' +
+  $('#gmOver').innerHTML = '<div class="gm-card gm-hub"><img src="chef-face.svg" alt="" width="76" height="76"><h2>와플 미니게임</h2><p>기다리는 동안 한 판! 게임마다 오늘의 1등이 전광판에 떠요.</p><div class="gm-list">' +
     GAMES.map(x => '<button class="gm-pick" data-g="pick" data-id="' + x.id + '"><span class="gm-pi"><span class="te">' + x.ico + '</span></span><span class="gm-pt"><b>' + x.name + '</b><small>' + x.desc + '</small></span><span class="gm-pb">' + (best(x.id) ? '최고 ' + best(x.id) : '새 게임') + '</span></button>').join('') + '</div>' +
     '<button class="btn lg ghost block" data-g="close">닫기</button></div>';
   $('#gmOver').classList.add('on'); G.mode = null; $('#gmPad').hidden = true; $('#gmHud').hidden = true;

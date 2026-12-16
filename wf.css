@@ -651,3 +651,12 @@ b,strong,h1,h2,h3,.lead{font-weight:400!important}
 .tv-sale,.k-sale{border:3px solid var(--ol)!important;box-shadow:0 3px 0 var(--ol)!important;background:#FF6B5A!important;color:#fff!important}
 body.kiosk{background:var(--bg) repeating-conic-gradient(#FBE3B4 0 25%,transparent 0 50%) 0 0/44px 44px fixed!important}
 .k-cat[aria-pressed="true"],.k-cat.on{background:#FFD25A!important;color:var(--ol)!important}
+/* 가게 사장님 캐릭터 */
+.sp3-chef{position:absolute;left:-34px;bottom:30px;width:130px;height:auto;z-index:0;opacity:0;animation:sp3Chef .6s cubic-bezier(.34,1.7,.5,1) 1.55s both}
+.sp3-waffle{z-index:1}
+@keyframes sp3Chef{0%{opacity:0;transform:translateY(40px) scale(.6) rotate(-10deg)}100%{opacity:1;transform:rotate(-6deg)}}
+.hero-logo{width:88px!important;height:88px!important;animation:chefBob 2.6s ease-in-out infinite!important}
+@keyframes chefBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.talkava img,.ch-ava img,.ch-av img{border-radius:50%}
+.empty img[src="chef.svg"]{height:auto}
+@media (prefers-reduced-motion:reduce){.hero-logo,.sp3-chef{animation:none!important;opacity:1}}
