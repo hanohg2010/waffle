@@ -3,40 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>슈의 와플가게</title>
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
+<title>슈의 와플가게 · 1학년 5반 학교 축제 부스</title>
+<meta name="description" content="1학년 5반 슈의 와플가게. 갓 구운 와플, 줄은 폰으로 서세요. QR로 줄서기, 키오스크 주문, 번호 호출.">
+<meta property="og:title" content="슈의 와플가게">
+<meta property="og:description" content="1학년 5반 학교 축제 부스 · 갓 구운 와플, 줄은 폰으로 서세요!">
+<meta name="theme-color" content="#FFF1D2">
 <link rel="icon" href="waffle.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-queue-180.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=25">
-<link rel="stylesheet" href="nowa.css?v=25">
-<link rel="stylesheet" href="wf.css?v=25">
+<link rel="stylesheet" href="tossface.css?v=26">
+<link rel="stylesheet" href="nowa.css?v=26">
+<link rel="stylesheet" href="wf.css?v=26">
 <style>
-.hub{max-width:560px}
-.hub h1{display:flex;align-items:center;gap:12px;margin:0}
-.hub h1 img{width:52px;height:52px;border-radius:50%}
-.apps{display:grid;gap:12px;margin-top:22px}
-.app{display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;background:var(--surface);box-shadow:var(--sh1);text-decoration:none;color:var(--ink)}
-.app img{width:58px;height:58px;border-radius:16px;flex:none}
-.app b{display:block;font-size:1.08rem}
-.app span{font-size:.86rem;color:var(--muted)}
-.app .chip{margin-left:auto;flex:none}
-@media (orientation:landscape) and (min-width:760px){.hub{max-width:980px}.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{padding-bottom:0!important}
+.hp{max-width:1080px;margin:0 auto;padding:0 20px}
+.hp-nav{position:sticky;top:10px;z-index:30;margin:10px auto 0;max-width:1080px;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:999px;background:rgba(255,250,238,.55);background-image:var(--spec);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-hi),0 10px 30px rgba(91,58,41,.14)}
+.hp-nav .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-size:1.12rem;white-space:nowrap}
+.hp-nav .logo img{width:32px;height:32px;border-radius:50%}
+.hp-nav nav{display:flex;gap:2px;margin-left:auto}
+.hp-nav nav a{padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.95rem}
+.hp-nav nav a:hover{background:rgba(255,255,255,.6);color:var(--ink)}
+.hp-nav .btn{padding:10px 18px!important;font-size:.95rem}
+@media (max-width:640px){.hp-nav nav{display:none}.hp-nav .btn{margin-left:auto}}
+.hp-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;padding:56px 0 30px}
+@media (max-width:760px){.hp-hero{grid-template-columns:1fr;padding-top:24px;text-align:center;gap:8px}.hp-hero .art{order:-1;max-width:230px}.ctas .btn{padding:14px 22px!important;font-size:1rem}}
+.kicker{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.95rem;color:var(--brand-text)}
+.kicker span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid var(--glass-line)}
+.hp-hero h1{margin:14px 0 0;font-size:clamp(3rem,9vw,5.6rem);line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.hp-hero h1 em{font-style:normal;color:#E8572A}
+.hp-hero .sub{margin:16px 0 0;font-size:clamp(1.1rem,2.6vw,1.4rem);color:var(--muted);line-height:1.5}
+.live{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:10px 16px;border-radius:999px;font-size:1rem}
+.live .dot{width:10px;height:10px;border-radius:50%;background:#3FB886;box-shadow:0 0 0 0 rgba(63,184,134,.6);animation:hpPulse 1.8s infinite}
+.live.off .dot{background:#C9A58A;animation:none}
+@keyframes hpPulse{70%{box-shadow:0 0 0 10px rgba(63,184,134,0)}}
+.ctas{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+@media (max-width:760px){.ctas{justify-content:center}}
+.ctas .btn{padding:16px 26px!important;font-size:1.1rem}
+.art{position:relative;aspect-ratio:1;max-width:420px;width:100%;margin:0 auto}
+.art .disc{position:absolute;inset:6%;border-radius:50%;background:rgba(255,255,255,.45);border:1px solid var(--glass-line);background-image:var(--spec);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 var(--glass-hi),0 20px 50px rgba(91,58,41,.16)}
+.art .chef{position:absolute;left:12%;bottom:8%;width:58%;animation:chefBob 3s ease-in-out infinite}
+.art .waf{position:absolute;right:6%;top:12%;width:34%;animation:hpFloat 4s ease-in-out infinite}
+@keyframes hpFloat{50%{transform:translateY(-12px) rotate(6deg)}}
+.sec{padding:46px 0 10px}
+.sec h2{font-size:clamp(1.8rem,4.5vw,2.4rem);margin:0 0 6px;color:var(--ink)}
+.sec .lead2{margin:0 0 20px;color:var(--muted);font-size:1.05rem}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.mi{padding:18px;display:flex;flex-direction:column;gap:6px}
+.mi .e{font-size:2.6rem;line-height:1.1}
+.mi b{font-size:1.15rem}
+.mi .p{color:var(--brand-text);font-size:1.15rem}
+.mi .p s{color:var(--muted);font-size:.9rem;margin-right:4px}
+.mi .d{font-size:.88rem;color:var(--muted);font-family:Pretendard,sans-serif;line-height:1.45}
+.mi .tag{align-self:flex-start;font-size:.78rem;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.7)}
+.mi.out{opacity:.55}.mi.out .tag{background:#FFE1DC;color:#B3261E}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.step{padding:22px}
+.step .n{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;font-size:1.3rem;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 6px 14px rgba(91,58,41,.18)}
+.step h3{margin:12px 0 6px;font-size:1.25rem}
+.step p{margin:0;color:var(--muted);font-family:Pretendard,sans-serif;line-height:1.55}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.feat .panel{padding:20px;gap:8px}
+.feat .te{font-size:2rem}
+.feat h3{margin:0;font-size:1.15rem}.feat p{margin:0;color:var(--muted);font-family:Pretendard,sans-serif;line-height:1.55}
+.visit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center;padding:26px}
+@media (max-width:640px){.visit{grid-template-columns:1fr;text-align:center}.visit .qr{margin:0 auto}}
+.visit dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:1.15rem}
+.visit dt{color:var(--brand-text)}.visit dd{margin:0}
+@media (max-width:640px){.visit dl{text-align:left}}
+.qr{background:#fff;border-radius:20px;padding:12px;width:180px;box-shadow:0 10px 24px rgba(91,58,41,.14)}
+.qr svg{width:100%;height:auto;display:block}
+.qr p{margin:6px 0 0;text-align:center;font-size:.9rem;color:var(--ink)}
+.hp-foot{margin:50px 0 0;padding:26px 0 40px;border-top:1px solid rgba(91,58,41,.12);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.92rem}
+.withnowa{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid var(--glass-line);text-decoration:none;color:var(--ink)}
+.withnowa i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#3182F6;color:#fff;font-style:normal;font-family:Pretendard,sans-serif;font-weight:800}
+.hp-foot a{color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="wrap hub">
-  <header style="padding:36px 0 6px"><h1 class="lead"><img src="waffle.svg" alt="">슈의 와플가게</h1><p class="lead-sub" style="color:var(--muted);margin:6px 0 0">1학년 5반 · 화면을 골라 주세요</p></header>
-  <div class="apps">
-    <a class="app" href="visitor.html"><img src="icon-queue-192.png" alt=""><div><b>줄서기</b><span>손님용 · QR로 접속해서 자리 줄서기, 호출 알림, 주문 상태 보기</span></div><span class="chip ok">손님</span></a>
-    <a class="app" href="kiosk.html"><img src="icon-kiosk-192.png" alt=""><div><b>키오스크</b><span>부스 앞 태블릿·노트북 · 메뉴 고르고 주문하기</span></div><span class="chip">바로 켜기</span></a>
-    <a class="app" href="staff.html"><img src="icon-staff-192.png" alt=""><div><b>운영자</b><span>주문 확인·호출, 자리 호출, 메뉴·품절, 매출</span></div><span class="chip busy">PIN 필요</span></a>
-    <a class="app" href="kitchen.html"><img src="icon-staff-192.png" alt=""><div><b>주방</b><span>굽는 사람용 · 만들 와플만 크게, 다 되면 호출</span></div><span class="chip busy">PIN 필요</span></a>
-    <a class="app" href="board.html"><img src="icon-board-192.png" alt=""><div><b>전광판</b><span>TV·모니터 · 나온 주문 번호, 자리 호출, 줄서기 QR</span></div><span class="chip off">큰 화면</span></a>
-    <a class="app" href="poster.html"><img src="icon-queue-192.png" alt=""><div><b>QR 포스터</b><span>A4로 뽑아 부스 앞에 붙이는 줄서기 QR</span></div><span class="chip off">인쇄</span></a>
-  </div>
-  <p class="hint" style="margin-top:20px;color:var(--muted);font-size:.88rem">손님에게는 줄서기 주소(포스터 QR)만 알려 주세요. 키오스크와 운영자 주소는 반 운영진끼리만 써요. 각 화면은 따로 홈 화면에 추가할 수 있어요.</p>
-</div>
+<header class="hp-nav">
+  <a class="logo" href="#top"><img src="waffle.svg" alt="">슈의 와플가게</a>
+  <nav aria-label="바로 가기"><a href="#menu">메뉴</a><a href="#how">이용 방법</a><a href="#visit">오시는 길</a></nav>
+  <a class="btn" href="visitor.html">줄서기</a>
+</header>
+
+<main class="hp" id="top">
+  <section class="hp-hero">
+    <div>
+      <p class="kicker"><span id="cls">1학년 5반</span><span>2026 학교 축제 부스</span></p>
+      <h1>슈의<br><em>와플가게</em></h1>
+      <p class="sub">갓 구운 와플, 줄은 폰으로 서세요!<br>QR로 줄 서고, 차례가 되면 폰이 알려 드려요.</p>
+      <p class="live panel" id="live"><span class="dot"></span><span id="liveTxt">가게 소식을 불러오는 중…</span></p>
+      <div class="ctas"><a class="btn joincta" href="visitor.html">지금 줄서기</a><a class="btn ghost" href="#menu">메뉴 보기</a></div>
+    </div>
+    <div class="art" aria-hidden="true"><div class="disc"></div><img class="waf" src="waffle.svg" alt=""><img class="chef" src="chef.svg" alt=""></div>
+  </section>
+
+  <section class="sec" id="menu">
+    <h2>오늘의 메뉴</h2>
+    <p class="lead2">재료가 떨어지면 일찍 마감할 수 있어요. 품절은 여기에 바로 표시돼요.</p>
+    <div class="menu" id="menuList"></div>
+  </section>
+
+  <section class="sec" id="how">
+    <h2>이렇게 이용해요</h2>
+    <p class="lead2">줄 서서 기다릴 필요 없어요. 차례가 되면 폰으로 알려 드려요.</p>
+    <div class="steps">
+      <div class="panel step"><span class="n" style="background:#E8572A">1</span><h3>QR 찍고 줄서기</h3><p>부스 앞 QR을 찍거나 위 [줄서기]를 눌러 이름과 인원만 적으면 끝이에요.</p></div>
+      <div class="panel step"><span class="n" style="background:#23805A">2</span><h3>키오스크로 주문</h3><p>부스 앞 화면에서 와플을 고르고, 카운터에서 결제해요.</p></div>
+      <div class="panel step"><span class="n" style="background:#9A6400">3</span><h3>번호 부르면 받기</h3><p>전광판과 폰에 내 번호가 뜨면 카운터에서 받아 가세요.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>기다리는 동안</h2>
+    <div class="feat">
+      <div class="panel"><span class="te">🎮</span><h3>미니게임 3종</h3><p>와플 받기 · 와플 쌓기 · 와플 점프. 오늘의 1등에게는 <b id="reward">토핑 하나 무료</b> 쿠폰!</p></div>
+      <div class="panel"><span class="te">💬</span><h3>와플톡</h3><p>메뉴, 가격, 대기 시간, 내 주문 상태를 챗봇에게 물어보세요.</p></div>
+      <div class="panel"><span class="te">🔔</span><h3>차례 알림</h3><p>차례가 되거나 와플이 나오면 소리와 진동으로 알려 드려요.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="visit">
+    <h2>오시는 길</h2>
+    <div class="panel visit">
+      <dl><dt>언제</dt><dd>12월 27일 학교 축제 날</dd><dt>어디</dt><dd id="loc">장흥고등학교</dd><dt>누가</dt><dd id="cls2">1학년 5반</dd></dl>
+      <div class="qr"><div id="qr"></div><p>찍으면 바로 줄서기</p></div>
+    </div>
+  </section>
+
+  <footer class="hp-foot">
+    <a class="withnowa" href="../festival-queue/"><i>N</i><span>with Nowa · 줄서기 시스템을 <b>Nowa by Ctrl+C</b>와 함께 만들었어요</span></a>
+    <span>© 2026 1학년 5반 · <a href="hub.html">운영진 화면</a></span>
+  </footer>
+</main>
+
+<script src="config.js"></script>
+<script src="wf.js?v=26"></script>
+<script>
+const {$, esc, Data, derive, qrSvg, pageUrl, won} = WF;
+WF.tiltStart && WF.tiltStart();
+qrSvg(pageUrl('visitor.html')).then(s => { $('#qr').innerHTML = s; }).catch(() => {});
+function paint(raw){
+  const D = derive(raw.shop, raw.menu, raw.seats, raw.orders), s = D.shop;
+  document.title = s.name + ' · ' + s.cls + ' 학교 축제 부스';
+  $('.hp-nav .logo').lastChild.textContent = s.name;
+  $('#cls').textContent = s.cls; $('#cls2').textContent = s.cls;
+  if (s.loc) $('#loc').textContent = s.loc;
+  if (s.reward) $('#reward').textContent = s.reward;
+  const L = $('#live'), t = $('#liveTxt');
+  if (s.status === 'closed'){ L.classList.add('off'); t.textContent = '오늘 영업은 끝났어요. 찾아 주셔서 고마워요!'; }
+  else if (s.status === 'paused' || !D.seatOpen){ L.classList.add('off'); t.textContent = '잠깐 쉬는 중이에요. 곧 다시 열어요'; }
+  else { L.classList.remove('off'); t.textContent = '지금 영업 중 · 대기 ' + D.S.waiting.length + '팀 · ' + (D.waitMin <= 0 ? '바로 입장' : '약 ' + D.waitMin + '분'); }
+  $('#menuList').innerHTML = D.menu.map(m => '<div class="panel mi' + (m.out ? ' out' : '') + '"><span class="tag">' + (m.out ? '품절' : m.low ? m.stock + '개 남음' : esc(m.cat || '메뉴')) + '</span><span class="e te">' + esc(m.emoji || '🧇') + '</span><b>' + esc(m.name) + '</b><span class="p">' + (D.saleOff && m.eff < m.price ? '<s>' + won(m.price) + '</s>' : '') + won(m.eff) + '</span>' + (m.desc ? '<span class="d">' + esc(m.desc) + '</span>' : '') + '</div>').join('') || '<p class="lead2">메뉴를 준비하고 있어요.</p>';
+}
+WF.boot(paint);
+</script>
 </body>
 </html>

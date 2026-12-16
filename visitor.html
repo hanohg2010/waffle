@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=25">
-<link rel="stylesheet" href="nowa.css?v=25">
-<link rel="stylesheet" href="wf.css?v=25">
+<link rel="stylesheet" href="tossface.css?v=26">
+<link rel="stylesheet" href="nowa.css?v=26">
+<link rel="stylesheet" href="wf.css?v=26">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -31,8 +31,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=25"></script>
-<script src="game.js?v=25"></script>
+<script src="wf.js?v=26"></script>
+<script src="game.js?v=26"></script>
 <script>
 (function(){
 'use strict';
@@ -188,7 +188,7 @@ function setHtml(){
     '<div class="st-card">' + setRow('내 이름', me ? esc(me) + ' 님으로 불러요' : '아직 정하지 않았어요', '<button class="btn ghost sm" data-act="meEdit">바꾸기</button>') + '</div>' +
     '<p class="st-h">알림</p><div class="st-card">' + setRow('호출 소리와 진동', '차례가 되거나 와플이 나오면 알려요', sw('setSound', S.sound, '호출 소리와 진동')) + setRow('화면은 켜 두세요', '화면이 꺼지면 알림을 못 받을 수 있어요', '') + '</div>' +
     '<p class="st-h">화면</p><div class="st-card">' + setRow('테마', '', '<div class="st-seg" role="group" aria-label="테마">' + THEMES.map(t => '<button data-act="setTheme" data-v="' + t[0] + '" aria-pressed="' + (th === t[0]) + '">' + t[1] + '</button>').join('') + '</div>') + '</div>' +
-    '<p class="st-foot"><img src="waffle.svg" alt="" width="44" height="44"><br><b>' + esc(D.shop.name) + '</b><br>' + esc(D.shop.cls) + ' · v' + WF.WV + '</p></section>';
+    '<p class="st-foot"><img src="waffle.svg" alt="" width="44" height="44"><br><b>' + esc(D.shop.name) + '</b><br>' + esc(D.shop.cls) + ' · v' + WF.WV + '</p><p class="withnowa-s"><a href="../festival-queue/"><i>N</i>with Nowa · 줄서기 시스템을 Nowa by Ctrl+C와 함께 만들었어요</a></p></section>';
 }
 
 /* ---------- 시트: 줄서기 단계 ---------- */

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>슈의 와플가게 · 운영진 화면</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="waffle.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="tossface.css?v=26">
+<link rel="stylesheet" href="nowa.css?v=26">
+<link rel="stylesheet" href="wf.css?v=26">
+<style>
+.hub{max-width:560px}
+.hub h1{display:flex;align-items:center;gap:12px;margin:0}
+.hub h1 img{width:52px;height:52px;border-radius:50%}
+.apps{display:grid;gap:12px;margin-top:22px}
+.app{display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;background:var(--surface);box-shadow:var(--sh1);text-decoration:none;color:var(--ink)}
+.app img{width:58px;height:58px;border-radius:16px;flex:none}
+.app b{display:block;font-size:1.08rem}
+.app span{font-size:.86rem;color:var(--muted)}
+.app .chip{margin-left:auto;flex:none}
+@media (orientation:landscape) and (min-width:760px){.hub{max-width:980px}.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap hub">
+  <header style="padding:36px 0 6px"><h1 class="lead"><img src="waffle.svg" alt="">슈의 와플가게</h1><p class="lead-sub" style="color:var(--muted);margin:6px 0 0">1학년 5반 운영진 · 화면을 골라 주세요 · <a href="./">← 홈페이지</a></p></header>
+  <div class="apps">
+    <a class="app" href="visitor.html"><img src="icon-queue-192.png" alt=""><div><b>줄서기</b><span>손님용 · QR로 접속해서 자리 줄서기, 호출 알림, 주문 상태 보기</span></div><span class="chip ok">손님</span></a>
+    <a class="app" href="kiosk.html"><img src="icon-kiosk-192.png" alt=""><div><b>키오스크</b><span>부스 앞 태블릿·노트북 · 메뉴 고르고 주문하기</span></div><span class="chip">바로 켜기</span></a>
+    <a class="app" href="staff.html"><img src="icon-staff-192.png" alt=""><div><b>운영자</b><span>주문 확인·호출, 자리 호출, 메뉴·품절, 매출</span></div><span class="chip busy">PIN 필요</span></a>
+    <a class="app" href="kitchen.html"><img src="icon-staff-192.png" alt=""><div><b>주방</b><span>굽는 사람용 · 만들 와플만 크게, 다 되면 호출</span></div><span class="chip busy">PIN 필요</span></a>
+    <a class="app" href="board.html"><img src="icon-board-192.png" alt=""><div><b>전광판</b><span>TV·모니터 · 나온 주문 번호, 자리 호출, 줄서기 QR</span></div><span class="chip off">큰 화면</span></a>
+    <a class="app" href="poster.html"><img src="icon-queue-192.png" alt=""><div><b>QR 포스터</b><span>A4로 뽑아 부스 앞에 붙이는 줄서기 QR</span></div><span class="chip off">인쇄</span></a>
+  </div>
+  <p class="hint" style="margin-top:20px;color:var(--muted);font-size:.88rem">손님에게는 줄서기 주소(포스터 QR)만 알려 주세요. 키오스크와 운영자 주소는 반 운영진끼리만 써요. 각 화면은 따로 홈 화면에 추가할 수 있어요.</p>
+</div>
+</body>
+</html>
