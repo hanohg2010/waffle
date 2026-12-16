@@ -11,9 +11,9 @@
 <link rel="icon" href="waffle.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-queue-180.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=27">
-<link rel="stylesheet" href="nowa.css?v=27">
-<link rel="stylesheet" href="wf.css?v=27">
+<link rel="stylesheet" href="tossface.css?v=28">
+<link rel="stylesheet" href="nowa.css?v=28">
+<link rel="stylesheet" href="wf.css?v=28">
 <style>
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{padding-bottom:0!important}
@@ -48,15 +48,6 @@ body{padding-bottom:0!important}
 .sec{padding:46px 0 10px}
 .sec h2{font-size:clamp(1.8rem,4.5vw,2.4rem);margin:0 0 6px;color:var(--ink)}
 .sec .lead2{margin:0 0 20px;color:var(--muted);font-size:1.05rem}
-.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.mi{padding:18px;display:flex;flex-direction:column;gap:6px}
-.mi .e{font-size:2.6rem;line-height:1.1}
-.mi b{font-size:1.15rem}
-.mi .p{color:var(--brand-text);font-size:1.15rem}
-.mi .p s{color:var(--muted);font-size:.9rem;margin-right:4px}
-.mi .d{font-size:.88rem;color:var(--muted);font-family:Pretendard,sans-serif;line-height:1.45}
-.mi .tag{align-self:flex-start;font-size:.78rem;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.7)}
-.mi.out{opacity:.55}.mi.out .tag{background:#FFE1DC;color:#B3261E}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
 @media (max-width:760px){.steps{grid-template-columns:1fr}}
 .step{padding:22px}
@@ -84,7 +75,7 @@ body{padding-bottom:0!important}
 <body>
 <header class="hp-nav">
   <a class="logo" href="#top"><img src="waffle.svg" alt="">슈의 와플가게</a>
-  <nav aria-label="바로 가기"><a href="#menu">메뉴</a><a href="#how">이용 방법</a><a href="#visit">오시는 길</a></nav>
+  <nav aria-label="바로 가기"><a href="#how">이용 방법</a><a href="#visit">오시는 길</a></nav>
   <a class="btn" href="visitor.html">줄서기</a>
 </header>
 
@@ -95,15 +86,9 @@ body{padding-bottom:0!important}
       <h1>슈의<br><em>와플가게</em></h1>
       <p class="sub">갓 구운 와플, 줄은 폰으로 서세요!<br>QR로 줄 서고, 차례가 되면 폰이 알려 드려요.</p>
       <p class="live panel" id="live"><span class="dot"></span><span id="liveTxt">가게 소식을 불러오는 중…</span></p>
-      <div class="ctas"><a class="btn joincta" href="visitor.html">지금 줄서기</a><a class="btn ghost" href="#menu">메뉴 보기</a></div>
+      <div class="ctas"><a class="btn joincta" href="visitor.html">지금 줄서기</a><a class="btn ghost" href="#how">이용 방법</a></div>
     </div>
     <div class="art" aria-hidden="true"><div class="disc"></div><img class="waf" src="waffle.svg" alt=""><img class="chef" src="chef.svg" alt=""></div>
-  </section>
-
-  <section class="sec" id="menu">
-    <h2>오늘의 메뉴</h2>
-    <p class="lead2">재료가 떨어지면 일찍 마감할 수 있어요. 품절은 여기에 바로 표시돼요.</p>
-    <div class="menu" id="menuList"></div>
   </section>
 
   <section class="sec" id="how">
@@ -140,7 +125,7 @@ body{padding-bottom:0!important}
 </main>
 
 <script src="config.js"></script>
-<script src="wf.js?v=27"></script>
+<script src="wf.js?v=28"></script>
 <script>
 const {$, esc, Data, derive, qrSvg, pageUrl, won} = WF;
 WF.tiltStart && WF.tiltStart();
@@ -156,7 +141,6 @@ function paint(raw){
   if (s.status === 'closed'){ L.classList.add('off'); t.textContent = '오늘 영업은 끝났어요. 찾아 주셔서 고마워요!'; }
   else if (s.status === 'paused' || !D.seatOpen){ L.classList.add('off'); t.textContent = '잠깐 쉬는 중이에요. 곧 다시 열어요'; }
   else { L.classList.remove('off'); t.textContent = '지금 영업 중 · 대기 ' + D.S.waiting.length + '팀 · ' + (D.waitMin <= 0 ? '바로 입장' : '약 ' + D.waitMin + '분'); }
-  $('#menuList').innerHTML = D.menu.map(m => '<div class="panel mi' + (m.out ? ' out' : '') + '"><span class="tag">' + (m.out ? '품절' : m.low ? m.stock + '개 남음' : esc(m.cat || '메뉴')) + '</span><span class="e te">' + esc(m.emoji || '🧇') + '</span><b>' + esc(m.name) + '</b><span class="p">' + (D.saleOff && m.eff < m.price ? '<s>' + won(m.price) + '</s>' : '') + won(m.eff) + '</span>' + (m.desc ? '<span class="d">' + esc(m.desc) + '</span>' : '') + '</div>').join('') || '<p class="lead2">메뉴를 준비하고 있어요.</p>';
 }
 WF.boot(paint);
 </script>
