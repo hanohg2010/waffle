@@ -755,5 +755,6 @@ body.kiosk{background-attachment:fixed!important}
 /* with Nowa */
 .withnowa-s{text-align:center;margin:10px 0 0;font-size:.85rem}
 .withnowa-s a{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid var(--glass-line);color:var(--muted);text-decoration:none}
-.withnowa-s i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#3182F6;color:#fff;font-style:normal;font-family:Pretendard,sans-serif;font-weight:800;font-size:.75rem}
+.withnowa-s img{width:28px;height:auto;flex:none}
+.sp3-with img{vertical-align:-3px}
 .sp3-with{margin:14px 0 0;font-size:.8rem;letter-spacing:.06em;color:var(--muted);opacity:0;animation:sp3Fade .5s ease 2.1s both}

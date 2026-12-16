@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '26';
+const WV = '27';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -487,7 +487,7 @@ function splashShow(sub, line){
   const name = Array.from('슈의 와플가게').map((ch, i) => ch === ' ' ? '<span class="sp" > </span>' : '<span style="animation-delay:' + (1.0 + i * 0.06).toFixed(2) + 's">' + esc(ch) + '</span>').join('');
   splashEl = document.createElement('div'); splashEl.id = 'splash'; splashEl.className = 'wf-sp3'; splashEl.setAttribute('aria-hidden', 'true');
   splashEl.innerHTML = '<div class="sp3-snow">' + snow + '</div><div class="sp3-box"><div class="sp3-stage"><div class="sp3-ice"></div><img class="sp3-chef" src="chef.svg" alt=""><div class="sp3-waffle">' + SPLASH_WAFFLE + '<span class="sp3-heart">✨</span></div></div>' +
-    '<h1 class="sp3-name">' + name + '</h1>' + (sub ? '<span class="sp3-sub">' + esc(D_CLS()) + ' · ' + esc(sub) + '</span>' : '') + '<p class="sp3-line">' + esc(line || '갓 구운 와플, 줄은 폰이 대신 서요') + '</p><p class="sp3-with">with Nowa by Ctrl+C</p></div>';
+    '<h1 class="sp3-name">' + name + '</h1>' + (sub ? '<span class="sp3-sub">' + esc(D_CLS()) + ' · ' + esc(sub) + '</span>' : '') + '<p class="sp3-line">' + esc(line || '갓 구운 와플, 줄은 폰이 대신 서요') + '</p><p class="sp3-with"><img src="nowa-mark.svg" alt="" width="24" height="18"> with Nowa by Ctrl+C</p></div>';
   document.body.appendChild(splashEl); splashAt = Date.now();
   splashEl.addEventListener('click', () => splashHide(true));
   setTimeout(() => splashHide(), 6500);
