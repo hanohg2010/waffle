@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '36';
+const WV = '37';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -406,8 +406,8 @@ function boot(onData){
 
 
 /* ---------- 반 안 배치도 ---------- */
-// 가로로 긴 교실: 아랫벽 양 끝에 문 2개, 오른쪽 벽에 칠판, 책상 20개. 운영자 설정에서 끌어서 옮길 수 있어요.
-const LAYOUT_DEFAULT = {cook:[835, 125], counter:[835, 315], kiosk:[690, 470], inDoor:'R', desks:20};
+// 가로로 긴 교실: 아랫벽 양 끝에 문 2개, 오른쪽 벽에 칠판, 책상 14개. 운영자 설정에서 끌어서 옮길 수 있어요.
+const LAYOUT_DEFAULT = {cook:[835, 125], counter:[835, 315], kiosk:[690, 470], inDoor:'R', desks:14};
 const LAY_ITEMS = {cook:{e:'🔥', t:'굽는 곳', c:'#FFE1CF'}, counter:{e:'🧇', t:'받는 곳', c:'#FFF0B8'}, kiosk:{e:'📱', t:'키오스크', c:'#D6F3E6'}};
 const LAY_X = [125, 875], LAY_Y = [85, 495];
 function layoutOf(shop){
@@ -429,11 +429,12 @@ function layoutSvg(shop, hi, edit){
   });
   g += '<rect x="956" y="100" width="18" height="380" rx="6" fill="#2F6B4F"/><text x="932" y="290" text-anchor="middle" font-size="26" font-weight="800" fill="#2F6B4F" transform="rotate(90 932 290)" ' + F + '>칠판</text>';
   const n = L.desks, cols = n > 24 ? 6 : n > 12 ? 5 : 4, rows = Math.ceil(n / cols), x0 = 60, x1 = 580, y0 = 50, y1 = 440;
-  const cw = (x1 - x0) / cols, rh = rows ? Math.min(96, (y1 - y0) / rows) : 0, dw = Math.min(82, cw - 18), dh = Math.min(56, rh - 22);
+  const cw = (x1 - x0) / cols, rh = rows ? Math.min(110, (y1 - y0) / rows) : 0, dw = Math.min(86, cw - 18), dh = Math.min(60, rh - 24);
+  const yTop = y0 + Math.max(0, ((y1 - y0) - rows * rh) / 2);
   let d = '';
-  for (let i = 0; i < n; i++){ const c = i % cols, r = Math.floor(i / cols); d += '<rect x="' + (x0 + c * cw + (cw - dw) / 2).toFixed(1) + '" y="' + (y0 + r * rh + (rh - dh) / 2).toFixed(1) + '" width="' + dw.toFixed(1) + '" height="' + dh.toFixed(1) + '" rx="9" fill="' + (hi === 'seat' ? '#FFD9C2' : '#F1E6D8') + '" stroke="#B89B80" stroke-width="3"/>'; }
+  for (let i = 0; i < n; i++){ const c = i % cols, r = Math.floor(i / cols); d += '<rect x="' + (x0 + c * cw + (cw - dw) / 2).toFixed(1) + '" y="' + (yTop + r * rh + (rh - dh) / 2).toFixed(1) + '" width="' + dw.toFixed(1) + '" height="' + dh.toFixed(1) + '" rx="9" fill="' + (hi === 'seat' ? '#FFD9C2' : '#F1E6D8') + '" stroke="#B89B80" stroke-width="3"/>'; }
   g += '<g class="lay-desks">' + d + '</g>';
-  if (n) g += '<text x="' + ((x0 + x1) / 2) + '" y="' + Math.min(530, y0 + rows * rh + 44).toFixed(0) + '" text-anchor="middle" font-size="30" font-weight="800" fill="#8A6B52" ' + F + '>🍽️ 먹는 자리</text>';
+  if (n) g += '<text x="' + ((x0 + x1) / 2) + '" y="' + Math.min(530, yTop + rows * rh + 44).toFixed(0) + '" text-anchor="middle" font-size="30" font-weight="800" fill="#8A6B52" ' + F + '>🍽️ 먹는 자리</text>';
   Object.keys(LAY_ITEMS).forEach(k => {
     const it = LAY_ITEMS[k], p = L[k], on = hi === k;
     g += '<g class="lay-it' + (on ? ' hi' : '') + (edit ? ' drag' : '') + '" data-k="' + k + '" transform="translate(' + p[0] + ' ' + p[1] + ')">' +
