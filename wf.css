@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Jua&display=swap");
 @import url("https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css");
 /* 와플가게 – Nowa 스타일(nowa.css) 위에 얹는 추가분
    가로 화면과 세로 화면의 배치를 따로 잡아요. */
@@ -543,3 +544,110 @@ body.chatmode #view{padding-bottom:calc(var(--chbox,120px) + 84px)}
 @keyframes sp3WDrop{0%{transform:translateY(-75vh) rotate(-25deg);opacity:0}12%{opacity:1}70%{transform:translateY(8px) rotate(4deg)}85%{transform:translateY(-10px) rotate(-2deg)}100%{transform:none}}
 @keyframes sp3Cream{from{opacity:0;transform:scale(.3) translateY(-20px)}to{opacity:1;transform:none}}
 @keyframes sp3Steam{0%{opacity:0;transform:translateY(6px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-14px)}}
+
+/* ======================================================================
+   v22: 옛날 플래시 요리 게임 분위기 — 가게 차양, 나무 카운터, 두꺼운 외곽선,
+   통통한 버튼, 크림색 체크 바닥. (특정 게임 캐릭터·그림은 쓰지 않아요)
+   ====================================================================== */
+:root, :root[data-theme="light"], :root[data-theme="dark"]{
+  --bg:#FFF1D2; --surface:#FFFCF3; --ink:#4A2E1E; --muted:#86664D; --line:#E9CFA3; --grid:#F6E3BE;
+  --brand:#FF7A45; --brand-ink:#FFFFFF; --brand-soft:#FFE3C8; --brand-text:#C9481A; --ticket-bg:#FF7A45; --ticket-ink:#FFFFFF;
+  --hl:#FFE27A; --hl-ink:#4A2E1E; --ol:#5B3A29; --mint:#5CCFA0; --wood:#C98B52; --wood2:#A96D3B;
+  --sh1:0 3px 0 var(--ol); --sh2:0 4px 0 var(--ol); --sh3:0 6px 0 var(--ol);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#FFF1D2; --surface:#FFFCF3; --ink:#4A2E1E; --muted:#86664D; --line:#E9CFA3; --grid:#F6E3BE; --brand:#FF7A45; --brand-ink:#FFFFFF; --brand-soft:#FFE3C8; --brand-text:#C9481A; --ticket-bg:#FF7A45; color-scheme:light } }
+body{font-family:"Jua","NanumSquareRound",system-ui,sans-serif!important;letter-spacing:0;color:var(--ink);
+  background:var(--bg) repeating-conic-gradient(#FBE3B4 0 25%,transparent 0 50%) 0 0/44px 44px fixed!important}
+b,strong,h1,h2,h3,.lead{font-weight:400!important}
+/* 머리글: 가게 차양 */
+#hdr{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:3px solid var(--ol);padding-bottom:10px;margin-bottom:22px}
+#hdr::after{content:"";position:absolute;left:0;right:0;bottom:-21px;height:18px;pointer-events:none;
+  background:radial-gradient(circle at 18px 0,#FF6B5A 17px,transparent 18px) 0 0/72px 18px repeat-x,radial-gradient(circle at 54px 0,#FFFCF3 17px,transparent 18px) 0 0/72px 18px repeat-x;
+  filter:drop-shadow(0 3px 0 var(--ol))}
+#hdr .wname{font-size:1.25rem;color:var(--ol);-webkit-text-stroke:0;text-shadow:0 2px 0 #FFD9A8}
+#hdr .markimg{border:3px solid var(--ol);border-radius:50%;background:#fff;box-sizing:content-box}
+/* 카드 · 패널: 두꺼운 갈색 외곽선 + 딱딱한 그림자 */
+.panel,.st-card,.bcard,.funcard,.coupon,.ch-card,.ch-mi,.oq,.qi,.kt-card,.k-item,.sheet-in,.sheet>div:not(.sheet-foot):not(.sheet-head){border:3px solid var(--ol)!important;box-shadow:0 4px 0 var(--ol)!important;border-radius:20px!important;background-color:var(--surface)}
+.qi,.oq{border-width:2.5px!important;box-shadow:0 3px 0 var(--ol)!important}
+/* 버튼: 통통한 게임 버튼 */
+.btn{border:3px solid var(--ol)!important;border-radius:16px!important;background:#FF7A45!important;background-image:linear-gradient(180deg,rgba(255,255,255,.35) 0 40%,rgba(255,255,255,0) 40%)!important;color:#fff!important;
+  box-shadow:0 4px 0 var(--ol),inset 0 -4px 0 rgba(0,0,0,.12)!important;text-shadow:0 2px 0 rgba(91,58,41,.35);font-weight:400!important;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px)!important;box-shadow:0 1px 0 var(--ol),inset 0 -2px 0 rgba(0,0,0,.12)!important}
+.btn.ghost{background:#FFFCF3!important;color:var(--ol)!important;text-shadow:none}
+.btn.danger{background:#FFF0EC!important;color:#C62828!important;text-shadow:none}
+.btn[disabled]{filter:grayscale(.7);opacity:.6}
+.joincta{background:#5CCFA0!important;font-size:1.3rem!important}
+/* 탭 · 세그먼트 */
+.seg{border:3px solid var(--ol)!important;box-shadow:0 3px 0 var(--ol)!important;border-radius:16px!important;background:#FFFCF3!important}
+.seg button{font-weight:400!important;color:var(--muted)!important;border-radius:11px!important}
+.seg button[aria-pressed="true"]{background:#FFD25A!important;color:var(--ol)!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.pill{border:2px solid var(--ol);font-weight:400!important}
+.field input,.field select,#chForm,#chIn{font-family:inherit}
+.field input,.field select{border:3px solid var(--ol)!important;box-shadow:0 3px 0 var(--ol)!important;border-radius:14px!important;background:#fff!important}
+/* 아래 탭바: 나무 판자 */
+#nav{background:var(--wood)!important;background-image:repeating-linear-gradient(0deg,transparent 0 13px,rgba(91,58,41,.18) 13px 15px)!important;border:3px solid var(--ol)!important;box-shadow:0 4px 0 var(--ol)!important;backdrop-filter:none!important}
+#nav button{color:#FFF3DD!important;font-weight:400!important;text-shadow:0 2px 0 rgba(91,58,41,.5)}
+#nav button[aria-current="page"]{color:#FFE27A!important}
+#nav button[aria-current="page"] svg{stroke:#FFE27A!important}
+#nav .badge{border:2px solid var(--ol)}
+/* 줄서기 첫 카드: 주방 타일 벽 + 나무 카운터 */
+.hero.wf-hero{border:3px solid var(--ol)!important;box-shadow:0 5px 0 var(--ol)!important;border-radius:22px!important;padding-bottom:64px!important;
+  background:linear-gradient(180deg,transparent calc(100% - 52px),var(--wood) calc(100% - 52px),var(--wood) calc(100% - 46px),var(--wood2) calc(100% - 46px)),
+  repeating-linear-gradient(0deg,#DFF6EC 0 30px,#BDE9D6 30px 32px),repeating-linear-gradient(90deg,transparent 0 30px,#BDE9D6 30px 32px)!important;background-color:#DFF6EC!important}
+.wf-hero::after{display:none}
+.wf-hero .lead{color:var(--ol)!important;font-size:1.55rem!important;text-shadow:0 2px 0 #fff}
+.hero-stats span{background:#FFFCF3!important;border:2.5px solid var(--ol)!important;box-shadow:0 3px 0 var(--ol)!important;color:var(--muted)!important;border-radius:14px!important}
+.hero-stats b{color:var(--ol)!important}
+.hero-logo{width:78px!important;height:78px!important}
+.hero-logo img{border:3px solid var(--ol);box-sizing:border-box;background:#fff}
+.flakes{display:none}
+/* 번호표: 주문 전표 */
+.ticket,.cust .ticket:not(.called){background:#FFFCF3!important;color:var(--ink)!important;border:3px solid var(--ol)!important;box-shadow:0 5px 0 var(--ol)!important;border-radius:18px!important;background-image:repeating-linear-gradient(0deg,transparent 0 27px,#F3DEB9 27px 29px)!important}
+.ticket *{color:inherit}
+.ticket .t-no,.ticket .no,.ticket b{color:#E5482A!important}
+.ticket.called{background:#FFE27A!important;background-image:none!important}
+.t-bar{background:#F3DEB9!important;border:2px solid var(--ol)}
+.t-bar i{background:#FF7A45!important}
+/* 메뉴 카드 */
+.bcard{overflow:hidden}
+.menu-h b{color:var(--ol)}
+/* 시트 */
+.sheet-foot{background:linear-gradient(180deg,transparent,var(--surface) 30%)!important}
+/* 와플톡: 만화 말풍선 */
+.ch-b{border:2.5px solid var(--ol)!important;box-shadow:0 3px 0 var(--ol)!important;background:#FFFCF3!important;color:var(--ink)!important}
+.ch-row.me .ch-b{background:#FF7A45!important;color:#fff!important;text-shadow:0 1px 0 rgba(91,58,41,.35)}
+.ch-head{background:var(--surface)!important;border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol);border-radius:18px;margin:0 0 8px!important;padding:8px 10px!important}
+.ch-ava{box-shadow:none!important;border:3px solid var(--ol);background:#fff!important}
+.ch-chip{border:2.5px solid var(--ol)!important;box-shadow:0 3px 0 var(--ol)!important;font-weight:400!important;color:var(--ol)!important;background:#FFFCF3!important}
+.ch-chip.pri{background:#5CCFA0!important;color:#fff!important;text-shadow:0 1px 0 rgba(91,58,41,.4)}
+.ch-chip.warn{background:#FF6B5A!important;color:#fff!important}
+.ch-chip.ghost{background:transparent!important;box-shadow:none!important;border-style:dashed!important}
+#chForm{border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol)!important}
+.ch-send{border:2.5px solid var(--ol)}
+.ch-stats span{background:#FFE3C8!important;border:2px solid var(--ol)}
+.ch-card.call{background:#FFE27A!important}
+#chBox{background:linear-gradient(180deg,transparent,var(--bg) 30%)!important}
+/* 시작 애니메이션: 나무 카운터 위 접시 */
+#splash.wf-sp3{background:repeating-conic-gradient(#FBE3B4 0 25%,#FFF1D2 0 50%) 0 0/56px 56px!important}
+.sp3-snow{display:none}
+.sp3-ice{background:#fff!important;border:4px solid var(--ol);box-shadow:0 6px 0 var(--ol)!important}
+.sp3-name{color:#FF7A45!important;-webkit-text-stroke:3px #5B3A29;paint-order:stroke fill;font-family:"Jua",sans-serif!important;font-size:clamp(2.4rem,11vw,3.4rem)!important;text-shadow:0 5px 0 #5B3A29}
+.sp3-sub{border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol)!important;color:var(--ol)!important;font-weight:400!important}
+.sp3-line{color:var(--muted)!important}
+.wf-sp-wbody rect:first-child{stroke:#5B3A29;stroke-width:4}
+/* 미니게임 창 */
+.gm-card{border:3px solid var(--ol)!important;box-shadow:0 5px 0 var(--ol)!important;border-radius:22px!important;background:#FFFCF3!important}
+.gm-pad{border:3px solid var(--ol)!important;background:var(--wood)!important}
+/* 운영 화면 칸반 */
+.kanban .panel h3{color:var(--ol)}
+.oq.ready{background:#FFF6CC!important}
+.loglist b{color:#C9481A}
+.whochip,.byline{border:2px solid var(--ol);background:#FFE3C8!important;color:var(--ol)!important}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+/* 전광판 · 키오스크도 같은 게임 느낌 */
+.tv-card,.tv-wait,.tv-status,.ka-btn,.k-receipt,.kc-line,.kp-opt,.k-cat,.k-cart,.k-pay button,.qrcard{border:3px solid var(--ol)!important;box-shadow:0 4px 0 var(--ol)!important;border-radius:18px!important}
+.tv-top{border-bottom:3px solid var(--ol)}
+.tv-sale,.k-sale{border:3px solid var(--ol)!important;box-shadow:0 3px 0 var(--ol)!important;background:#FF6B5A!important;color:#fff!important}
+body.kiosk{background:var(--bg) repeating-conic-gradient(#FBE3B4 0 25%,transparent 0 50%) 0 0/44px 44px fixed!important}
+.k-cat[aria-pressed="true"],.k-cat.on{background:#FFD25A!important;color:var(--ol)!important}
