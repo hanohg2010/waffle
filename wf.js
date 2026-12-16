@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '33';
+const WV = '34';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -394,7 +394,8 @@ function fail(msg){ conn.fatal = msg; connCb(); }
 function boot(onData){
   return Data.init().then(() => {
     syncClock(); watchConn();
-    { const ms = OPEN_AT - Date.now(); if (ms > 0 && ms < 2e9) setTimeout(() => location.reload(), ms + 2000 + Math.random() * 8000); }
+    // 오픈 시각(서버 시간 기준)을 넘는 순간 한 번 새로고침해서 열려요. 폰 시계가 틀려도 서버 시간을 따라요.
+    { let wasPre = srvNow() < OPEN_AT; const w = setInterval(() => { if (wasPre && srvNow() >= OPEN_AT){ wasPre = false; clearInterval(w); setTimeout(() => location.reload(), 1000 + Math.random() * 7000); } }, 1000); }
     let first = true;
     const wrapped = v => { onData(v); if (first){ first = false; if (splashEl) splashHide(); else enterOnce(); } };
     return Data.watch(wrapped, e => { splashHide(true); fail(e && /permission/i.test(String(e.code || e.message)) ? '데이터베이스 규칙에 waffle 항목이 아직 없어요. 운영진이 Firebase 규칙을 업데이트해야 해요.' : '서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'); });
@@ -402,6 +403,15 @@ function boot(onData){
 }
 
 
+
+/* ---------- 머리글 높이 → 아래 고정 탭이 머리글 밑에 딱 붙게 ---------- */
+(function(){
+  if (typeof document === 'undefined') return;
+  let last = -1;
+  const sync = () => { const h = document.getElementById('hdr'); if (!h) return; const p = getComputedStyle(h).position; const v = (p === 'sticky' || p === 'fixed') ? h.offsetHeight : 0; if (v !== last){ last = v; document.documentElement.style.setProperty('--hdrh', v + 'px'); } };
+  const go = () => { sync(); try { new ResizeObserver(sync).observe(document.body); } catch(e){ setInterval(sync, 1000); } window.addEventListener('resize', sync); };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
 
 /* ---------- 폰 기울기 → 빛 반사 ---------- */
 const tilt = {x:0, y:0, on:false, asked:false};

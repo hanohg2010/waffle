@@ -762,3 +762,16 @@ body.kiosk{background-attachment:fixed!important}
 /* v30 오픈 전 안내 */
 .preopen{margin:12px 0 0;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:14px;opacity:.9}
 .preopen b{background:#FF7A45;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
+
+/* v34 겹침 정리 */
+/* 와플톡 입력창: 떠 있는 아래 탭바의 실제 위치 바로 위에 붙어요 (가로 화면 포함) */
+#chBox{bottom:var(--navb,calc(var(--navh,62px) + env(safe-area-inset-bottom,0px)))!important}
+/* 좁은 화면 머리글: 버튼이 많으면 가게 이름과 겹치지 않고 아랫줄로 내려가요 */
+@media (max-width:520px){
+  .hdr-in{flex-wrap:wrap;row-gap:6px}
+  .hdr-in .brand{flex:1 0 auto}
+  .hdr-actions{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+}
+/* 시트 아래 버튼 칸: 뒤의 입력칸이 비쳐 보이지 않게 */
+.sheet-foot{background:linear-gradient(180deg,rgba(255,247,232,0),rgba(255,247,232,.97) 26%)!important}
+.tabseg{top:var(--hdrh,calc(58px + env(safe-area-inset-top,0px)))!important}
