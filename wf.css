@@ -660,3 +660,95 @@ body.kiosk{background:var(--bg) repeating-conic-gradient(#FBE3B4 0 25%,transpare
 .talkava img,.ch-ava img,.ch-av img{border-radius:50%}
 .empty img[src="chef.svg"]{height:auto}
 @media (prefers-reduced-motion:reduce){.hero-logo,.sp3-chef{animation:none!important;opacity:1}}
+
+/* ======================================================================
+   v25: 리퀴드 글래스 — 색은 그대로(크림·주황·민트·갈색), 표면은 반투명 유리.
+   폰 기울기(--tx, --ty)에 따라 유리 위 빛이 흘러요.
+   ====================================================================== */
+:root{--glass:rgba(255,251,242,.52);--glass-hi:rgba(255,255,255,.78);--glass-line:rgba(255,255,255,.65);--glass-sh:0 10px 30px rgba(91,58,41,.13),0 2px 6px rgba(91,58,41,.08);
+  --spec:linear-gradient(calc(125deg + var(--tx,0) * 25deg),rgba(255,255,255,.62) 0%,rgba(255,255,255,.14) calc(34% + var(--ty,0) * 8%),rgba(255,255,255,0) 58%)}
+body,body.kiosk{background:#FFF1D2!important;background-image:
+  radial-gradient(42vmax 42vmax at 8% 6%,rgba(255,122,69,.38),transparent 62%),
+  radial-gradient(38vmax 38vmax at 96% 24%,rgba(92,207,160,.34),transparent 62%),
+  radial-gradient(46vmax 46vmax at 70% 100%,rgba(255,210,90,.45),transparent 62%),
+  radial-gradient(30vmax 30vmax at 0% 80%,rgba(255,157,176,.28),transparent 62%)!important;background-attachment:fixed!important}
+body.kiosk{background-attachment:fixed!important}
+/* 유리 표면 공통 */
+.panel,.st-card,.bcard,.funcard,.coupon,.ch-card,.ch-mi,.oq,.qi,.kt-card,.k-item,.sheet-in,.sheet>div:not(.sheet-foot):not(.sheet-head),
+.tv-card,.tv-wait,.tv-status,.ka-btn,.k-receipt,.kc-line,.kp-opt,.k-cart,.qrcard,.gm-card,.hero-stats span,.ch-head,.seg,#chForm,.ch-stats span{
+  background-color:var(--glass)!important;background-image:var(--spec)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid var(--glass-line)!important;
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(91,58,41,.06),var(--glass-sh)!important;border-radius:26px!important}
+.qi,.oq,.hero-stats span,.ch-stats span,.kp-opt{border-radius:20px!important}
+.oq.ready,.ch-card.call{background-color:rgba(255,226,122,.62)!important}
+/* 머리글: 유리 바, 차양 없음 */
+#hdr{background:rgba(255,248,232,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;border-bottom:1px solid var(--glass-line)!important;box-shadow:0 6px 20px rgba(91,58,41,.06);margin-bottom:12px!important}
+#hdr::after{display:none!important}
+#hdr .wname{text-shadow:none!important;color:var(--ink)!important}
+#hdr .markimg{border:0!important;box-shadow:0 2px 8px rgba(91,58,41,.18)}
+/* 버튼: 색 유리 알약 */
+.btn{border:1px solid rgba(255,255,255,.55)!important;border-radius:999px!important;
+  background:rgba(255,122,69,.86)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.08) 48%,rgba(255,255,255,0) 52%,rgba(255,255,255,.12))!important;
+  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -2px 4px rgba(150,50,10,.18),0 8px 20px rgba(255,122,69,.32)!important;text-shadow:0 1px 1px rgba(120,40,10,.25)!important;transition:transform .18s cubic-bezier(.34,1.6,.5,1),box-shadow .18s}
+.btn:active{transform:scale(.96)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.75),0 3px 10px rgba(255,122,69,.3)!important}
+.btn.ghost{background:var(--glass)!important;background-image:var(--spec)!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 var(--glass-hi),var(--glass-sh)!important;text-shadow:none!important}
+.btn.danger{background:rgba(255,236,232,.6)!important;color:#C62828!important;box-shadow:inset 0 1px 0 var(--glass-hi),var(--glass-sh)!important}
+.joincta{background:rgba(72,196,146,.88)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,80,50,.18),0 10px 24px rgba(72,196,146,.36)!important}
+/* 세그먼트: 유리 렌즈 */
+.seg{padding:4px!important}
+.seg button{border-radius:999px!important}
+.seg button[aria-pressed="true"]{background:rgba(255,255,255,.78)!important;color:var(--brand-text)!important;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(91,58,41,.14)!important}
+.pill{border:1px solid var(--glass-line)!important;background:rgba(255,255,255,.5)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.field input,.field select{border:1px solid var(--glass-line)!important;background:rgba(255,255,255,.62)!important;box-shadow:inset 0 1px 3px rgba(91,58,41,.08)!important;border-radius:16px!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* 아래 탭바: 떠 있는 유리 캡슐 */
+#nav{background:rgba(255,250,238,.5)!important;background-image:var(--spec)!important;-webkit-backdrop-filter:blur(26px) saturate(200%)!important;backdrop-filter:blur(26px) saturate(200%)!important;
+  border:1px solid var(--glass-line)!important;border-radius:999px!important;box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 32px rgba(91,58,41,.18)!important}
+#nav button{color:var(--muted)!important;text-shadow:none!important;border-radius:999px;margin:5px 3px}
+#nav button[aria-current="page"]{color:var(--brand-text)!important;background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(91,58,41,.12)}
+#nav button[aria-current="page"] svg{stroke:var(--brand)!important}
+#nav .badge{border:0!important}
+/* 첫 카드: 유리 너머로 비치는 주방 */
+.hero.wf-hero{border:1px solid var(--glass-line)!important;border-radius:30px!important;padding-bottom:22px!important;
+  background:rgba(223,246,236,.45)!important;background-image:var(--spec),radial-gradient(70% 90% at 100% 0%,rgba(92,207,160,.35),transparent 70%),radial-gradient(60% 80% at 0% 100%,rgba(255,122,69,.25),transparent 70%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi),var(--glass-sh)!important}
+.wf-hero .lead{text-shadow:none!important;color:var(--ink)!important}
+.hero-stats b{color:var(--ink)!important}
+.hero-logo img{border:0!important;box-shadow:0 6px 16px rgba(91,58,41,.2),0 0 0 4px rgba(255,255,255,.6)}
+/* 번호표 */
+.ticket,.cust .ticket:not(.called){background:rgba(255,236,220,.55)!important;background-image:var(--spec)!important;border:1px solid var(--glass-line)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi),0 14px 34px rgba(255,122,69,.2)!important;border-radius:30px!important}
+.ticket.called{background:rgba(255,226,122,.7)!important;background-image:var(--spec)!important}
+.t-bar{border:0!important;background:rgba(91,58,41,.1)!important}
+/* 와플톡 */
+.ch-b{border:1px solid var(--glass-line)!important;background:var(--glass)!important;background-image:var(--spec)!important;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi),0 4px 14px rgba(91,58,41,.1)!important}
+.ch-row.me .ch-b{background:rgba(255,122,69,.86)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%)!important;text-shadow:none!important}
+.ch-ava{border:0!important;box-shadow:0 0 0 3px rgba(255,255,255,.7)!important}
+.ch-chip{border:1px solid var(--glass-line)!important;background:var(--glass)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 var(--glass-hi),0 4px 12px rgba(91,58,41,.1)!important;color:var(--ink)!important;border-radius:999px!important}
+.ch-chip.pri{background:rgba(72,196,146,.86)!important;color:#fff!important;text-shadow:none!important}
+.ch-chip.warn{background:rgba(255,107,90,.88)!important}
+.ch-chip.ghost{background:transparent!important;border-style:solid!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+#chForm{border-radius:999px!important}
+.ch-send{border:0!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 4px 12px rgba(255,122,69,.35)}
+#chBox{background:none!important}
+/* 운영 · 전광판 · 키오스크 */
+.tv-top{border-bottom:1px solid var(--glass-line)!important}
+.tv-sale,.k-sale{border:1px solid var(--glass-line)!important;background:rgba(255,107,90,.85)!important;box-shadow:0 8px 20px rgba(255,107,90,.3)!important}
+.k-cat[aria-pressed="true"],.k-cat.on{background:rgba(255,255,255,.8)!important;color:var(--brand-text)!important}
+.whochip,.byline{border:1px solid var(--glass-line)!important;background:rgba(255,255,255,.55)!important}
+.gm-pad{border:1px solid var(--glass-line)!important;background:rgba(255,250,238,.5)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+/* 시작 화면 */
+#splash.wf-sp3{background:#FFF1D2!important;background-image:radial-gradient(50vmax 50vmax at 10% 10%,rgba(255,122,69,.4),transparent 62%),radial-gradient(45vmax 45vmax at 95% 30%,rgba(92,207,160,.38),transparent 62%),radial-gradient(50vmax 50vmax at 60% 100%,rgba(255,210,90,.5),transparent 62%)!important}
+.sp3-ice{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.8)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 #fff,0 14px 30px rgba(91,58,41,.18)!important}
+.sp3-name{-webkit-text-stroke:0!important;text-shadow:0 2px 0 rgba(255,255,255,.7),0 10px 26px rgba(255,122,69,.35)!important;color:#E8572A!important}
+.sp3-sub{border:1px solid var(--glass-line)!important;background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(91,58,41,.12)!important}
+.wf-sp-wbody rect:first-child{stroke:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--glass:rgba(255,251,242,.9)}
+}
+@media (prefers-reduced-transparency:reduce){:root{--glass:rgba(255,251,242,.96)}}
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--sh1:0 2px 8px rgba(91,58,41,.08);--sh2:0 8px 24px rgba(91,58,41,.12);--sh3:0 16px 40px rgba(91,58,41,.16)}
+.banner{background-color:rgba(255,251,242,.55)!important;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid var(--glass-line)!important;box-shadow:inset 0 1px 0 var(--glass-hi),var(--glass-sh)!important;border-radius:20px!important}
+.cookline span,.kt-sum span{background:var(--glass)!important;border:1px solid var(--glass-line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.cookline .k,.kt-sum .k{background:rgba(74,46,30,.82)!important;color:#fff!important}
