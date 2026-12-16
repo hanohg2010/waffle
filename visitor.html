@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=30">
-<link rel="stylesheet" href="nowa.css?v=30">
-<link rel="stylesheet" href="wf.css?v=30">
+<link rel="stylesheet" href="tossface.css?v=31">
+<link rel="stylesheet" href="nowa.css?v=31">
+<link rel="stylesheet" href="wf.css?v=31">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -31,8 +31,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=30"></script>
-<script src="game.js?v=30"></script>
+<script src="wf.js?v=31"></script>
+<script src="game.js?v=31"></script>
 <script>
 (function(){
 'use strict';
@@ -126,7 +126,7 @@ function homeHtml(){
     : seat ? (seat.status === 'called' ? '차례예요! 부스로 와 주세요' : '줄 서 있어요. 차례가 되면 알려 드릴게요')
     : D.S.waiting.length === 0 ? '지금 바로 들어올 수 있어요' : '지금 줄 서면 약 ' + Math.max(1, D.waitMin) + '분 기다려요';
   const hero = '<section class="hero wf-hero">' + FLAKES + '<span class="hero-logo" aria-hidden="true"><img src="chef-face.svg" alt=""></span><h2 class="lead">' + lead + '</h2><div class="hero-stats">' +
-    '<span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div>' + (D.preOpen ? '<p class="preopen"><b>' + D.openIn + '</b>미리 미니게임으로 연습해 두세요 🎮</p>' : '') + '</section>';
+    '<span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div>' + (D.preOpen ? '<p class="preopen"><b class="cd">' + D.openIn + '</b>미리 미니게임으로 연습해 두세요 🎮</p>' : '') + '</section>';
   const cta = !D.seatOpen ? '' : seat ? '<button class="btn lg block joincta" data-act="tab" data-v="mine">내 번호표 보기 (#' + seat.no + ')</button>'
     : '<button class="btn lg block joincta" data-act="joinOpen">줄서기</button>';
   const left = hero + cta + '<p class="keepon" style="margin-top:12px">🧇 음식 주문은 부스 앞 키오스크에서 해 주세요</p>' + funHtml(seat);
@@ -249,7 +249,7 @@ function setStage(k, x){ stage = Object.assign({k}, x || {}); paintChat(); if (k
 
 /* 대화 속 카드는 그릴 때마다 지금 상황으로 새로 그려요 */
 function liveCard(){
-  if (D.preOpen) return '<div class="ch-card"><b class="ch-k">아직 오픈 전이에요 · ' + D.openIn + '</b><p>' + OPEN_TXT + '. 그때 줄서기가 열려요!</p></div>';
+  if (D.preOpen) return '<div class="ch-card"><b class="ch-k">아직 오픈 전이에요 · <span class="cd">' + D.openIn + '</span></b><p>' + OPEN_TXT + '. 그때 줄서기가 열려요!</p></div>';
   if (!D.seatOpen) return '<div class="ch-card"><b class="ch-k">' + (D.shop.status === 'closed' ? '오늘 영업 끝 👋' : '잠깐 쉬는 중 💤') + '</b><p>' + (D.shop.status === 'closed' ? '다음에 또 놀러 와요!' : '조금 뒤에 다시 줄서기를 열어요') + '</p></div>';
   return '<div class="ch-card ch-live"><span class="ch-k">지금 와플가게</span><div class="ch-stats"><span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div></div>';
 }

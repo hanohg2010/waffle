@@ -13,16 +13,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 키오스크">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=30">
-<link rel="stylesheet" href="nowa.css?v=30">
-<link rel="stylesheet" href="wf.css?v=30">
-<link rel="stylesheet" href="kiosk.css?v=30">
+<link rel="stylesheet" href="tossface.css?v=31">
+<link rel="stylesheet" href="nowa.css?v=31">
+<link rel="stylesheet" href="wf.css?v=31">
+<link rel="stylesheet" href="kiosk.css?v=31">
 </head>
 <body class="kiosk">
 <div class="k-app" id="app"><div class="k-full"><div class="skel big" style="width:60%"></div></div></div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=30"></script>
+<script src="wf.js?v=31"></script>
 <script>
 /* 키오스크: 패스트푸드·카페 키오스크에서 많이 쓰는 흐름을 따랐어요.
    ① 첫 화면(먹고 가기 / 가져가기) → ② 메뉴 고르기(분류 + 큰 그림 버튼, 누르면 수량 창) → ③ 주문 확인 → ④ 결제 방법 → ⑤ 주문 번호
@@ -67,7 +67,7 @@ function attractView(){
       (best.length ? '<p class="ka-best">🔥 인기 ' + best.map(m => esc(m.name)).join(' · ') + '</p>' : '<p class="ka-best">갓 구운 와플, 지금 주문하세요</p>') + '</div></div>' +
     (D.saleOff ? '<div class="k-sale big">⏰ 지금 타임세일! 모든 메뉴 ' + won(D.saleOff) + ' 할인</div>' : '') + (open ? '<div class="ka-where"><button class="ka-btn" data-act="start" data-w="here"><span class="te">🍽️</span><b>여기서 먹어요</b><small>부스 자리에서</small></button><button class="ka-btn" data-act="start" data-w="togo"><span class="te">🛍️</span><b>가져갈게요</b><small>포장해서 가요</small></button></div>' +
       '<p class="ka-hint">원하는 곳을 눌러 주문을 시작하세요 · 주문 번호가 전광판에 뜨면 카운터에서 받아 가요</p>'
-      : '<div class="ka-closed">' + (D.preOpen ? WF.OPEN_TXT + ' · ' + D.openIn : D.shop.status === 'closed' ? '오늘 영업이 끝났어요. 고마워요!' : '지금은 주문을 받지 않아요') + '</div>') +
+      : '<div class="ka-closed">' + (D.preOpen ? WF.OPEN_TXT + ' · <span class="cd">' + D.openIn + '</span>' : D.shop.status === 'closed' ? '오늘 영업이 끝났어요. 고마워요!' : '지금은 주문을 받지 않아요') + '</div>') +
     (D.shop.notice ? '<div class="notice" style="margin:16px auto 0;max-width:720px"><span class="n-ico">📢</span><span class="n-text">' + esc(D.shop.notice) + '</span></div>' : '') + '</div>';
 }
 function topSellers(){ const s = D.sales.items; return D.menu.filter(m => !m.out && s[m.name]).sort((a, b) => s[b.name] - s[a.name]); }

@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '30';
+const WV = '31';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -49,15 +49,19 @@ const store = {
 };
 
 /* ---------- 오픈 전 잠금 ---------- */
-// 축제 당일 아침 8시(한국 시간) 전에는 손님 줄서기·키오스크 주문이 막혀요. 운영자 설정에서 끌 수 있어요(리허설용).
+// 축제 당일 아침 8시(한국 시간) 전에는 손님 줄서기·키오스크 주문이 막혀요. Firebase 규칙도 같은 시각까지 새 번호표·주문을 거절해요.
 const OPEN_AT = Date.parse('2026-12-28T08:00:00+09:00');
 function untilOpen(){
   const ms = OPEN_AT - srvNow(); if (ms <= 0) return '';
   const day = n => new Date(n + 9 * 3600e3).toISOString().slice(0, 10);
   const dd = Math.round((Date.parse(day(OPEN_AT)) - Date.parse(day(srvNow()))) / 864e5);
-  if (dd >= 1) return 'D-' + dd;
-  const m = Math.ceil(ms / 60000); return m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분 뒤' : m + '분 뒤';
+  if (ms > 864e5) return 'D-' + dd;
+  const s = Math.ceil(ms / 1000), p = n => String(n).padStart(2, '0');
+  return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60) + ' 남음';
 }
+// 오픈 하루 전부터는 초 단위로 줄어들어요: 화면의 .cd 칸을 1초마다 고쳐 써요
+setInterval(() => { if (typeof document === 'undefined') return; const els = document.querySelectorAll('.cd'); if (!els.length) return; const t = untilOpen(); els.forEach(e => { if (e.textContent !== t) e.textContent = t; }); }, 1000);
+
 const OPEN_TXT = '12월 28일 아침 8시에 열려요';
 
 /* ---------- 기본값 ---------- */
@@ -123,7 +127,7 @@ function derive(shop, menu, seats, orders){
     if (!units(o)) return 1;
     return Math.max(1, Math.round(Math.ceil(u / slots) * cookMin));
   };
-  const preOpen = shop.gate !== false && srvNow() < OPEN_AT;
+  const preOpen = srvNow() < OPEN_AT;
   const etaNew = n => Math.max(1, Math.round(Math.ceil((O.unpaid.concat(O.cooking).reduce((s, x) => s + units(x), 0) + (n || 1)) / slots) * cookMin));
   return {
     shop, menu:M, eta, etaNew, saleOff,

@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 운영자">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=30">
-<link rel="stylesheet" href="nowa.css?v=30">
-<link rel="stylesheet" href="wf.css?v=30">
+<link rel="stylesheet" href="tossface.css?v=31">
+<link rel="stylesheet" href="nowa.css?v=31">
+<link rel="stylesheet" href="wf.css?v=31">
 </head>
 <body class="op">
 <div class="wrap">
@@ -25,7 +25,7 @@
 </div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=30"></script>
+<script src="wf.js?v=31"></script>
 <script>
 (function(){
 'use strict';
@@ -167,7 +167,7 @@ function settingsHtml(){
   const L = (href, e, t, sub) => setRow(ico(e) + ' ' + t, sub, '<a class="btn ghost sm" href="' + href + '" target="_blank">열기</a>');
   return '<section class="st"><div class="sgrid"><div>' +
     '<p class="st-h">가게</p><div class="st-card">' + setRow('가게 상태', '', '<div class="st-seg" role="group" aria-label="가게 상태">' + [['open', '영업 중'], ['paused', '잠시 멈춤'], ['closed', '마감']].map(x => '<button data-act="status" data-v="' + x[0] + '" aria-pressed="' + (s.status === x[0]) + '">' + x[1] + '</button>').join('') + '</div>') +
-      setRow('🔒 오픈 전 잠금', (D.preOpen ? '지금 잠겨 있어요 · ' : '') + '12월 28일 아침 8시 전엔 손님 줄서기·주문이 막혀요. 리허설 때만 잠깐 끄세요', sw('shopsw', s.gate !== false, '오픈 전 잠금', ' data-k="gate"')) +
+      setRow('🔒 오픈 전 잠금', (D.preOpen ? '지금 잠겨 있어요 · ' : '열렸어요 · ') + '12월 28일 아침 8시 전엔 손님 줄서기·주문이 막혀요 (서버 규칙). 리허설은 데모 모드로 해 주세요', '') +
       setRow('자리 줄서기 받기', 'QR로 들어온 손님이 줄 설 수 있어요', sw('shopsw', s.seatOpen !== false, '자리 줄서기 받기', ' data-k="seatOpen"')) +
       setRow('키오스크 주문 받기', '', sw('shopsw', s.orderOpen !== false, '키오스크 주문 받기', ' data-k="orderOpen"')) +
       setRow('공지', '손님 화면·키오스크·전광판에 떠요', '') + '<div class="st-row" style="padding-top:0">' + inline('notice', s.notice, '예: 딸기 와플 곧 품절이에요', 'savenotice', '', 60) + '</div></div>' +

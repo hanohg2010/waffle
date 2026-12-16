@@ -11,9 +11,9 @@
 <link rel="icon" href="waffle.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-queue-180.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=30">
-<link rel="stylesheet" href="nowa.css?v=30">
-<link rel="stylesheet" href="wf.css?v=30">
+<link rel="stylesheet" href="tossface.css?v=31">
+<link rel="stylesheet" href="nowa.css?v=31">
+<link rel="stylesheet" href="wf.css?v=31">
 <style>
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{padding-bottom:0!important}
@@ -125,7 +125,7 @@ body{padding-bottom:0!important}
 </main>
 
 <script src="config.js"></script>
-<script src="wf.js?v=30"></script>
+<script src="wf.js?v=31"></script>
 <script>
 const {$, esc, Data, derive, qrSvg, pageUrl, won} = WF;
 WF.tiltStart && WF.tiltStart();
@@ -139,7 +139,7 @@ function paint(raw){
   if (s.reward) $('#reward').textContent = s.reward;
   const J = $('.ctas .joincta'); if (J) J.textContent = D.preOpen ? '미리 둘러보기' : '지금 줄서기';
   const L = $('#live'), t = $('#liveTxt');
-  if (D.preOpen){ L.classList.add('off'); t.textContent = '오픈 전 · 12월 28일 아침 8시 · ' + D.openIn; }
+  if (D.preOpen){ L.classList.add('off'); t.innerHTML = '오픈 전 · 12월 28일 아침 8시 · <span class="cd">' + D.openIn + '</span>'; }
   else if (s.status === 'closed'){ L.classList.add('off'); t.textContent = '오늘 영업은 끝났어요. 찾아 주셔서 고마워요!'; }
   else if (s.status === 'paused' || !D.seatOpen){ L.classList.add('off'); t.textContent = '잠깐 쉬는 중이에요. 곧 다시 열어요'; }
   else { L.classList.remove('off'); t.textContent = '지금 영업 중 · 대기 ' + D.S.waiting.length + '팀 · ' + (D.waitMin <= 0 ? '바로 입장' : '약 ' + D.waitMin + '분'); }
