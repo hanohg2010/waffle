@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '22';
+const WV = '23';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -50,7 +50,7 @@ const store = {
 
 /* ---------- 기본값 ---------- */
 const SHOP_DEFAULT = {
-  name:'와플가게', cls:'1학년 5반', loc:'',
+  name:'슈의 와플가게', cls:'1학년 5반', loc:'',
   status:'open',            // open 영업 중 · paused 잠시 멈춤 · closed 마감
   seatOpen:true,            // 자리 줄서기 받기
   orderOpen:true,           // 키오스크 주문 받기
@@ -351,7 +351,7 @@ const pageUrl = (file, qs) => { try { return new URL(file + (qs || ''), location
 /* ---------- 화면 공통 (Nowa와 같은 모양) ---------- */
 const LOGO = '<img class="markimg" src="waffle.svg" alt="" width="30" height="30">';
 function hdrHtml(sub, actions){
-  return '<div class="hdr-in"><div class="brand"><div><h1 aria-label="와플가게">' + LOGO + '<span class="wname">와플가게</span>' + (sub ? '<span class="h1sub">' + esc(sub) + '</span>' : '') + '</h1><p id="hdrCls">1학년 5반</p></div></div><div class="hdr-actions">' + (actions || '') + '</div></div>';
+  return '<div class="hdr-in"><div class="brand"><div><h1 aria-label="슈의 와플가게">' + LOGO + '<span class="wname">슈의 와플가게</span>' + (sub ? '<span class="h1sub">' + esc(sub) + '</span>' : '') + '</h1><p id="hdrCls">1학년 5반</p></div></div><div class="hdr-actions">' + (actions || '') + '</div></div>';
 }
 const conn = {online:true, ever:false, slow:false, fatal:null};
 let connCb = () => {};
@@ -484,7 +484,7 @@ function splashShow(sub, line){
   try { const k = localStorage.getItem('wf.sp.' + location.pathname); if (k && k.split('|')[0] === WV && Date.now() - +k.split('|')[1] < 600000) return; } catch(e){}
   // 와플이 접시 위로 떨어져 통통 튀고, 크림이 올라가고, 이름이 한 글자씩 튀어나와요
   const snow = Array.from({length:22}, (_, i) => '<i style="left:' + (i * 4.6 + Math.random() * 3).toFixed(1) + '%;animation-duration:' + (3.5 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 4).toFixed(1) + 's;width:' + (4 + Math.random() * 6 | 0) + 'px"></i>').join('');
-  const name = Array.from('와플가게').map((ch, i) => ch === ' ' ? '<span class="sp" > </span>' : '<span style="animation-delay:' + (1.0 + i * 0.06).toFixed(2) + 's">' + esc(ch) + '</span>').join('');
+  const name = Array.from('슈의 와플가게').map((ch, i) => ch === ' ' ? '<span class="sp" > </span>' : '<span style="animation-delay:' + (1.0 + i * 0.06).toFixed(2) + 's">' + esc(ch) + '</span>').join('');
   splashEl = document.createElement('div'); splashEl.id = 'splash'; splashEl.className = 'wf-sp3'; splashEl.setAttribute('aria-hidden', 'true');
   splashEl.innerHTML = '<div class="sp3-snow">' + snow + '</div><div class="sp3-box"><div class="sp3-stage"><div class="sp3-ice"></div><div class="sp3-waffle">' + SPLASH_WAFFLE + '<span class="sp3-heart">✨</span></div></div>' +
     '<h1 class="sp3-name">' + name + '</h1>' + (sub ? '<span class="sp3-sub">' + esc(D_CLS()) + ' · ' + esc(sub) + '</span>' : '') + '<p class="sp3-line">' + esc(line || '갓 구운 와플, 줄은 폰이 대신 서요') + '</p></div>';
