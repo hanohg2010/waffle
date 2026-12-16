@@ -8,14 +8,14 @@
 <meta name="theme-color" content="#FFF1D2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-queue.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-queue-180.png?v=34">
+<link rel="apple-touch-icon" href="icon-queue-180.png?v=35">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="슈의 와플가게">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=34">
-<link rel="stylesheet" href="nowa.css?v=34">
-<link rel="stylesheet" href="wf.css?v=34">
+<link rel="stylesheet" href="tossface.css?v=35">
+<link rel="stylesheet" href="nowa.css?v=35">
+<link rel="stylesheet" href="wf.css?v=35">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -31,8 +31,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=34"></script>
-<script src="game.js?v=34"></script>
+<script src="wf.js?v=35"></script>
+<script src="game.js?v=35"></script>
 <script>
 (function(){
 'use strict';
@@ -519,7 +519,8 @@ function render(){
   if (html !== lastHtml){ lastHtml = html; $('#view').innerHTML = html; } // 바뀐 게 없으면 그대로 둬서 움직임이 끊기지 않아요
   if (S.sheet && (S.sheet.type === 'join' || (S.sheet.type === 'size' && !S.busy))) paintSheet();
 }
-function go(tab){ lastHtml = ''; S.tab = tab; $('#view').innerHTML = ''; window.scrollTo(0, 0); render(); if (tab === 'chat'){ unread = 0; paintNav(); if (!greeted2){ greeted2 = true; greet(); } requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); } const v = $('#view'); v.classList.remove('viewin'); void v.offsetWidth; v.classList.add('viewin'); }
+function go(tab){ lastHtml = ''; S.tab = tab; $('#view').innerHTML = ''; window.scrollTo(0, 0); render(); if (tab === 'chat'){ unread = 0; paintNav(); if (!greeted2){ greeted2 = true; greet(); } requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); } // 와플톡은 아래 고정 입력창이 있어서 화면 전체를 움직이면 입력창이 잠깐 탭바 뒤로 숨어요 → 대화 부분만 움직여요
+  const v = tab === 'chat' ? $('#chLog') : $('#view'); if (v){ v.classList.remove('viewin'); void v.offsetWidth; v.classList.add('viewin'); } }
 
 async function doJoin(){
   if (S.busy) return;
@@ -580,7 +581,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet){ S.sheet = null; paintSheet(); } });
 
 WF.splashShow('줄서기');
-const setNavH = () => { const n = $('#nav'); if (!n) return; const t = n.getBoundingClientRect().top; const h = Math.max(0, Math.round(window.innerHeight - t)); if (h > 0 && h < window.innerHeight * 0.6) document.documentElement.style.setProperty('--navb', h + 'px'); }; setNavH(); window.addEventListener('resize', setNavH); window.addEventListener('orientationchange', () => setTimeout(setNavH, 300)); setTimeout(setNavH, 600);
+const setNavH = () => { const n = $('#nav'); if (!n) return; const t = n.getBoundingClientRect().top; const h = Math.max(0, Math.round(window.innerHeight - t)); if (h > 0 && h < window.innerHeight * 0.6 && h + 'px' !== document.documentElement.style.getPropertyValue('--navb')) document.documentElement.style.setProperty('--navb', h + 'px'); }; setNavH(); window.addEventListener('resize', setNavH); window.addEventListener('orientationchange', () => setTimeout(setNavH, 300)); setTimeout(setNavH, 600); setInterval(setNavH, 400); try { new ResizeObserver(setNavH).observe(document.body); } catch(e){}
 onConn(() => { paintHeader(); paintBanner(); });
 render();
 WF.boot(s => { raw = s; D = derive(s.shop, s.menu, s.seats, s.orders); render(); if (S.tab === 'chat' && !greeted2){ greeted2 = true; greet(); } });

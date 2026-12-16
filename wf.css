@@ -775,3 +775,4 @@ body.kiosk{background-attachment:fixed!important}
 /* 시트 아래 버튼 칸: 뒤의 입력칸이 비쳐 보이지 않게 */
 .sheet-foot{background:linear-gradient(180deg,rgba(255,247,232,0),rgba(255,247,232,.97) 26%)!important}
 .tabseg{top:var(--hdrh,calc(58px + env(safe-area-inset-top,0px)))!important}
+.ch-chips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px!important}
