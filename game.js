@@ -1,21 +1,22 @@
-/* 기다리는 동안 미니게임 3종 – 와플 받기 · 와플 쌓기 · 물범 점프
-   손가락이 물범을 가리지 않도록, 조작은 화면 아래의 긴 막대에서 해요.
+/* 기다리는 동안 미니게임 3종 – 와플 받기 · 와플 쌓기 · 와플 점프
+   손가락이 캐릭터를 가리지 않도록, 조작은 화면 아래의 긴 막대에서 해요.
    기록은 이 폰에 최고 점수로 남고, 게임마다 '오늘의 1등' 랭킹에 올라가요. */
 (function (g) {
 'use strict';
 const {$, esc, store, beep, buzz, Data} = g.WF;
 const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 let G = null, OPTS = {};
-const seal = new Image(); seal.src = 'seal.svg';
+const plate = new Image(); plate.src = 'plate.svg';
+const waf = new Image(); waf.src = 'waffle.svg';
 const best = id => store.get('gbest.' + id, id === 'catch' ? store.get('gbest', 0) : 0);
 
 /* ================= 게임 1: 와플 받기 ================= */
-const ITEMS = [{e:'🧇', pts:1, w:60}, {e:'🍓', pts:3, w:12}, {e:'🍫', pts:2, w:16}, {e:'🐟', pts:5, w:4}, {e:'🧊', pts:0, w:18, bad:true}];
+const ITEMS = [{e:'🧇', pts:1, w:60}, {e:'🍓', pts:3, w:12}, {e:'🍫', pts:2, w:16}, {e:'🍯', pts:5, w:4}, {e:'🧊', pts:0, w:18, bad:true}];
 const WSUM = ITEMS.reduce((s, i) => s + i.w, 0);
 const CATCH = {
-  id:'catch', name:'와플 받기', ico:'🧇', pad:'slide', padText:'◀  막대를 밀어서 물범 움직이기  ▶',
-  desc:'아래 막대를 좌우로 밀어 물범이 떨어지는 간식을 받게 해요.',
-  rules:'<li><span>🧇</span>+1</li><li><span>🍫</span>+2</li><li><span>🍓</span>+3</li><li><span>🐟</span>+5</li><li class="bad"><span>🧊</span>목숨 −1</li>',
+  id:'catch', name:'와플 받기', ico:'🧇', pad:'slide', padText:'◀  막대를 밀어서 접시 움직이기  ▶',
+  desc:'아래 막대를 좌우로 밀어 떨어지는 와플과 토핑을 접시로 받아요.',
+  rules:'<li><span>🧇</span>+1</li><li><span>🍫</span>+2</li><li><span>🍓</span>+3</li><li><span>🍯</span>+5</li><li class="bad"><span>🧊</span>목숨 −1</li>',
   lives:3,
   init(G){ Object.assign(G, {items:[], x:0.5, tx:0.5, spawn:0.6, combo:0}); },
   pad(G, f){ G.tx = Math.max(0.06, Math.min(0.94, f)); },
@@ -43,7 +44,7 @@ const CATCH = {
     sky(G, c); floor(G, c, G.h - G.u * 0.35);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = Math.round(G.u * 0.82) + 'px ' + EMO;
     G.items.forEach(o => { c.save(); c.translate(o.x * G.w, o.y); c.rotate(Math.sin(o.r) * 0.3); c.fillText(o.it.e, 0, 0); c.restore(); });
-    drawSeal(c, G.x * G.w, G.h - G.u * 1.1, G.u * 1.7, (G.tx - G.x) * 1.2);
+    drawImg(plate, c, G.x * G.w, G.h - G.u * 1.1, G.u * 1.9, (G.tx - G.x) * 0.6);
   }
 };
 
@@ -75,7 +76,6 @@ const STACK = {
     G.lay.forEach((l, i) => waffleBar(c, l.x, base - (i + 1) * G.LH, l.w, G.LH, i));
     if (G.cur) waffleBar(c, G.cur.x, base - (G.lay.length + 1) * G.LH, G.cur.w, G.LH, G.lay.length, true);
     G.cut.forEach(p => { c.save(); c.translate(p.x + p.w / 2, p.y + G.LH / 2); c.rotate(p.rot); waffleBar(c, -p.w / 2, -G.LH / 2, p.w, G.LH, p.i); c.restore(); });
-    drawSeal(c, G.w * 0.86, base - G.u * 0.4, G.u * 1.25, Math.sin(G.t * 3) * 0.08);
   }
 };
 function newLayer(G){ const top = G.lay[G.lay.length - 1]; G.dir = Math.random() < .5 ? 1 : -1; G.cur = {x:G.dir > 0 ? -top.w * 0.1 : G.w - top.w * 0.9, w:top.w}; }
@@ -110,10 +110,10 @@ function waffleBar(c, x, y, w, h, i, live){
   if (live){ c.save(); c.globalAlpha = .18; c.fillStyle = '#2F7BEA'; c.fillRect(x, y + h, w, 4); c.restore(); }
 }
 
-/* ================= 게임 3: 물범 점프 ================= */
+/* ================= 게임 3: 와플 점프 ================= */
 const JUMP = {
-  id:'jump', name:'물범 점프', ico:'🦭', pad:'tap', padText:'👆  여기를 눌러 점프 (두 번 누르면 높이!)',
-  desc:'얼음 위를 달리는 물범! 얼음덩어리를 뛰어넘고 와플을 모아요.',
+  id:'jump', name:'와플 점프', ico:'🏃', pad:'tap', padText:'👆  여기를 눌러 점프 (두 번 누르면 높이!)',
+  desc:'달리는 와플! 얼음덩어리를 뛰어넘고 작은 와플을 모아요.',
   rules:'<li><span>🏃</span>달린 거리만큼 점수</li><li><span>🧇</span>+5</li><li class="bad"><span>🧊</span>부딪히면 끝</li>',
   lives:0,
   init(G){ Object.assign(G, {py:0, vy:0, jumps:0, obs:[], coins:[], next:1.2, dist:0, ground:G.h - G.u * 1.2, spd:G.w * 0.5}); },
@@ -152,7 +152,7 @@ const JUMP = {
     c.textBaseline = 'middle'; c.font = Math.round(G.u * 0.75) + 'px ' + EMO;
     G.coins.forEach(o => c.fillText('🧇', o.x, gr - o.y + G.u * 0.35));
     const s = G.u * 1.3, sy = gr + G.u * 0.35 - (G.y || 0) - s * 0.42;
-    drawSeal(c, G.w * 0.22, sy, s, G.y > 0 ? -0.2 : Math.sin(G.t * 14) * 0.05);
+    drawImg(waf, c, G.w * 0.22, sy, s, G.y > 0 ? -0.35 : Math.sin(G.t * 14) * 0.08);
   }
 };
 function jumpNow(G){ if (!G.running) return; if (G.jumps < 2){ G.v = G.h * (G.jumps ? 1.05 : 1.25); G.y = Math.max(G.y || 0, 0.01); G.jumps++; beep([660 + G.jumps * 120], 0.08); } }
@@ -175,7 +175,7 @@ function floor(G, c, y, off){
   c.fillStyle = '#E3EFFB'; c.fillRect(0, y, G.w, 4);
   if (off != null){ c.fillStyle = '#D5E6F7'; for (let x = -off; x < G.w; x += 60) c.fillRect(x, y + 16, 26, 3); }
 }
-function drawSeal(c, x, y, s, rot){ c.save(); c.translate(x, y); c.rotate(rot || 0); if (seal.complete && seal.naturalWidth) c.drawImage(seal, -s / 2, -s / 2, s, s); c.restore(); }
+function drawImg(im, c, x, y, s, rot){ c.save(); c.translate(x, y); c.rotate(rot || 0); if (im.complete && im.naturalWidth) c.drawImage(im, -s / 2, -s / 2, s, s); c.restore(); }
 function add(n, x, y, tag){ if (n){ G.score += n; } hud(); G.pops.push({text:(n ? '+' + n : '') + (tag || ''), x, y, t:0, c:tag && tag.trim() ? '#E08A00' : '#2F7BEA'}); beep([880 + Math.min(10, G.pops.length) * 30], 0.08); }
 function hit(text, x, y){ G.lives--; hud(); G.pops.push({text, x, y, t:0, c:'#5AA9FF'}); beep([220, 160], 0.2); buzz(120); }
 
@@ -183,14 +183,14 @@ function hit(text, x, y){ G.lives--; hud(); G.pops.push({text, x, y, t:0, c:'#5A
 function hub(opts){
   OPTS = opts || OPTS;
   shell();
-  $('#gmOver').innerHTML = '<div class="gm-card gm-hub"><img src="seal.svg" alt="" width="72" height="72"><h2>물범 미니게임</h2><p>기다리는 동안 한 판! 게임마다 오늘의 1등이 전광판에 떠요.</p><div class="gm-list">' +
+  $('#gmOver').innerHTML = '<div class="gm-card gm-hub"><img src="waffle.svg" alt="" width="72" height="72"><h2>와플 미니게임</h2><p>기다리는 동안 한 판! 게임마다 오늘의 1등이 전광판에 떠요.</p><div class="gm-list">' +
     GAMES.map(x => '<button class="gm-pick" data-g="pick" data-id="' + x.id + '"><span class="gm-pi"><span class="te">' + x.ico + '</span></span><span class="gm-pt"><b>' + x.name + '</b><small>' + x.desc + '</small></span><span class="gm-pb">' + (best(x.id) ? '최고 ' + best(x.id) : '새 게임') + '</span></button>').join('') + '</div>' +
     '<button class="btn lg ghost block" data-g="close">닫기</button></div>';
   $('#gmOver').classList.add('on'); G.mode = null; $('#gmPad').hidden = true; $('#gmHud').hidden = true;
 }
 function shell(){
   if (G) return;
-  const box = document.createElement('div'); box.id = 'game'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '물범 미니게임');
+  const box = document.createElement('div'); box.id = 'game'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '와플 미니게임');
   box.innerHTML = '<div class="gm-top"><button class="x" data-g="close" aria-label="게임 닫기">✕</button><button class="x gm-back" data-g="hub" aria-label="게임 목록">☰</button><div id="gmHud" class="gm-hud"><div class="gm-score"><b id="gmScore">0</b><span>점</span></div><div class="gm-lives" id="gmLives"></div></div></div>' +
     '<div class="gm-stage"><canvas id="gmCv"></canvas></div><div class="gm-pad" id="gmPad"><div class="gm-track"><i id="gmThumb"></i><span id="gmPadTx"></span></div></div><div class="gm-over" id="gmOver"></div>';
   document.body.appendChild(box); document.body.classList.add('gaming');

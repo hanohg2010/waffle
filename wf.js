@@ -1,9 +1,9 @@
-/* 하프물범 와플가게 – 공통 코드 (데이터 계층, 계산, 소리, QR, 업데이트)
+/* 와플가게 – 공통 코드 (데이터 계층, 계산, 소리, QR, 업데이트)
    1학년 5반 부스 전용 앱이에요.
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '20';
+const WV = '21';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -50,7 +50,7 @@ const store = {
 
 /* ---------- 기본값 ---------- */
 const SHOP_DEFAULT = {
-  name:'하프물범 와플가게', cls:'1학년 5반', loc:'',
+  name:'와플가게', cls:'1학년 5반', loc:'',
   status:'open',            // open 영업 중 · paused 잠시 멈춤 · closed 마감
   seatOpen:true,            // 자리 줄서기 받기
   orderOpen:true,           // 키오스크 주문 받기
@@ -349,9 +349,9 @@ async function qrSvg(text){
 const pageUrl = (file, qs) => { try { return new URL(file + (qs || ''), location.href).href; } catch(e){ return file; } };
 
 /* ---------- 화면 공통 (Nowa와 같은 모양) ---------- */
-const SEAL = '<img class="markimg seal" src="seal.svg" alt="" width="30" height="30">';
+const LOGO = '<img class="markimg" src="waffle.svg" alt="" width="30" height="30">';
 function hdrHtml(sub, actions){
-  return '<div class="hdr-in"><div class="brand"><div><h1 aria-label="하프물범 와플가게">' + SEAL + '<span class="wname">하프물범 와플가게</span>' + (sub ? '<span class="h1sub">' + esc(sub) + '</span>' : '') + '</h1><p id="hdrCls">1학년 5반</p></div></div><div class="hdr-actions">' + (actions || '') + '</div></div>';
+  return '<div class="hdr-in"><div class="brand"><div><h1 aria-label="와플가게">' + LOGO + '<span class="wname">와플가게</span>' + (sub ? '<span class="h1sub">' + esc(sub) + '</span>' : '') + '</h1><p id="hdrCls">1학년 5반</p></div></div><div class="hdr-actions">' + (actions || '') + '</div></div>';
 }
 const conn = {online:true, ever:false, slow:false, fatal:null};
 let connCb = () => {};
@@ -472,24 +472,21 @@ themeApply(store.get('theme', 'auto'));
 
 
 /* ---------- 들어갈 때 애니메이션 (Nowa 시작 화면과 같은 방식) ---------- */
-const SPLASH_SEAL = '<svg class="wf-sp-seal" viewBox="0 0 128 128" aria-hidden="true"><g class="wf-sp-body">' +
-  '<ellipse cx="64" cy="76" rx="46" ry="40" fill="#fff"/><ellipse cx="64" cy="70" rx="40" ry="34" fill="#fff"/>' +
-  '<path d="M26 84c-6 6-10 14-8 20 6 0 13-6 17-13z" fill="#EEF4FA"/><path d="M102 84c6 6 10 14 8 20-6 0-13-6-17-13z" fill="#EEF4FA"/>' +
-  '<g class="wf-sp-eyes"><ellipse cx="47" cy="64" rx="8.5" ry="9.5" fill="#1E2430"/><ellipse cx="81" cy="64" rx="8.5" ry="9.5" fill="#1E2430"/><circle cx="50" cy="60" r="3" fill="#fff"/><circle cx="84" cy="60" r="3" fill="#fff"/></g>' +
-  '<ellipse cx="38" cy="76" rx="6" ry="3.5" fill="#FFC9D6"/><ellipse cx="90" cy="76" rx="6" ry="3.5" fill="#FFC9D6"/>' +
-  '<path d="M59 74.5c0-2 2.2-3 5-3s5 1 5 3c0 2-2.4 3.8-5 3.8s-5-1.8-5-3.8z" fill="#1E2430"/><path d="M64 78.5v3M64 81.5c-2 2.4-5 2.6-7 1M64 81.5c2 2.4 5 2.6 7 1" stroke="#1E2430" stroke-width="2" fill="none" stroke-linecap="round"/></g>' +
-  '<g class="wf-sp-waffle"><g transform="translate(64 101) rotate(-8)"><rect x="-17" y="-11" width="34" height="22" rx="5" fill="#F2B544"/><rect x="-17" y="-11" width="34" height="22" rx="5" fill="none" stroke="#C98A1E" stroke-width="2"/><path d="M-8.5 -10v20M0 -10v20M8.5 -10v20M-16 -3.7h32M-16 3.7h32" stroke="#C98A1E" stroke-width="2"/></g></g>' +
-  '<g class="wf-sp-body"><ellipse cx="44" cy="98" rx="9" ry="6" fill="#fff" stroke="#E3EAF2" stroke-width="1.5"/><ellipse cx="84" cy="98" rx="9" ry="6" fill="#fff" stroke="#E3EAF2" stroke-width="1.5"/></g></svg>';
+const SPLASH_WAFFLE = '<svg class="wf-sp-waf" viewBox="0 0 128 128" aria-hidden="true">' +
+  '<g class="wf-sp-wbody"><rect x="20" y="30" width="88" height="80" rx="16" fill="#E39B12"/><rect x="20" y="24" width="88" height="80" rx="16" fill="#FFC93C"/>' +
+  '<path d="M42 26v76M64 26v76M86 26v76M22 46h84M22 64h84M22 82h84" stroke="#E39B12" stroke-width="6" stroke-linecap="round"/></g>' +
+  '<g class="wf-sp-cream"><path d="M36 26c0 12 8 17 15 16 7-1 7-10 13-10s8 12 16 12c8 0 10-8 10-18z" fill="#fff"/><circle cx="84" cy="20" r="7" fill="#FF5C8A"/></g>' +
+  '<g class="wf-sp-steam" fill="none" stroke="#9CC4E6" stroke-width="3" stroke-linecap="round"><path d="M46 14c-4-5 4-8 0-13"/><path d="M64 12c-4-5 4-8 0-13"/></g></svg>';
 let splashAt = 0, splashEl = null;
 const D_CLS = () => (g.WF_CLS || '1학년 5반');
 function splashShow(sub, line){
   // 새 버전이 나오면 다시 보여 주고, 그 뒤엔 10분에 한 번만 보여요
   try { const k = localStorage.getItem('wf.sp.' + location.pathname); if (k && k.split('|')[0] === WV && Date.now() - +k.split('|')[1] < 600000) return; } catch(e){}
-  // 얼음 위로 물범이 미끄러져 들어오고, 와플이 떨어지고, 이름이 한 글자씩 튀어나와요
+  // 와플이 접시 위로 떨어져 통통 튀고, 크림이 올라가고, 이름이 한 글자씩 튀어나와요
   const snow = Array.from({length:22}, (_, i) => '<i style="left:' + (i * 4.6 + Math.random() * 3).toFixed(1) + '%;animation-duration:' + (3.5 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 4).toFixed(1) + 's;width:' + (4 + Math.random() * 6 | 0) + 'px"></i>').join('');
-  const name = Array.from('하프물범 와플가게').map((ch, i) => ch === ' ' ? '<span class="sp" > </span>' : '<span style="animation-delay:' + (1.0 + i * 0.06).toFixed(2) + 's">' + esc(ch) + '</span>').join('');
+  const name = Array.from('와플가게').map((ch, i) => ch === ' ' ? '<span class="sp" > </span>' : '<span style="animation-delay:' + (1.0 + i * 0.06).toFixed(2) + 's">' + esc(ch) + '</span>').join('');
   splashEl = document.createElement('div'); splashEl.id = 'splash'; splashEl.className = 'wf-sp3'; splashEl.setAttribute('aria-hidden', 'true');
-  splashEl.innerHTML = '<div class="sp3-snow">' + snow + '</div><div class="sp3-box"><div class="sp3-stage"><div class="sp3-ice"></div><div class="sp3-trail"><i></i><i></i><i></i><i></i></div><div class="sp3-seal">' + SPLASH_SEAL + '<span class="sp3-heart">💙</span></div></div>' +
+  splashEl.innerHTML = '<div class="sp3-snow">' + snow + '</div><div class="sp3-box"><div class="sp3-stage"><div class="sp3-ice"></div><div class="sp3-waffle">' + SPLASH_WAFFLE + '<span class="sp3-heart">✨</span></div></div>' +
     '<h1 class="sp3-name">' + name + '</h1>' + (sub ? '<span class="sp3-sub">' + esc(D_CLS()) + ' · ' + esc(sub) + '</span>' : '') + '<p class="sp3-line">' + esc(line || '갓 구운 와플, 줄은 폰이 대신 서요') + '</p></div>';
   document.body.appendChild(splashEl); splashAt = Date.now();
   splashEl.addEventListener('click', () => splashHide(true));
@@ -531,8 +528,8 @@ const BAD_TEXT = ['시발','씨발','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','지랄'
 const hasBad = t => { const n = String(t || '').replace(/[\s.,!?~\-_*]/g, ''); return BAD_TEXT.some(w => n.indexOf(w) >= 0); };
 const optLabel = it => it.opts && it.opts.length ? ' (' + it.opts.join(', ') + ')' : '';
 /* 1등 찾기: 게임별 오늘의 1등 */
-function kings(scores){ return [['catch','🧇 와플 받기'],['stack','🥞 와플 쌓기'],['jump','🦭 물범 점프']].map(([k, n]) => { const b = (scores || {})[k] || {}; const l = Object.keys(b).map(id => Object.assign({id}, b[id])).sort((a, c) => c.score - a.score || (a.at || 0) - (c.at || 0)); return l[0] ? {game:k, label:n, top:l[0]} : null; }).filter(Boolean); }
+function kings(scores){ return [['catch','🧇 와플 받기'],['stack','🥞 와플 쌓기'],['jump','🏃 와플 점프']].map(([k, n]) => { const b = (scores || {})[k] || {}; const l = Object.keys(b).map(id => Object.assign({id}, b[id])).sort((a, c) => c.score - a.score || (a.at || 0) - (c.at || 0)); return l[0] ? {game:k, label:n, top:l[0]} : null; }).filter(Boolean); }
 g.WF = {who, whoChip, whoAsk, setPage, logHtml, MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
   derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail, splashShow, splashHide,
-  SEAL, hdrHtml, conn, onConn, tilt, tiltStart, timeout, needOnline, keepAwake, freshen, errLog, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
+  LOGO, hdrHtml, conn, onConn, tilt, tiltStart, timeout, needOnline, keepAwake, freshen, errLog, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
 })(window);

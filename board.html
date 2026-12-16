@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>하프물범 와플가게 · 전광판</title>
+<title>와플가게 · 전광판</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
@@ -13,19 +13,19 @@
 <meta name="apple-mobile-web-app-title" content="와플 전광판">
 <link rel="manifest" href="manifest-board.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=20">
-<link rel="stylesheet" href="nowa.css?v=20">
-<link rel="stylesheet" href="wf.css?v=20">
+<link rel="stylesheet" href="tossface.css?v=21">
+<link rel="stylesheet" href="nowa.css?v=21">
+<link rel="stylesheet" href="wf.css?v=21">
 </head>
 <body class="board">
 <div id="tv" aria-label="전광판"><p class="empty">불러오는 중…</p></div>
 <script src="config.js"></script>
 <script>window.WF_AUTO_RELOAD = true;</script>
-<script src="wf.js?v=20"></script>
+<script src="wf.js?v=21"></script>
 <script>
 (function(){
 'use strict';
-const {$, esc, Data, derive, beep, qrSvg, pageUrl, conn, onConn, SEAL} = WF;
+const {$, esc, Data, derive, beep, qrSvg, pageUrl, conn, onConn, LOGO} = WF;
 let D = null, qr = '', seenReady = null, seenCall = null, fresh = {}, sound = false;
 qrSvg(pageUrl('visitor.html')).then(s => { qr = s; render(); }).catch(() => {});
 const clock = () => { const d = new Date(), h = d.getHours(); return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -38,11 +38,11 @@ function render(){
   const ready = D.O.ready.slice().sort((a, b) => (a.readyAt || 0) - (b.readyAt || 0));
   const called = D.S.called.slice().sort((a, b) => (a.calledAt || 0) - (b.calledAt || 0));
   const cooking = D.O.cooking.concat(D.O.unpaid).sort((a, b) => a.no - b.no);
-  const top = '<div class="tv-top"><h2><span class="tvlogo">' + SEAL + '</span>' + esc(s.name) + '<span class="tv-ev">' + esc(s.cls) + '</span></h2><div class="tv-side">' +
+  const top = '<div class="tv-top"><h2><span class="tvlogo">' + LOGO + '</span>' + esc(s.name) + '<span class="tv-ev">' + esc(s.cls) + '</span></h2><div class="tv-side">' +
     (Data.mode === 'demo' ? '<span class="pill demo">데모 데이터</span>' : '') + (D.rv && D.rv.length ? '<span class="tv-rv">' + ((WF.MOODS.find(m => m.v === Math.round(D.rv.reduce((t, r) => t + (+r.mood || 0), 0) / D.rv.length)) || {}).e || '') + ' 후기 ' + (D.rv.reduce((t, r) => t + (+r.mood || 0), 0) / D.rv.length).toFixed(1) + ' (' + D.rv.length + ')</span>' : '') + (D.saleOff ? '<span class="tv-sale">⏰ 타임세일 −' + WF.won(D.saleOff) + '</span>' : '') + '<span class="tv-status' + (conn.online ? '' : ' off') + '"><i></i><span id="clk">' + clock() + ' 기준</span></span></div></div>' +
     (s.notice ? '<div class="tv-notice" role="status"><span aria-hidden="true">📢</span><span>' + esc(s.notice) + '</span></div>' : '');
   let body;
-  if (s.status === 'closed') body = '<div class="empty"><img src="seal.svg" alt="" width="180" height="180"><h2 style="font-size:2.4rem">오늘 영업이 끝났어요</h2><p style="font-size:1.3rem">와 주셔서 고마워요!</p></div>';
+  if (s.status === 'closed') body = '<div class="empty"><img src="waffle.svg" alt="" width="180" height="180"><h2 style="font-size:2.4rem">오늘 영업이 끝났어요</h2><p style="font-size:1.3rem">와 주셔서 고마워요!</p></div>';
   else body = '<div class="tvb">' +
     '<section class="tv-card c3"><div class="tv-head"><div class="tv-id"><span class="tile">' + WF.ico('🧇') + '</span><div class="n">나왔어요! 카운터에서 받아 가세요</div></div><span class="chip ok">' + ready.length + '개</span></div>' +
       (ready.length ? '<div class="ready-nums">' + ready.map(o => '<b class="' + (fresh['o' + o.id + ':' + (o.readyAt || 0)] ? 'new' : '') + '">' + o.no + '</b>').join('') + '</div>' : '<p class="tv-sub">다 되면 여기에 주문 번호가 떠요</p>') +

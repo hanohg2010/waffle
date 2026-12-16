@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>하프물범 와플가게 · 운영</title>
+<title>와플가게 · 운영</title>
 <meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 운영자">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=20">
-<link rel="stylesheet" href="nowa.css?v=20">
-<link rel="stylesheet" href="wf.css?v=20">
+<link rel="stylesheet" href="tossface.css?v=21">
+<link rel="stylesheet" href="nowa.css?v=21">
+<link rel="stylesheet" href="wf.css?v=21">
 </head>
 <body class="op">
 <div class="wrap">
@@ -25,7 +25,7 @@
 </div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=20"></script>
+<script src="wf.js?v=21"></script>
 <script>
 (function(){
 'use strict';
@@ -91,7 +91,7 @@ function ordersHtml(){
   const all0 = !D.O.unpaid.length && !D.O.cooking.length && !D.O.ready.length;
   const done = D.O.done.slice(-6).reverse();
   return (lows.length ? '<div class="banner err">⚠️ 재고 ' + lows.map(m => esc(m.name) + ' ' + (+m.stock <= 0 ? '다 떨어짐' : m.stock + '개')).join(' · ') + ' <button class="textbtn" data-act="tab" data-t="menu">메뉴에서 채우기</button></div>' : '') + (cc.length ? '<div class="cookline"><span class="k">지금 만들 것</span>' + cc.map(k => '<span>' + esc(k) + '<b>' + D.cookCount[k] + '</b></span>').join('') + '</div>' : '') +
-    (all0 ? '<div class="empty" style="padding:30px 16px"><img src="seal.svg" alt="" width="80" height="80"><h2>들어온 주문이 없어요</h2><p>키오스크에서 주문이 들어오면 소리로 알려 드려요.</p></div>' : '') +
+    (all0 ? '<div class="empty" style="padding:30px 16px"><img src="waffle.svg" alt="" width="80" height="80"><h2>들어온 주문이 없어요</h2><p>키오스크에서 주문이 들어오면 소리로 알려 드려요.</p></div>' : '') +
     '<div class="kanban">' + col('결제 대기', 'busy', D.O.unpaid, '결제를 기다리는 주문이 없어요') + col('만드는 중', '', D.O.cooking, '만들 주문이 없어요') + col('나왔어요 · 호출 중', 'ok', D.O.ready.slice().sort((a, b) => (a.readyAt || 0) - (b.readyAt || 0)), '호출 중인 주문이 없어요') + '</div>' +
     (done.length ? '<section class="past"><h2>최근 받아 간 주문</h2><ul>' + done.map(o => '<li><span>#' + o.no + ' ' + (o.items || []).map(i => esc(i.name) + '×' + i.qty).join(', ') + '</span><span>' + won(o.total) + '</span></li>').join('') + '</ul></section>' : '');
 }
