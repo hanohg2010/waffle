@@ -1,6 +1,6 @@
 {
-  "name": "슈의 와플가게 줄서기",
-  "short_name": "와플 줄서기",
+  "name": "슈의 와플가게",
+  "short_name": "슈의 와플가게",
   "id": "visitor.html",
   "start_url": "visitor.html",
   "scope": "./",
