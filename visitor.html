@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 줄서기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=29">
-<link rel="stylesheet" href="nowa.css?v=29">
-<link rel="stylesheet" href="wf.css?v=29">
+<link rel="stylesheet" href="tossface.css?v=30">
+<link rel="stylesheet" href="nowa.css?v=30">
+<link rel="stylesheet" href="wf.css?v=30">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -31,13 +31,13 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=29"></script>
-<script src="game.js?v=29"></script>
+<script src="wf.js?v=30"></script>
+<script src="game.js?v=30"></script>
 <script>
 (function(){
 'use strict';
 const {$, $$, esc, won, store, Data, checkName, toast, beep, buzz, flashTitle, NOSHOW_MIN, srvNow, derive, seatAhead,
-  hdrHtml, connPill, connBanner, onConn, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply} = WF;
+  OPEN_TXT, hdrHtml, connPill, connBanner, onConn, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply} = WF;
 const cid = store.get('cid') || ('c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36)); store.set('cid', cid);
 const S = {tab:'home', sheet:null, size:store.get('size', 2), busy:false, sound:store.get('sound', true), prev:{}};
 let D = null, raw = null, lastHtml = '';
@@ -122,11 +122,11 @@ WF.tiltStart();
 /* ---------- 줄서기 화면 ---------- */
 function homeHtml(){
   const seat = activeSeat();
-  const lead = !D.seatOpen ? (D.shop.status === 'closed' ? '오늘 영업이 끝났어요' : '잠시 줄서기를 쉬고 있어요')
+  const lead = D.preOpen ? OPEN_TXT : !D.seatOpen ? (D.shop.status === 'closed' ? '오늘 영업이 끝났어요' : '잠시 줄서기를 쉬고 있어요')
     : seat ? (seat.status === 'called' ? '차례예요! 부스로 와 주세요' : '줄 서 있어요. 차례가 되면 알려 드릴게요')
     : D.S.waiting.length === 0 ? '지금 바로 들어올 수 있어요' : '지금 줄 서면 약 ' + Math.max(1, D.waitMin) + '분 기다려요';
   const hero = '<section class="hero wf-hero">' + FLAKES + '<span class="hero-logo" aria-hidden="true"><img src="chef-face.svg" alt=""></span><h2 class="lead">' + lead + '</h2><div class="hero-stats">' +
-    '<span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div></section>';
+    '<span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div>' + (D.preOpen ? '<p class="preopen"><b>' + D.openIn + '</b>미리 미니게임으로 연습해 두세요 🎮</p>' : '') + '</section>';
   const cta = !D.seatOpen ? '' : seat ? '<button class="btn lg block joincta" data-act="tab" data-v="mine">내 번호표 보기 (#' + seat.no + ')</button>'
     : '<button class="btn lg block joincta" data-act="joinOpen">줄서기</button>';
   const left = hero + cta + '<p class="keepon" style="margin-top:12px">🧇 음식 주문은 부스 앞 키오스크에서 해 주세요</p>' + funHtml(seat);
@@ -198,7 +198,7 @@ function paintSheet(){
   if (s.type === 'join'){
     sheetPut(sheetHead(D.shop.name, '🧇') + '<p class="sub">' + esc(D.shop.cls) + (D.shop.loc ? ' · ' + esc(D.shop.loc) : '') + '</p>' +
       '<div class="livebox"><div><b>' + D.S.waiting.length + '팀</b><span>지금 대기</span></div><div><b>' + (D.waitMin <= 0 ? '바로' : '약 ' + D.waitMin + '분') + '</b><span>새로 줄 서면</span></div><div><b' + (D.nowNo ? '' : ' class="dim"') + '>' + (D.nowNo ? '#' + D.nowNo : '호출 전') + '</b><span>지금 입장</span></div></div>' +
-      '<div class="sheet-foot"><button class="btn lg block" data-act="stepNext"' + (D.seatOpen ? '' : ' disabled') + '>' + (D.seatOpen ? '줄서기' : '지금은 줄서기를 받지 않아요') + '</button></div>', 'join:0');
+      '<div class="sheet-foot"><button class="btn lg block" data-act="stepNext"' + (D.seatOpen ? '' : ' disabled') + '>' + (D.seatOpen ? '줄서기' : D.preOpen ? OPEN_TXT : '지금은 줄서기를 받지 않아요') + '</button></div>', 'join:0');
   } else if (s.type === 'name'){
     sheetPut(backHead + '<div class="stepbar" aria-label="1 / 2 단계"><i class="on fill"></i><i></i></div>' +
       '<h2 class="q">이름을 알려 주세요</h2><p class="sub">차례가 되면 이 이름으로 불러요.</p><form id="nameForm" autocomplete="off"><div class="field"><input id="nm" maxlength="5" placeholder="예: 김노와" value="' + esc(s.name || '') + '" enterkeyhint="next" aria-label="이름"></div><p class="err" id="nmErr"></p>' +
@@ -249,6 +249,7 @@ function setStage(k, x){ stage = Object.assign({k}, x || {}); paintChat(); if (k
 
 /* 대화 속 카드는 그릴 때마다 지금 상황으로 새로 그려요 */
 function liveCard(){
+  if (D.preOpen) return '<div class="ch-card"><b class="ch-k">아직 오픈 전이에요 · ' + D.openIn + '</b><p>' + OPEN_TXT + '. 그때 줄서기가 열려요!</p></div>';
   if (!D.seatOpen) return '<div class="ch-card"><b class="ch-k">' + (D.shop.status === 'closed' ? '오늘 영업 끝 👋' : '잠깐 쉬는 중 💤') + '</b><p>' + (D.shop.status === 'closed' ? '다음에 또 놀러 와요!' : '조금 뒤에 다시 줄서기를 열어요') + '</p></div>';
   return '<div class="ch-card ch-live"><span class="ch-k">지금 와플가게</span><div class="ch-stats"><span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div></div>';
 }
@@ -361,7 +362,7 @@ function greet(){
 /* 대화 동작 */
 async function joinStart(){
   me('줄 설래요');
-  if (!D.seatOpen) return bot('지금은 줄서기를 받지 않아요 😢');
+  if (!D.seatOpen) return bot(D.preOpen ? '아직 오픈 전이에요! ' + OPEN_TXT + ' 🧇' : '지금은 줄서기를 받지 않아요 😢');
   const seat = activeSeat(); if (seat) return bot('이미 줄 서 있어요!', {kind:'seat', ref:seat.id});
   const n = getMe();
   if (n){ setStage('nameConfirm'); bot(n + ' 님 이름으로 줄 설까요?'); }
@@ -445,7 +446,7 @@ function answer(t){
   if (has('결제', '카드', '현금', '계좌', '이체', '돈')) return bot(payTxt());
   if (has('포장', '가져', '테이크')) return bot('포장 돼요! 키오스크에서 "가져갈게요"를 누르면 돼요 🛍️');
   if (has('어디', '위치', '몇 층', '몇층', '교실', '찾아')) return bot(D.shop.loc ? '📍 ' + D.shop.cls + ' · ' + D.shop.loc + '에 있어요!' : D.shop.cls + ' 부스예요! 와플 간판을 찾아 주세요 🧇');
-  if (has('영업', '몇 시', '몇시', '언제까지', '열었', '닫', '마감')) return bot(D.shop.status === 'closed' ? '오늘 영업은 끝났어요. 또 놀러 와요 👋' : D.shop.status === 'paused' ? '잠깐 쉬는 중이에요. 곧 다시 열어요 💤' : '지금 영업 중이에요! 🧇' + (D.orderOpen ? '' : '\n(키오스크 주문은 잠깐 멈췄어요)'));
+  if (has('영업', '몇 시', '몇시', '언제', '열었', '열어', '오픈', '닫', '마감')) return bot(D.preOpen ? '아직 오픈 전이에요. ' + OPEN_TXT + '! (' + D.openIn + ')' : D.shop.status === 'closed' ? '오늘 영업은 끝났어요. 또 놀러 와요 👋' : D.shop.status === 'paused' ? '잠깐 쉬는 중이에요. 곧 다시 열어요 💤' : '지금 영업 중이에요! 🧇' + (D.orderOpen ? '' : '\n(키오스크 주문은 잠깐 멈췄어요)'));
   if (has('몇 분', '몇분', '대기', '얼마나', '오래', '기다', '내 차례', '몇 팀', '몇팀')) return seat ? bot({kind:'seat', ref:seat.id}) : bot({kind:'live'}, D.seatOpen ? '줄 서고 싶으면 "줄 설래"라고 말해 주세요!' : '');
   if (has('줄', '자리', '앉', '예약', '테이블')) return joinStartQuiet();
   if (has('내 주문', '주문 어떻게', '주문했', '와플 언제')){ const os = liveOrders(); return os.length ? bot(...os.map(o => ({kind:'order', ref:o.id}))) : bot('제가 아는 주문이 없어요 🤔\n키오스크 영수증의 QR을 찍으면 여기서 따라갈 수 있어요!'); }
@@ -460,7 +461,7 @@ function answer(t){
   return bot(['음… 그 말은 잘 모르겠어요 🤔', '어려운 말이에요… 🥺'][C.length % 2], '"도움말"이라고 치면 제가 할 수 있는 걸 알려 드려요!');
 }
 async function joinStartQuiet(){
-  if (!D.seatOpen) return bot('지금은 줄서기를 받지 않아요 😢');
+  if (!D.seatOpen) return bot(D.preOpen ? '아직 오픈 전이에요! ' + OPEN_TXT + ' 🧇' : '지금은 줄서기를 받지 않아요 😢');
   const seat = activeSeat(); if (seat) return bot('이미 줄 서 있어요!', {kind:'seat', ref:seat.id});
   const n = getMe();
   if (n){ setStage('nameConfirm'); bot(n + ' 님 이름으로 줄 설까요?'); } else { setStage('name', {after:'join'}); bot('좋아요! 이름을 알려 주세요 ✍️'); }
@@ -524,7 +525,7 @@ async function doJoin(){
   if (S.busy) return;
   const name = S.sheet && S.sheet.name;
   if (!name || checkName(name)){ S.sheet = {type:'name', name:''}; paintSheet(); return; }
-  if (!D.seatOpen){ toast('지금은 줄서기를 받지 않아요'); return; }
+  if (!D.seatOpen){ toast(D.preOpen ? OPEN_TXT : '지금은 줄서기를 받지 않아요'); return; }
   if (activeSeat()){ S.sheet = null; paintSheet(); go('mine'); toast('이미 줄 서 있어요'); return; }
   if (!WF.needOnline()){ toast('인터넷 연결이 끊겼어요. 와이파이·데이터를 확인하고 다시 눌러 주세요'); return; }
   S.busy = true; paintSheet();

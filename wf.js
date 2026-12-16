@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '29';
+const WV = '30';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -48,6 +48,18 @@ const store = {
   del(k){ try { localStorage.removeItem('wf.' + k); } catch(e){} }
 };
 
+/* ---------- 오픈 전 잠금 ---------- */
+// 축제 당일 아침 8시(한국 시간) 전에는 손님 줄서기·키오스크 주문이 막혀요. 운영자 설정에서 끌 수 있어요(리허설용).
+const OPEN_AT = Date.parse('2026-12-28T08:00:00+09:00');
+function untilOpen(){
+  const ms = OPEN_AT - srvNow(); if (ms <= 0) return '';
+  const day = n => new Date(n + 9 * 3600e3).toISOString().slice(0, 10);
+  const dd = Math.round((Date.parse(day(OPEN_AT)) - Date.parse(day(srvNow()))) / 864e5);
+  if (dd >= 1) return 'D-' + dd;
+  const m = Math.ceil(ms / 60000); return m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분 뒤' : m + '분 뒤';
+}
+const OPEN_TXT = '12월 28일 아침 8시에 열려요';
+
 /* ---------- 기본값 ---------- */
 const SHOP_DEFAULT = {
   name:'슈의 와플가게', cls:'1학년 5반', loc:'',
@@ -61,7 +73,8 @@ const SHOP_DEFAULT = {
   cookMin:3, cookSlots:2,   // 와플 한 판 굽는 시간(분), 한 번에 굽는 판 수 → 예상 시간 계산
   saleOn:false, sale:500,   // 타임세일: 메뉴마다 깎아 주는 금액(원)
   voice:true,               // 전광판 음성 호출
-  reward:'토핑 하나 무료'     // 게임 1등 쿠폰 내용
+  reward:'토핑 하나 무료',    // 게임 1등 쿠폰 내용
+  gate:true                 // 오픈 전 잠금 (12/28 8시 전엔 손님 쪽 막기)
 };
 const MENU_DEFAULT = [
   {name:'플레인 와플', emoji:'🧇', price:2000, cat:'와플', desc:'버터와 시럽', sort:1, opts:[{n:'생크림 추가', p:500}, {n:'시럽 많이', p:0}]},
@@ -110,12 +123,14 @@ function derive(shop, menu, seats, orders){
     if (!units(o)) return 1;
     return Math.max(1, Math.round(Math.ceil(u / slots) * cookMin));
   };
+  const preOpen = shop.gate !== false && srvNow() < OPEN_AT;
   const etaNew = n => Math.max(1, Math.round(Math.ceil((O.unpaid.concat(O.cooking).reduce((s, x) => s + units(x), 0) + (n || 1)) / slots) * cookMin));
   return {
     shop, menu:M, eta, etaNew, saleOff,
     S, O, tables, avg, waitFor, waitMin:waitFor(S.waiting.length), nowNo:lastCalled ? lastCalled.no : null, sales, cookCount,
-    seatOpen:shop.status === 'open' && shop.seatOpen !== false,
-    orderOpen:shop.status === 'open' && shop.orderOpen !== false
+    preOpen, openIn:preOpen ? untilOpen() : '',
+    seatOpen:!preOpen && shop.status === 'open' && shop.seatOpen !== false,
+    orderOpen:!preOpen && shop.status === 'open' && shop.orderOpen !== false
   };
 }
 function seatAhead(d, t){ return d.S.waiting.findIndex(x => x.id === t.id); }
@@ -237,7 +252,7 @@ const who = () => { if (!PAGE) return ''; const n = store.get('who', ''); return
   Data.watch = (cb, err) => w0(s => { LAST = s; cb(s); }, err);
   let SNAP = null; const find = (k, id) => { const L = SNAP || LAST; return L && (L[k] || []).find(x => x.id === id); };
   const SEAT_W = {called:'호출했어요', done:'입장 처리', noshow:'미입장 처리', cancelled:'줄서기 취소', waiting:'다시 대기로'};
-  const SHOP_W = {status:'가게 상태', seatOpen:'줄서기 받기', orderOpen:'주문 받기', notice:'공지', saleOn:'타임세일', sale:'세일 금액', voice:'음성 호출', name:'가게 이름', cls:'반', loc:'위치', tables:'테이블 수', avgMin:'평균 이용 시간', cookMin:'굽는 시간', cookSlots:'굽는 판 수', payCash:'현금 결제', payBank:'계좌이체', bank:'계좌', payFirst:'먼저 결제', reward:'쿠폰 내용'};
+  const SHOP_W = {status:'가게 상태', seatOpen:'줄서기 받기', orderOpen:'주문 받기', notice:'공지', saleOn:'타임세일', sale:'세일 금액', voice:'음성 호출', name:'가게 이름', cls:'반', loc:'위치', tables:'테이블 수', avgMin:'평균 이용 시간', cookMin:'굽는 시간', cookSlots:'굽는 판 수', payCash:'현금 결제', payBank:'계좌이체', bank:'계좌', payFirst:'먼저 결제', reward:'쿠폰 내용', gate:'오픈 전 잠금'};
   const onoff = v => v === true ? '켬' : v === false ? '끔' : v === 'open' ? '영업 중' : v === 'paused' ? '잠시 멈춤' : v === 'closed' ? '마감' : (v === '' ? '비움' : String(v).slice(0, 20));
   const log = what => { const by = who(); if (!by) return; Data.addLog({by, what:String(what).slice(0, 80), page:PAGE}).catch(() => {}); };
   const wrap = (name, fn) => { const f = Data[name].bind(Data); Data[name] = async function(...a){ const before = LAST; const r = await f(...a); try { SNAP = before; fn(...a); } catch (e) {} finally { SNAP = null; } return r; }; };
@@ -375,6 +390,7 @@ function fail(msg){ conn.fatal = msg; connCb(); }
 function boot(onData){
   return Data.init().then(() => {
     syncClock(); watchConn();
+    { const ms = OPEN_AT - Date.now(); if (ms > 0 && ms < 2e9) setTimeout(() => location.reload(), ms + 2000 + Math.random() * 8000); }
     let first = true;
     const wrapped = v => { onData(v); if (first){ first = false; if (splashEl) splashHide(); else enterOnce(); } };
     return Data.watch(wrapped, e => { splashHide(true); fail(e && /permission/i.test(String(e.code || e.message)) ? '데이터베이스 규칙에 waffle 항목이 아직 없어요. 운영진이 Firebase 규칙을 업데이트해야 해요.' : '서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'); });
@@ -531,5 +547,6 @@ const optLabel = it => it.opts && it.opts.length ? ' (' + it.opts.join(', ') + '
 function kings(scores){ return [['catch','🧇 와플 받기'],['stack','🥞 와플 쌓기'],['jump','🏃 와플 점프']].map(([k, n]) => { const b = (scores || {})[k] || {}; const l = Object.keys(b).map(id => Object.assign({id}, b[id])).sort((a, c) => c.score - a.score || (a.at || 0) - (c.at || 0)); return l[0] ? {game:k, label:n, top:l[0]} : null; }).filter(Boolean); }
 g.WF = {who, whoChip, whoAsk, setPage, logHtml, MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
   derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail, splashShow, splashHide,
+  OPEN_AT, OPEN_TXT,
   LOGO, hdrHtml, conn, onConn, tilt, tiltStart, timeout, needOnline, keepAwake, freshen, errLog, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
 })(window);
