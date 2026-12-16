@@ -8,14 +8,14 @@
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-staff.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-staff-180.png?v=35">
+<link rel="apple-touch-icon" href="icon-staff-180.png?v=36">
 <link rel="manifest" href="manifest-staff.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 운영자">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=35">
-<link rel="stylesheet" href="nowa.css?v=35">
-<link rel="stylesheet" href="wf.css?v=35">
+<link rel="stylesheet" href="tossface.css?v=36">
+<link rel="stylesheet" href="nowa.css?v=36">
+<link rel="stylesheet" href="wf.css?v=36">
 </head>
 <body class="op">
 <div class="wrap">
@@ -25,7 +25,7 @@
 </div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=35"></script>
+<script src="wf.js?v=36"></script>
 <script>
 (function(){
 'use strict';
@@ -35,6 +35,7 @@ WF.setPage('운영자');
 let askedWho = false;
 document.addEventListener('wf:who', () => render());
 const byl = x => x && x.by ? '<span class="byline">✍️ ' + esc(x.by) + (x.byAt ? ' · ' + hm(x.byAt) : '') + '</span>' : '';
+let layBusy = false;
 let D = null, raw = null, tab = store.get('tab', 'orders'), authed = false, seen = null, autoBusy = {}, sheet = null, setupDone = false, resetAsk = false, tick = 0;
 
 /* ---------- 로그인 ---------- */
@@ -180,6 +181,9 @@ function settingsHtml(){
       setRow('노쇼 자동 처리', '호출하고 ' + NOSHOW_MIN + '분 안에 안 오면 (운영 화면이 열려 있을 때)', '') + '</div>' +
     '<p class="st-h">와플 굽기 · 예상 시간</p><div class="st-card">' + setRow('와플 한 판 굽는 시간(분)', '손님 폰과 키오스크에 "약 N분 뒤" 로 보여요', inline('cookMin', +s.cookMin || 3, '', 'savecook', 'number', 2)) + setRow('한 번에 굽는 판 수', '와플 기계 수', inline('cookSlots', +s.cookSlots || 2, '', 'savecook', 'number', 2)) + '</div>' +
     '<p class="st-h">타임세일</p><div class="st-card">' + setRow('⏰ 타임세일 켜기', '키오스크 모든 메뉴 가격이 바로 내려가요', sw('shopsw', !!s.saleOn, '타임세일', ' data-k="saleOn"')) + setRow('메뉴마다 깎아 주는 금액(원)', '', inline('sale', +s.sale || 500, '', 'savesale', 'number', 5)) + '</div>' +
+    '<p class="st-h">반 안 배치도</p><div class="st-card"><p class="st-note" style="margin:4px 4px 10px">🔥 굽는 곳 · 🧇 받는 곳 · 📱 키오스크를 손가락으로 끌어서 실제 자리로 옮기세요. 손님 앱·키오스크·전광판에 바로 보여요.</p><div class="lay-edit">' + WF.layoutSvg(s, '', true) + '</div>' +
+      setRow('책상 수', '먹는 자리에 놓는 책상', inline('desks', WF.layoutOf(s).desks, '', 'savedesks', 'number', 2)) +
+      '<div class="st-row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="laySwap">🚪 들어오는 문 바꾸기 (지금: ' + (WF.layoutOf(s).inDoor === 'L' ? '왼쪽' : '오른쪽') + ')</button><button class="btn ghost" data-act="layReset">처음 배치로</button></div></div>' +
     '<p class="st-h">전광판</p><div class="st-card">' + setRow('🔊 음성 호출', '와플이 나오면 "12번 손님, 와플 나왔어요" 라고 말해요', sw('shopsw', s.voice !== false, '음성 호출', ' data-k="voice"')) + '</div>' +
     '<p class="st-h">가게 정보</p><div class="st-card">' + setRow('이름', '', inline('nm', s.name, '', 'saveinfo', '', 20)) + setRow('반', '', inline('cls', s.cls, '', 'saveinfo', '', 12)) + setRow('위치', '', inline('loc', s.loc, '예: 본관 2층 1-5반', 'saveinfo', '', 20)) + '</div>' +
     '</div><div>' +
@@ -202,12 +206,14 @@ function render(){
   authed = isAuthed(); paintHeader(); paintBanner();
   if (!D) return;
   if (!authed){ if (!$('#login') && !$('#firstpin') || (raw.pin && $('#firstpin'))){ $('#view').innerHTML = loginHtml(); setTimeout(() => { const p = $('#pin'); if (p) p.focus(); }, 50); } return; }
+  if (layBusy) return;
   const ae = document.activeElement, keepId = ae && ae.tagName === 'INPUT' && ae.id && !ae.closest('#sheet') ? ae.id : null, keepVal = keepId ? ae.value : null;
   if (!askedWho && !WF.who() && !sheet){ askedWho = true; WF.whoAsk(); }
   const y = window.scrollY;
   $('#view').innerHTML = tabsHtml() + (tab === 'orders' ? ordersHtml() : tab === 'seats' ? seatsHtml() : tab === 'menu' ? menuHtml() : settingsHtml());
   if (keepId && $('#' + keepId)){ const el = $('#' + keepId); el.value = keepVal; el.focus(); }
   window.scrollTo(0, y);
+  if (tab === 'settings'){ const sv = $('.lay-edit svg'); if (sv){ sv.addEventListener('pointerdown', () => { layBusy = true; }, true); WF.layoutDrag(sv, (k, p) => { layBusy = false; const L = WF.layoutOf(D.shop); L[k] = p; act(() => Data.setShop({layout:L}), '자리를 옮겼어요'); }); ['pointerup', 'pointercancel'].forEach(ev => sv.addEventListener(ev, () => setTimeout(() => { if (layBusy){ layBusy = false; render(); } }, 50))); } }
   if (tab === 'settings') qrSvg(pageUrl('visitor.html')).then(s => { if ($('#qr')) $('#qr').innerHTML = s; }).catch(() => {});
 }
 function watchNew(){
@@ -286,6 +292,9 @@ document.addEventListener('click', e => {
   if (a === 'soldout'){ const m = D.menu.find(x => x.id === id); if (m) act(() => Data.saveMenu(id, {soldOut:!m.soldOut}), m.soldOut ? '다시 팔아요' : '품절로 바꿨어요'); }
   if (a === 'seed') act(() => Data.seedMenu(MENU_DEFAULT), '기본 메뉴를 넣었어요. 가격을 꼭 확인해 주세요');
   if (a === 'status') act(() => Data.setShop({status:b.dataset.v}), '바꿨어요');
+  if (a === 'laySwap'){ const L = WF.layoutOf(D.shop); L.inDoor = L.inDoor === 'L' ? 'R' : 'L'; act(() => Data.setShop({layout:L}), '문을 바꿨어요'); return; }
+  if (a === 'layReset'){ act(() => Data.setShop({layout:Object.assign({}, WF.LAYOUT_DEFAULT, {desks:WF.layoutOf(D.shop).desks})}), '처음 배치로 돌렸어요'); return; }
+  if (a === 'savedesks'){ const v = Math.round(+($('#desks') || {}).value); if (!(v >= 0 && v <= 40)){ toast('0~40 사이로 적어 주세요'); return; } const L = WF.layoutOf(D.shop); L.desks = v; act(() => Data.setShop({layout:L}), '저장했어요'); return; }
   if (a === 'shopsw'){ const p = {}, k = b.dataset.k; p[k] = !(b.getAttribute('aria-checked') === 'true'); if (k === 'payBank' && p[k] && !D.shop.bank){ toast('먼저 계좌를 적고 저장해 주세요'); return; } act(() => Data.setShop(p), '저장했어요'); }
   if (a === 'savenotice') act(() => Data.setShop({notice:$('#notice').value.trim().slice(0, 60)}), '공지를 저장했어요');
   if (a === 'savebank') act(() => Data.setShop({bank:$('#bank').value.trim().slice(0, 40)}), '계좌를 저장했어요');

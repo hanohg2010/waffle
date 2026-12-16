@@ -8,20 +8,20 @@
 <meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-board.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-board-180.png?v=35">
+<link rel="apple-touch-icon" href="icon-board-180.png?v=36">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 전광판">
 <link rel="manifest" href="manifest-board.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=35">
-<link rel="stylesheet" href="nowa.css?v=35">
-<link rel="stylesheet" href="wf.css?v=35">
+<link rel="stylesheet" href="tossface.css?v=36">
+<link rel="stylesheet" href="nowa.css?v=36">
+<link rel="stylesheet" href="wf.css?v=36">
 </head>
 <body class="board">
 <div id="tv" aria-label="전광판"><p class="empty">불러오는 중…</p></div>
 <script src="config.js"></script>
 <script>window.WF_AUTO_RELOAD = true;</script>
-<script src="wf.js?v=35"></script>
+<script src="wf.js?v=36"></script>
 <script>
 (function(){
 'use strict';
@@ -46,7 +46,7 @@ function render(){
   else body = '<div class="tvb">' +
     '<section class="tv-card c3"><div class="tv-head"><div class="tv-id"><span class="tile">' + WF.ico('🧇') + '</span><div class="n">나왔어요! 카운터에서 받아 가세요</div></div><span class="chip ok">' + ready.length + '개</span></div>' +
       (ready.length ? '<div class="ready-nums">' + ready.map(o => '<b class="' + (fresh['o' + o.id + ':' + (o.readyAt || 0)] ? 'new' : '') + '">' + o.no + '</b>').join('') + '</div>' : '<p class="tv-sub">다 되면 여기에 주문 번호가 떠요</p>') +
-      (cooking.length ? '<p class="tv-sub" style="margin-top:6px">만드는 중</p><div class="cook-nums">' + cooking.map(o => '<span>' + o.no + (o.status === 'cooking' ? ' <small>약 ' + D.eta(o) + '분</small>' : '') + '</span>').join('') + '</div>' : '') + '</section>' +
+      (cooking.length ? '<p class="tv-sub" style="margin-top:6px">만드는 중</p><div class="cook-nums">' + cooking.map(o => '<span>' + o.no + (o.status === 'cooking' ? ' <small>약 ' + D.eta(o) + '분</small>' : '') + '</span>').join('') + '</div>' : '') + '<div class="tv-map"><p>🧇 받는 곳은 여기</p>' + WF.layoutSvg(D.shop, 'counter') + '</div></section>' +
     '<section class="tv-card c6"><div class="tv-head"><div class="tv-id"><span class="tile">' + WF.ico('🪑') + '</span><div class="n">자리 호출</div></div><span class="chip ' + (D.seatOpen ? 'ok' : 'off') + '">' + (D.seatOpen ? '줄서기 받는 중' : '줄서기 쉬는 중') + '</span></div>' +
       (called.length ? '<div class="seat-nums">' + called.map(t => '<b>#' + t.no + '<small>' + esc(t.name) + '</small></b>').join('') + '</div>' : '<p class="tv-sub">호출된 팀이 없어요</p>') +
       '<div class="tv-wait"><div><b>' + D.S.waiting.length + '팀</b><span>기다리는 중</span></div><div><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b><span>새로 줄 서면</span></div></div>' +

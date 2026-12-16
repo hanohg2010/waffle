@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '35';
+const WV = '36';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -256,8 +256,8 @@ const who = () => { if (!PAGE) return ''; const n = store.get('who', ''); return
   Data.watch = (cb, err) => w0(s => { LAST = s; cb(s); }, err);
   let SNAP = null; const find = (k, id) => { const L = SNAP || LAST; return L && (L[k] || []).find(x => x.id === id); };
   const SEAT_W = {called:'호출했어요', done:'입장 처리', noshow:'미입장 처리', cancelled:'줄서기 취소', waiting:'다시 대기로'};
-  const SHOP_W = {status:'가게 상태', seatOpen:'줄서기 받기', orderOpen:'주문 받기', notice:'공지', saleOn:'타임세일', sale:'세일 금액', voice:'음성 호출', name:'가게 이름', cls:'반', loc:'위치', tables:'테이블 수', avgMin:'평균 이용 시간', cookMin:'굽는 시간', cookSlots:'굽는 판 수', payCash:'현금 결제', payBank:'계좌이체', bank:'계좌', payFirst:'먼저 결제', reward:'쿠폰 내용', gate:'오픈 전 잠금'};
-  const onoff = v => v === true ? '켬' : v === false ? '끔' : v === 'open' ? '영업 중' : v === 'paused' ? '잠시 멈춤' : v === 'closed' ? '마감' : (v === '' ? '비움' : String(v).slice(0, 20));
+  const SHOP_W = {status:'가게 상태', seatOpen:'줄서기 받기', orderOpen:'주문 받기', notice:'공지', saleOn:'타임세일', sale:'세일 금액', voice:'음성 호출', name:'가게 이름', cls:'반', loc:'위치', tables:'테이블 수', avgMin:'평균 이용 시간', cookMin:'굽는 시간', cookSlots:'굽는 판 수', payCash:'현금 결제', payBank:'계좌이체', bank:'계좌', payFirst:'먼저 결제', reward:'쿠폰 내용', gate:'오픈 전 잠금', layout:'배치도'};
+  const onoff = v => (v && typeof v === 'object') ? '바뀜' : v === true ? '켬' : v === false ? '끔' : v === 'open' ? '영업 중' : v === 'paused' ? '잠시 멈춤' : v === 'closed' ? '마감' : (v === '' ? '비움' : String(v).slice(0, 20));
   const log = what => { const by = who(); if (!by) return; Data.addLog({by, what:String(what).slice(0, 80), page:PAGE}).catch(() => {}); };
   const wrap = (name, fn) => { const f = Data[name].bind(Data); Data[name] = async function(...a){ const before = LAST; const r = await f(...a); try { SNAP = before; fn(...a); } catch (e) {} finally { SNAP = null; } return r; }; };
   const stamp = (name, i) => { const f = Data[name].bind(Data); Data[name] = function(...a){ const by = who(); if (by && a[i] && typeof a[i] === 'object' && !a[i].auto) a[i] = Object.assign({}, a[i], {by, byAt:Data.ts()}); return f(...a); }; };
@@ -403,6 +403,57 @@ function boot(onData){
 }
 
 
+
+
+/* ---------- 반 안 배치도 ---------- */
+// 가로로 긴 교실: 아랫벽 양 끝에 문 2개, 오른쪽 벽에 칠판, 책상 20개. 운영자 설정에서 끌어서 옮길 수 있어요.
+const LAYOUT_DEFAULT = {cook:[835, 125], counter:[835, 315], kiosk:[690, 470], inDoor:'R', desks:20};
+const LAY_ITEMS = {cook:{e:'🔥', t:'굽는 곳', c:'#FFE1CF'}, counter:{e:'🧇', t:'받는 곳', c:'#FFF0B8'}, kiosk:{e:'📱', t:'키오스크', c:'#D6F3E6'}};
+const LAY_X = [125, 875], LAY_Y = [85, 495];
+function layoutOf(shop){
+  const L = Object.assign({}, LAYOUT_DEFAULT, (shop && typeof shop.layout === 'object' && shop.layout) || {});
+  ['cook', 'counter', 'kiosk'].forEach(k => { const p = L[k]; if (!Array.isArray(p) || p.length !== 2 || !isFinite(p[0]) || !isFinite(p[1])) L[k] = LAYOUT_DEFAULT[k].slice(); else L[k] = [Math.max(LAY_X[0], Math.min(LAY_X[1], Math.round(+p[0]))), Math.max(LAY_Y[0], Math.min(LAY_Y[1], Math.round(+p[1])))]; });
+  L.desks = Math.max(0, Math.min(40, Math.round(+L.desks) || 0)); if (L.inDoor !== 'L') L.inDoor = 'R';
+  return L;
+}
+// hi: 'counter' | 'kiosk' | 'cook' | 'seat' | 'in' — 강조할 곳. edit: 운영자 편집(끌기)
+function layoutSvg(shop, hi, edit){
+  const L = layoutOf(shop), W = 1000, H = 640, F = 'font-family="inherit"';
+  const doorL = [60, 210], doorR = [730, 880];
+  let g = '<rect x="20" y="20" width="960" height="540" rx="18" fill="#FFFDF7" stroke="#5B3A29" stroke-width="10"/>';
+  [[doorL, L.inDoor === 'L'], [doorR, L.inDoor === 'R']].forEach(([d, isIn]) => {
+    const w = d[1] - d[0], cx = (d[0] + d[1]) / 2;
+    g += '<rect x="' + d[0] + '" y="548" width="' + w + '" height="24" fill="#FFFDF7"/>' +
+      '<path d="M' + d[0] + ' 560 A' + w + ' ' + w + ' 0 0 1 ' + d[1] + ' ' + (560 - w) + '" fill="none" stroke="#D3C2B0" stroke-width="3" stroke-dasharray="9 8"/>' +
+      '<g class="lay-door' + (isIn && hi === 'in' ? ' hi' : '') + '"><rect x="' + (cx - 100) + '" y="580" width="200" height="50" rx="25" fill="' + (isIn ? (hi === 'in' ? '#D84A1C' : '#3FB585') : '#E9DFD3') + '"/><text x="' + cx + '" y="614" text-anchor="middle" font-size="27" font-weight="800" fill="' + (isIn ? '#fff' : '#6B5444') + '" ' + F + '>' + (isIn ? '들어오는 문 ↑' : '나가는 문 ↓') + '</text></g>';
+  });
+  g += '<rect x="956" y="100" width="18" height="380" rx="6" fill="#2F6B4F"/><text x="932" y="290" text-anchor="middle" font-size="26" font-weight="800" fill="#2F6B4F" transform="rotate(90 932 290)" ' + F + '>칠판</text>';
+  const n = L.desks, cols = n > 24 ? 6 : n > 12 ? 5 : 4, rows = Math.ceil(n / cols), x0 = 60, x1 = 580, y0 = 50, y1 = 440;
+  const cw = (x1 - x0) / cols, rh = rows ? Math.min(96, (y1 - y0) / rows) : 0, dw = Math.min(82, cw - 18), dh = Math.min(56, rh - 22);
+  let d = '';
+  for (let i = 0; i < n; i++){ const c = i % cols, r = Math.floor(i / cols); d += '<rect x="' + (x0 + c * cw + (cw - dw) / 2).toFixed(1) + '" y="' + (y0 + r * rh + (rh - dh) / 2).toFixed(1) + '" width="' + dw.toFixed(1) + '" height="' + dh.toFixed(1) + '" rx="9" fill="' + (hi === 'seat' ? '#FFD9C2' : '#F1E6D8') + '" stroke="#B89B80" stroke-width="3"/>'; }
+  g += '<g class="lay-desks">' + d + '</g>';
+  if (n) g += '<text x="' + ((x0 + x1) / 2) + '" y="' + Math.min(530, y0 + rows * rh + 44).toFixed(0) + '" text-anchor="middle" font-size="30" font-weight="800" fill="#8A6B52" ' + F + '>🍽️ 먹는 자리</text>';
+  Object.keys(LAY_ITEMS).forEach(k => {
+    const it = LAY_ITEMS[k], p = L[k], on = hi === k;
+    g += '<g class="lay-it' + (on ? ' hi' : '') + (edit ? ' drag' : '') + '" data-k="' + k + '" transform="translate(' + p[0] + ' ' + p[1] + ')">' +
+      (on ? '<circle r="125" fill="#FF7A45" opacity=".2" class="lay-pulse"/>' : '') +
+      '<rect x="-108" y="-56" width="216" height="112" rx="24" fill="' + it.c + '" stroke="' + (on ? '#D84A1C' : '#5B3A29') + '" stroke-width="' + (on ? 8 : 4.5) + '"/>' +
+      '<text y="-4" text-anchor="middle" font-size="40" ' + F + '>' + it.e + '</text><text y="38" text-anchor="middle" font-size="32" font-weight="800" fill="#4A2E1E" ' + F + '>' + it.t + '</text>' +
+      (on && !edit ? '<g transform="translate(0 ' + (p[1] < 150 ? 96 : -88) + ')"><rect x="-90" y="-26" width="180" height="48" rx="24" fill="#D84A1C"/><text y="9" text-anchor="middle" font-size="27" font-weight="800" fill="#fff" ' + F + '>여기예요!</text></g>' : '') + '</g>';
+  });
+  return '<svg class="laysvg' + (edit ? ' edit' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="반 안 배치도: 아래쪽 양 끝에 문, 오른쪽에 칠판, 굽는 곳·받는 곳·키오스크 위치">' + g + '</svg>';
+}
+// 운영자 편집: 끌어서 옮기면 onMove(k, [x, y]) 가 불려요
+function layoutDrag(svg, onMove){
+  if (!svg || svg._lay) return; svg._lay = true;
+  let cur = null;
+  const pt = e => { const r = svg.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1000), Math.round((e.clientY - r.top) / r.height * 640)]; };
+  svg.addEventListener('pointerdown', e => { const g = e.target.closest('.lay-it'); if (!g) return; e.preventDefault(); cur = {g, k:g.dataset.k}; try { svg.setPointerCapture(e.pointerId); } catch(_){} g.classList.add('moving'); });
+  svg.addEventListener('pointermove', e => { if (!cur) return; const [x, y] = pt(e); cur.p = [Math.max(LAY_X[0], Math.min(LAY_X[1], x)), Math.max(LAY_Y[0], Math.min(LAY_Y[1], y))]; cur.g.setAttribute('transform', 'translate(' + cur.p[0] + ' ' + cur.p[1] + ')'); });
+  const end = () => { if (!cur) return; cur.g.classList.remove('moving'); if (cur.p) onMove(cur.k, cur.p); cur = null; };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+}
 
 /* ---------- 머리글 높이 → 아래 고정 탭이 머리글 밑에 딱 붙게 ---------- */
 (function(){
@@ -561,6 +612,6 @@ const optLabel = it => it.opts && it.opts.length ? ' (' + it.opts.join(', ') + '
 function kings(scores){ return [['catch','🧇 와플 받기'],['stack','🥞 와플 쌓기'],['jump','🏃 와플 점프']].map(([k, n]) => { const b = (scores || {})[k] || {}; const l = Object.keys(b).map(id => Object.assign({id}, b[id])).sort((a, c) => c.score - a.score || (a.at || 0) - (c.at || 0)); return l[0] ? {game:k, label:n, top:l[0]} : null; }).filter(Boolean); }
 g.WF = {who, whoChip, whoAsk, setPage, logHtml, MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
   derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail, splashShow, splashHide,
-  OPEN_AT, OPEN_TXT,
+  OPEN_AT, OPEN_TXT, LAYOUT_DEFAULT, layoutOf, layoutSvg, layoutDrag,
   LOGO, hdrHtml, conn, onConn, tilt, tiltStart, timeout, needOnline, keepAwake, freshen, errLog, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};
 })(window);

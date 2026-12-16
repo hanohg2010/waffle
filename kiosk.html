@@ -8,21 +8,21 @@
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-kiosk.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-kiosk-180.png?v=35">
+<link rel="apple-touch-icon" href="icon-kiosk-180.png?v=36">
 <link rel="manifest" href="manifest-kiosk.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 키오스크">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=35">
-<link rel="stylesheet" href="nowa.css?v=35">
-<link rel="stylesheet" href="wf.css?v=35">
-<link rel="stylesheet" href="kiosk.css?v=35">
+<link rel="stylesheet" href="tossface.css?v=36">
+<link rel="stylesheet" href="nowa.css?v=36">
+<link rel="stylesheet" href="wf.css?v=36">
+<link rel="stylesheet" href="kiosk.css?v=36">
 </head>
 <body class="kiosk">
 <div class="k-app" id="app"><div class="k-full"><div class="skel big" style="width:60%"></div></div></div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=35"></script>
+<script src="wf.js?v=36"></script>
 <script>
 /* 키오스크: 패스트푸드·카페 키오스크에서 많이 쓰는 흐름을 따랐어요.
    ① 첫 화면(먹고 가기 / 가져가기) → ② 메뉴 고르기(분류 + 큰 그림 버튼, 누르면 수량 창) → ③ 주문 확인 → ④ 결제 방법 → ⑤ 주문 번호
@@ -120,7 +120,7 @@ function doneView(){
   return header() + stepbar() + '<div class="k-full"><div class="k-receipt"><div class="kr-top">' + CHECK + '<p class="kr-msg">주문이 들어갔어요!</p><p class="kr-lbl">주문 번호</p><p class="done-no">#' + o.no + '</p><p class="kr-where">' + (o.where === 'togo' ? '🛍️ 가져가기' : '🍽️ 여기서 먹기') + '</p></div>' +
     '<div class="kr-eta">⏱ ' + (eta() ? '약 <b>' + eta() + '분</b> 뒤에 나와요' : '곧 나와요') + '</div><div class="kr-cut"></div><ul class="kr-items">' + o.items.map(i => '<li><span>' + esc(i.name) + esc(optLabel(i)) + ' × ' + i.qty + '</span><span>' + won(i.price * i.qty) + '</span></li>').join('') + '<li class="kr-sum"><span>합계</span><span>' + won(o.total) + '</span></li></ul>' +
     '<div class="paybox">' + pay + '</div></div>' +
-    '<div class="k-done-side"><div class="qrcard"><div id="qr" style="aspect-ratio:1"></div><p>📱 찍으면 다 됐을 때<br>폰이 울려요</p></div><div class="kr-next"><p><b>전광판에 #' + o.no + '이 뜨면</b><br>카운터에서 받아 가세요.</p><button class="btn lg" data-act="home">처음으로 <span id="cd"></span></button></div></div></div>';
+    '<div class="k-done-side"><div class="qrcard"><div id="qr" style="aspect-ratio:1"></div><p>📱 찍으면 다 됐을 때<br>폰이 울려요</p></div><div class="kr-next"><p><b>전광판에 #' + o.no + '이 뜨면</b><br>카운터에서 받아 가세요.</p><div class="k-map"><p><b>🧇 받는 곳</b>은 여기예요</p>' + WF.layoutSvg(D.shop, 'counter') + '</div><button class="btn lg" data-act="home">처음으로 <span id="cd"></span></button></div></div></div>';
 }
 
 /* ---------- 메뉴 상세 (수량 고르기) ---------- */

@@ -8,14 +8,14 @@
 <meta name="theme-color" content="#FFF1D2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-queue.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-queue-180.png?v=35">
+<link rel="apple-touch-icon" href="icon-queue-180.png?v=36">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="슈의 와플가게">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=35">
-<link rel="stylesheet" href="nowa.css?v=35">
-<link rel="stylesheet" href="wf.css?v=35">
+<link rel="stylesheet" href="tossface.css?v=36">
+<link rel="stylesheet" href="nowa.css?v=36">
+<link rel="stylesheet" href="wf.css?v=36">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -31,8 +31,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=35"></script>
-<script src="game.js?v=35"></script>
+<script src="wf.js?v=36"></script>
+<script src="game.js?v=36"></script>
 <script>
 (function(){
 'use strict';
@@ -106,6 +106,13 @@ function paintNav(){
 
 /* ---------- 눈송이 · 기다리는 동안 ---------- */
 const FLAKES = '<div class="flakes" aria-hidden="true">' + Array.from({length:14}, () => '<i style="left:' + Math.round(Math.random() * 100) + '%;--w:' + Math.round(Math.random() * 40 - 20) + 'px;animation-duration:' + (5 + Math.random() * 6).toFixed(1) + 's;animation-delay:-' + (Math.random() * 8).toFixed(1) + 's;opacity:' + (0.4 + Math.random() * 0.5).toFixed(2) + ';width:' + (3 + Math.round(Math.random() * 4)) + 'px;height:auto;aspect-ratio:1"></i>').join('') + '</div>';
+/* 배치도: 지금 상황에 맞는 곳을 강조해요 */
+function layHi(){ const seat = activeSeat(); if (liveOrders().some(o => o.status === 'ready')) return 'counter'; if (seat && seat.status === 'called') return 'in'; return 'kiosk'; }
+function layCard(){
+  const hi = layHi();
+  const msg = hi === 'counter' ? '와플이 나왔어요! <b>받는 곳</b>으로 와 주세요' : hi === 'in' ? '<b>들어오는 문</b>으로 들어와 주세요' : '들어와서 <b>키오스크</b>에서 주문하고, 다 되면 <b>받는 곳</b>에서 받아 가요';
+  return '<section class="laycard"><div class="lay-h"><b>🗺️ 부스 안 배치도</b><span>' + esc(D.shop.cls) + '</span></div><p class="lay-msg">' + msg + '</p>' + WF.layoutSvg(D.shop, hi) + '</section>';
+}
 function funHtml(seat, mine){
   if (mine && !seat && !liveOrders().length) return '';
   const cp = raw.coupons && raw.coupons[cid];
@@ -129,7 +136,7 @@ function homeHtml(){
     '<span><b>' + D.S.waiting.length + '팀</b>기다리는 중</span><span><b>' + (D.waitMin <= 0 ? '바로' : D.waitMin + '분') + '</b>예상 대기</span><span><b>' + (D.nowNo ? '#' + D.nowNo : '–') + '</b>지금 입장</span></div>' + (D.preOpen ? '<p class="preopen"><b class="cd">' + D.openIn + '</b>미리 미니게임으로 연습해 두세요 🎮</p>' : '') + '</section>';
   const cta = !D.seatOpen ? '' : seat ? '<button class="btn lg block joincta" data-act="tab" data-v="mine">내 번호표 보기 (#' + seat.no + ')</button>'
     : '<button class="btn lg block joincta" data-act="joinOpen">줄서기</button>';
-  const left = hero + cta + '<p class="keepon" style="margin-top:12px">🧇 음식 주문은 부스 앞 키오스크에서 해 주세요</p>' + funHtml(seat);
+  const left = hero + cta + '<p class="keepon" style="margin-top:12px">🧇 음식 주문은 부스 앞 키오스크에서 해 주세요</p>' + funHtml(seat) + layCard();
   const menu = D.menu.length ? '<div class="menu-h"><b><img src="waffle.svg" alt="">오늘의 메뉴</b><span>' + D.menu.filter(m => !m.out).length + '가지 판매 중</span></div><div class="bgrid">' + D.menu.map((m, i) =>
     '<div class="bcard c' + colorOf(m, i) + (m.out ? ' off' : '') + '"><span class="bc-top"><span class="bc-st ' + (m.out ? 'off' : 'ok') + '">' + (m.out ? '품절' : m.low ? m.stock + '개 남음' : '판매 중') + '</span><span class="bc-tags"></span><span class="bc-ico">' + ico(m.emoji) + '</span></span>' +
     '<span class="bc-bot"><b class="bc-name">' + esc(m.name) + '</b><span class="bc-wait"><em class="price">' + (D.saleOff && m.eff < m.price ? '<s>' + won(m.price) + '</s> ' : '') + won(m.eff) + '</em><i>' + esc(m.desc || '') + '</i></span></span></div>').join('') + '</div>' : '';
@@ -171,7 +178,7 @@ function mineHtml(){
   const seat = activeSeat(), orders = liveOrders();
   let h = (seat || orders.length) ? '<p class="keepon">📱 화면을 켜 두면 차례가 됐을 때 알려 드려요</p>' : '';
   if (!seat && !orders.length) h += '<div class="empty"><img src="chef.svg" alt="" width="84" height="90"><h2>아직 번호표가 없어요</h2><p>자리 줄서기를 하거나, 키오스크 영수증의 QR을 찍으면 여기에 떠요.</p>' + (D.seatOpen ? '<button class="btn" data-act="joinOpen">줄서기</button>' : '') + '</div>';
-  else h += '<div class="cols-mine">' + (seat ? seatTicket(seat) : '') + orders.map(orderTicket).join('') + '</div>' + funHtml(seat, true);
+  else h += '<div class="cols-mine">' + (seat ? seatTicket(seat) : '') + orders.map(orderTicket).join('') + '</div>' + ((seat && seat.status === 'called') || orders.some(o => o.status === 'ready') ? layCard() : '') + funHtml(seat, true);
   const cp = raw.coupons && raw.coupons[cid];
   if (cp && !cp.used) h = '<div class="coupon"><span class="te">🎟️</span><div><b>' + esc(cp.reward || '토핑 하나 무료') + '</b><small>' + esc(cp.why || '미니게임 오늘의 1등') + ' 쿠폰 · 카운터에서 이 화면을 보여 주세요</small></div></div>' + h;
   const past = mySeats().filter(t => t !== seat && t.status !== 'waiting' && t.status !== 'called').slice(0, 4).map(t => ['자리 #' + t.no, {done:'입장했어요', noshow:'호출 후 미입장', cancelled:'취소함'}[t.status] || ''])
@@ -279,6 +286,7 @@ function couponCard(){
 }
 function msgHtml(m){
   if (m.kind === 'live') return liveCard();
+  if (m.kind === 'map') return '<div class="ch-card ch-map">' + WF.layoutSvg(D.shop, layHi()) + '</div>';
   if (m.kind === 'seat') return seatCard(m.ref);
   if (m.kind === 'order') return orderCard(m.ref);
   if (m.kind === 'menu') return menuCard();
@@ -445,7 +453,7 @@ function answer(t){
   if (has('메뉴', '얼마', '가격', '뭐 팔', '뭐팔', '종류')) return bot('오늘의 메뉴예요!', {kind:'menu'}, '주문은 부스 앞 키오스크에서 해 주세요 🧇');
   if (has('결제', '카드', '현금', '계좌', '이체', '돈')) return bot(payTxt());
   if (has('포장', '가져', '테이크')) return bot('포장 돼요! 키오스크에서 "가져갈게요"를 누르면 돼요 🛍️');
-  if (has('어디', '위치', '몇 층', '몇층', '교실', '찾아')) return bot(D.shop.loc ? '📍 ' + D.shop.cls + ' · ' + D.shop.loc + '에 있어요!' : D.shop.cls + ' 부스예요! 와플 간판을 찾아 주세요 🧇');
+  if (has('어디', '위치', '몇 층', '몇층', '교실', '찾아', '배치', '지도', '받는 곳', '카운터', '키오스크', '들어가', '나가', '자리')) return bot((D.shop.loc ? '📍 ' + D.shop.cls + ' · ' + D.shop.loc + '에 있어요!' : '📍 ' + D.shop.cls + ' 교실이에요!') + '\n안은 이렇게 생겼어요. 키오스크에서 주문하고 받는 곳에서 받아 가요 🧇', {kind:'map'});
   if (has('영업', '몇 시', '몇시', '언제', '열었', '열어', '오픈', '닫', '마감')) return bot(D.preOpen ? '아직 오픈 전이에요. ' + OPEN_TXT + '! (' + D.openIn + ')' : D.shop.status === 'closed' ? '오늘 영업은 끝났어요. 또 놀러 와요 👋' : D.shop.status === 'paused' ? '잠깐 쉬는 중이에요. 곧 다시 열어요 💤' : '지금 영업 중이에요! 🧇' + (D.orderOpen ? '' : '\n(키오스크 주문은 잠깐 멈췄어요)'));
   if (has('몇 분', '몇분', '대기', '얼마나', '오래', '기다', '내 차례', '몇 팀', '몇팀')) return seat ? bot({kind:'seat', ref:seat.id}) : bot({kind:'live'}, D.seatOpen ? '줄 서고 싶으면 "줄 설래"라고 말해 주세요!' : '');
   if (has('줄', '자리', '앉', '예약', '테이블')) return joinStartQuiet();
