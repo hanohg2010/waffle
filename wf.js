@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '38';
+const WV = '39';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 const ROOT = 'waffle';
 
@@ -16,6 +16,19 @@ const toList = v => Object.keys(v || {}).map(id => Object.assign({id}, v[id]));
 const now = () => Date.now();
 
 const BAD_NAME = ['시발','씨발','병신','지랄','새끼','존나','좆','섹스','꺼져','바보','멍청','똥','방귀','응가','익명','아무개','홍길동','테스트','test','관리자','운영자','대장','왕','킹','짱','천재'];
+
+// 본명 확인: 한국 성으로 시작하고, 성 빼고 이름이 1~3글자
+const SUR2 = '남궁 제갈 선우 황보 독고 사공 서문 동방 어금 망절 무본 장곡'.split(' ');
+const SUR1 = '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용예경봉사부가복태목형계피두감음빈동온호범좌팽승간상시갈단견당화창옹순빙종묵묘근낭내해판초궉리림륙려로';
+const NICK = '우유 최강 하늘 사랑 바다 나비 왕자 공주 천재 최고 대박 김치 고구마 감자 고기 라면 치킨 피자 소주 맥주 하하 호호 히히 헤헤 노래 강아지 고양이 이름 성명 본명 학생 손님 사람 누구 비밀 모름 몰라'.split(' ');
+function realNameErr(n){
+  if (NICK.indexOf(n) >= 0) return '별명 말고 본명을 적어 주세요';
+  const two = SUR2.find(s => n.indexOf(s) === 0);
+  if (two){ if (n.length < 3 || n.length > 5) return '본명을 적어 주세요 (예: 남궁민수)'; return ''; }
+  if (SUR1.indexOf(n[0]) < 0) return '성부터 적은 본명만 쓸 수 있어요 (예: 김민수)';
+  if (n.length > 4) return '본명을 적어 주세요 (성 포함 2~4글자)';
+  return '';
+}
 function checkName(raw){
   const n = String(raw == null ? '' : raw).trim();
   if (!n) return '이름을 입력해 주세요';
@@ -25,6 +38,7 @@ function checkName(raw){
   if (n.length > 5) return '이름은 5글자까지예요';
   if (/^(.)\1+$/.test(n)) return '실제 이름을 적어 주세요';
   if (BAD_NAME.some(w => n.indexOf(w) >= 0)) return '실제 이름을 적어 주세요';
+  const rn = realNameErr(n); if (rn) return rn;
   return '';
 }
 let toastT;
