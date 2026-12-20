@@ -27,8 +27,13 @@
       ".write": true
     },
     "pins": {
-      ".read": true,
-      ".write": true
+      ".write": true,
+      "$id": {
+        "$h": {
+          ".read": true,
+          ".validate": "newData.val() === true"
+        }
+      }
     },
     "event": {
       ".read": true,
