@@ -2,9 +2,9 @@
   "rules": {
     "booths": {
       ".read": true,
-      ".write": true,
       "$boothId": {
-        ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 24"
+        ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 24",
+        ".write": "newData.exists() || data.child('test').val() === true || (now < 1798087800000 || now > 1798113600000)"
       },
       ".indexOn": [
         "test"
@@ -12,12 +12,12 @@
     },
     "tickets": {
       ".read": true,
-      ".write": true,
       ".indexOn": [
         "boothId"
       ],
       "$ticketId": {
-        ".validate": "newData.hasChildren(['boothId','name','no','status','createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('size').val() >= 1 && newData.child('size').val() <= 8 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'called' || newData.child('status').val() == 'done' || newData.child('status').val() == 'noshow' || newData.child('status').val() == 'cancelled') && (data.exists() || root.child('booths/' + newData.child('boothId').val() + '/test').val() === true || now >= 1798088400000 || (now >= 1797570000000 && now < 1797606000000))"
+        ".validate": "newData.hasChildren(['boothId','name','no','status','createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('size').val() >= 1 && newData.child('size').val() <= 8 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'called' || newData.child('status').val() == 'done' || newData.child('status').val() == 'noshow' || newData.child('status').val() == 'cancelled') && (data.exists() || root.child('booths/' + newData.child('boothId').val() + '/test').val() === true || now >= 1798088400000 || (now >= 1797570000000 && now < 1797606000000))",
+        ".write": "newData.exists() || root.child('booths/' + data.child('boothId').val() + '/test').val() === true || (now < 1798087800000 || now > 1798113600000)"
       }
     },
     "notice": {
@@ -27,11 +27,14 @@
     },
     "counters": {
       ".read": true,
-      ".write": true
+      "$id": {
+        ".write": "newData.exists() || root.child('booths/' + $id + '/test').val() === true || (now < 1798087800000 || now > 1798113600000)",
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || root.child('booths/' + $id + '/test').val() === true)"
+      }
     },
     "pins": {
-      ".write": true,
       "$id": {
+        ".write": "newData.exists() || root.child('booths/' + $id + '/test').val() === true || (now < 1798087800000 || now > 1798113600000)",
         "$h": {
           ".read": true,
           ".validate": "newData.val() === true"
@@ -114,7 +117,8 @@
     },
     "maint": {
       ".read": true,
-      ".write": true
+      ".write": true,
+      ".validate": "newData.hasChildren(['on','until']) && newData.child('until').isNumber() && newData.child('until').val() <= now + 10800000 && (now < 1798087800000 || now > 1798113600000)"
     }
   }
 }
