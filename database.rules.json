@@ -5,7 +5,10 @@
       ".write": true,
       "$boothId": {
         ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 24"
-      }
+      },
+      ".indexOn": [
+        "test"
+      ]
     },
     "tickets": {
       ".read": true,
@@ -14,7 +17,7 @@
         "boothId"
       ],
       "$ticketId": {
-        ".validate": "newData.hasChildren(['boothId','name','no','status','createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('size').val() >= 1 && newData.child('size').val() <= 8 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'called' || newData.child('status').val() == 'done' || newData.child('status').val() == 'noshow' || newData.child('status').val() == 'cancelled') && (data.exists() || now >= 1798088400000 || (now >= 1797570000000 && now < 1797606000000))"
+        ".validate": "newData.hasChildren(['boothId','name','no','status','createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('size').val() >= 1 && newData.child('size').val() <= 8 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'called' || newData.child('status').val() == 'done' || newData.child('status').val() == 'noshow' || newData.child('status').val() == 'cancelled') && (data.exists() || root.child('booths/' + newData.child('boothId').val() + '/test').val() === true || now >= 1798088400000 || (now >= 1797570000000 && now < 1797606000000))"
       }
     },
     "notice": {
@@ -108,6 +111,10 @@
           ".validate": "newData.hasChildren(['by','what','t']) && newData.child('by').isString() && newData.child('by').val().length <= 6 && newData.child('what').isString() && newData.child('what').val().length <= 80"
         }
       }
+    },
+    "maint": {
+      ".read": true,
+      ".write": true
     }
   }
 }
