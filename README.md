@@ -26,8 +26,8 @@ https://hanohg2010.github.io/waffle/rehearsal.html 에서 여는 화면은 오�
 
 ## 처음 한 번
 
-1. **Firebase 규칙**: `database.rules.json` 내용을 Firebase 콘솔 → Realtime Database → 규칙에 붙여 넣고 게시해요.
-   - Nowa(동아리 앱)와 같은 Firebase를 쓰기 때문에, 이 파일에는 Nowa 규칙과 와플가게(`waffle`) 규칙이 **둘 다** 들어 있어요. 나중에 Nowa 쪽 규칙 파일만 붙여 넣으면 와플가게가 멈추니 꼭 이 파일을 쓰세요.
+1. **Firebase 규칙**: 와플가게는 자기만의 프로젝트(`waffle-7ffde`)를 써요. `waffle-only.rules.json` 내용을 그 프로젝트의 Realtime Database → 규칙에 붙여 넣고 게시해요. Nowa 프로젝트(festival-queue)에는 붙여 넣지 마세요.
+   - 시험 운영이 끝나면 `config.js`의 `openUntil` 줄을 지워요. 그러면 12월 28일 아침 8시까지 잠겨요.
 2. **반 운영 PIN**: 운영자 화면(staff.html)을 처음 열면 PIN을 정하는 화면이 나와요. 그 PIN으로 운영자 화면과 키오스크를 켜요.
 3. **메뉴와 가격**: 운영자 → 메뉴에서 실제 메뉴와 가격으로 바꿔요. (처음엔 예시 메뉴가 들어 있어요)
 4. 리허설이 끝나면 운영자 → 설정 → 초기화로 주문·자리 기록을 지워요.

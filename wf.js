@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '41';
+const WV = '42';
 /* 리허설 모드 (rehearsal.html 에서 여는 화면들, 주소에 ?reh=1): 오픈 전에도 줄서기·주문이 돼요.
    진짜 서버에는 아무것도 저장하지 않고, 이 브라우저 안에서만 화면끼리 이어져요. 오픈 시각이 되면 저절로 꺼져요. */
 const REH = (() => { try { const on = new URLSearchParams(location.search).get('reh') === '1' || sessionStorage.getItem('wf.reh') === '1'; if (!on || Date.now() >= Date.parse('2026-12-28T08:00:00+09:00')) return false; sessionStorage.setItem('wf.reh', '1'); return true; } catch(e){ return false; } })();
@@ -71,6 +71,9 @@ const store = {
 /* ---------- 오픈 전 잠금 ---------- */
 // 축제 당일 아침 8시(한국 시간) 전에는 손님 줄서기·키오스크 주문이 막혀요. Firebase 규칙도 같은 시각까지 새 번호표·주문을 거절해요.
 const OPEN_AT = Date.parse('2026-12-28T08:00:00+09:00');
+// 시험 운영(config.js 의 openUntil)까지는 잠그지 않아요
+const TEST_UNTIL = Date.parse(CFG.openUntil || '') || 0;
+const isPre = t => !REH && t < OPEN_AT && t >= TEST_UNTIL;
 function untilOpen(){
   const ms = OPEN_AT - srvNow(); if (ms <= 0) return '';
   const day = n => new Date(n + 9 * 3600e3).toISOString().slice(0, 10);
@@ -143,7 +146,7 @@ function derive(shop, menu, seats, orders){
     if (!units(o)) return 1;
     return Math.max(1, Math.round(Math.ceil(u / slots) * cookMin));
   };
-  const preOpen = !REH && srvNow() < OPEN_AT;
+  const preOpen = isPre(srvNow());
   const etaNew = n => Math.max(1, Math.round(Math.ceil((O.unpaid.concat(O.cooking).reduce((s, x) => s + units(x), 0) + (n || 1)) / slots) * cookMin));
   return {
     shop, menu:M, eta, etaNew, saleOff,
@@ -415,7 +418,7 @@ function boot(onData){
   return Data.init().then(() => {
     syncClock(); watchConn();
     // 오픈 시각(서버 시간 기준)을 넘는 순간 한 번 새로고침해서 열려요. 폰 시계가 틀려도 서버 시간을 따라요.
-    { let wasPre = srvNow() < OPEN_AT; const w = setInterval(() => { if (wasPre && srvNow() >= OPEN_AT){ wasPre = false; clearInterval(w); setTimeout(() => location.reload(), 1000 + Math.random() * 7000); } }, 1000); }
+    { let wasPre = isPre(srvNow()); const w = setInterval(() => { if (wasPre !== isPre(srvNow())){ clearInterval(w); setTimeout(() => location.reload(), 1000 + Math.random() * 7000); } }, 1000); }
     let first = true;
     const wrapped = v => { onData(v); if (first){ first = false; if (splashEl) splashHide(); else enterOnce(); } };
     return Data.watch(wrapped, e => { splashHide(true); fail(e && /permission/i.test(String(e.code || e.message)) ? '데이터베이스 규칙에 waffle 항목이 아직 없어요. 운영진이 Firebase 규칙을 업데이트해야 해요.' : '서버에 연결하지 못했어요. 와이파이를 확인하고 새로고침해 주세요.'); });
