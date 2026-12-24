@@ -3,10 +3,10 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '42';
+const WV = '43';
 /* 리허설 모드 (rehearsal.html 에서 여는 화면들, 주소에 ?reh=1): 오픈 전에도 줄서기·주문이 돼요.
    진짜 서버에는 아무것도 저장하지 않고, 이 브라우저 안에서만 화면끼리 이어져요. 오픈 시각이 되면 저절로 꺼져요. */
-const REH = (() => { try { const on = new URLSearchParams(location.search).get('reh') === '1' || sessionStorage.getItem('wf.reh') === '1'; if (!on || Date.now() >= Date.parse('2026-12-28T08:00:00+09:00')) return false; sessionStorage.setItem('wf.reh', '1'); return true; } catch(e){ return false; } })();
+const REH = (() => { try { const on = new URLSearchParams(location.search).get('reh') === '1'; if (!on || Date.now() >= Date.parse('2026-12-28T08:00:00+09:00')) return false; return true; } catch(e){ return false; } })();
 const SK = REH ? 'wfreh.' : 'wf.';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
 // config.js 에 rehearsalLive:true 가 있으면(와플 전용 데이터베이스를 만든 뒤) 리허설도 여러 기기가 이어져요. 진짜 데이터와는 다른 칸(waffleReh)을 써요
