@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '43';
+const WV = '44';
 /* 리허설 모드 (rehearsal.html 에서 여는 화면들, 주소에 ?reh=1): 오픈 전에도 줄서기·주문이 돼요.
    진짜 서버에는 아무것도 저장하지 않고, 이 브라우저 안에서만 화면끼리 이어져요. 오픈 시각이 되면 저절로 꺼져요. */
 const REH = (() => { try { const on = new URLSearchParams(location.search).get('reh') === '1'; if (!on || Date.now() >= Date.parse('2026-12-28T08:00:00+09:00')) return false; return true; } catch(e){ return false; } })();
@@ -17,7 +17,7 @@ const ROOT = REH ? 'waffleReh' : 'waffle';
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const won = n => (Math.round(+n || 0)).toLocaleString('ko-KR') + '원';
+const won = n => (Math.round(+n || 0)) === 0 ? '무료' : (Math.round(+n || 0)).toLocaleString('ko-KR') + '원';
 const toList = v => Object.keys(v || {}).map(id => Object.assign({id}, v[id]));
 const now = () => Date.now();
 
@@ -105,8 +105,20 @@ const SHOP_DEFAULT = {
 };
 // 메뉴는 '슈의 와플' 하나, 토핑은 원하는 만큼 골라요 (값은 운영자 → 메뉴에서 바꿀 수 있어요)
 const MENU_DEFAULT = [
-  {name:'슈의 와플', emoji:'🧇', price:2000, cat:'와플', desc:'갓 구운 와플에 토핑을 골라 얹어요', sort:1, opts:[{n:'생크림 추가', p:500}, {n:'누텔라 추가', p:500}, {n:'사과쨈 추가', p:500}, {n:'초코펜 추가', p:500}]}
+  {name:'슈의 와플', emoji:'🧇', price:0, cat:'와플', desc:'갓 구운 와플에 사과잼이나 누텔라를 골라 얹어요 (무료)', sort:1, opts:[{n:'사과잼', p:0, g:1}, {n:'누텔라', p:0, g:1}, {n:'생크림 추가', p:0}, {n:'초코펜 추가', p:0}]}
 ];
+// 토핑 고르기: g가 같은 토핑은 '그중 하나만' 고르고 꼭 하나는 골라야 해요 (예: 사과잼 / 누텔라)
+function optToggle(m, picked, name){
+  const o = (m.opts || []).find(x => x.n === name); if (!o) return picked;
+  const has = picked.indexOf(name) >= 0;
+  if (o.g){ const rest = picked.filter(n => { const x = m.opts.find(y => y.n === n); return !(x && x.g === o.g); }); return has ? rest : rest.concat(name); }
+  return has ? picked.filter(n => n !== name) : picked.concat(name);
+}
+function optMissing(m, picked){
+  const gs = []; (m.opts || []).forEach(o => { if (o.g && gs.indexOf(o.g) < 0) gs.push(o.g); });
+  for (const g of gs){ if (!picked.some(n => { const x = m.opts.find(y => y.n === n); return x && x.g === g; })) return m.opts.filter(o => o.g === g).map(o => o.n).join('·') + ' 중 하나를 골라 주세요'; }
+  return '';
+}
 const SEAT_ST = ['waiting','called','done','noshow','cancelled'];
 const ORDER_ST = ['unpaid','cooking','ready','done','cancelled'];
 const ORDER_TXT = {unpaid:'결제 대기', cooking:'만드는 중', ready:'나왔어요', done:'받아 감', cancelled:'취소됨'};
@@ -649,7 +661,7 @@ const hasBad = t => { const n = String(t || '').replace(/[\s.,!?~\-_*]/g, ''); r
 const optLabel = it => it.opts && it.opts.length ? ' (' + it.opts.join(', ') + ')' : '';
 /* 1등 찾기: 게임별 오늘의 1등 */
 function kings(scores){ return [['catch','🧇 와플 받기'],['stack','🥞 와플 쌓기'],['jump','🏃 와플 점프']].map(([k, n]) => { const b = (scores || {})[k] || {}; const l = Object.keys(b).map(id => Object.assign({id}, b[id])).sort((a, c) => c.score - a.score || (a.at || 0) - (c.at || 0)); return l[0] ? {game:k, label:n, top:l[0]} : null; }).filter(Boolean); }
-g.WF = {who, whoChip, whoAsk, setPage, logHtml, MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
+g.WF = {optToggle, optMissing, who, whoChip, whoAsk, setPage, logHtml, MOODS, hasBad, optLabel, kings, WV, CFG, $, $$, esc, won, now, srvNow, TS, checkName, toast, hashPin, store, SHOP_DEFAULT, MENU_DEFAULT, SEAT_ST, ORDER_ST, ORDER_TXT, NOSHOW_MIN,
   derive, seatAhead, Data, useFb, beep, buzz, flashTitle, unlockAudio, qrSvg, pageUrl, boot, fail, splashShow, splashHide,
   OPEN_AT, OPEN_TXT, LAYOUT_DEFAULT, layoutOf, layoutSvg, layoutDrag,
   LOGO, hdrHtml, conn, onConn, tilt, tiltStart, timeout, needOnline, keepAwake, freshen, errLog, connPill, connBanner, sheetPut, sheetClose, sheetOpen, sheetHead, CHECK, sw, setRow, confetti, ico, colorOf, themeApply};

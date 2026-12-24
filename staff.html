@@ -8,14 +8,14 @@
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-staff.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-staff-180.png?v=43">
+<link rel="apple-touch-icon" href="icon-staff-180.png?v=44">
 <link rel="manifest" href="manifest-staff.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 운영자">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=43">
-<link rel="stylesheet" href="nowa.css?v=43">
-<link rel="stylesheet" href="wf.css?v=43">
+<link rel="stylesheet" href="tossface.css?v=44">
+<link rel="stylesheet" href="nowa.css?v=44">
+<link rel="stylesheet" href="wf.css?v=44">
 </head>
 <body class="op">
 <div class="wrap">
@@ -25,7 +25,7 @@
 </div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=43"></script>
+<script src="wf.js?v=44"></script>
 <script>
 (function(){
 'use strict';
@@ -128,7 +128,7 @@ function menuSheet(id){
     '<div class="field"><label>설명</label><input name="desc" maxlength="30" value="' + esc(m.desc || '') + '" placeholder="한 줄 설명"></div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>재고 (비우면 무제한)</label><input name="stock" type="number" inputmode="numeric" min="0" max="9999" value="' + (m.stock != null && m.stock !== '' ? +m.stock : '') + '" placeholder="예: 50"></div>' +
     '<div class="field"><label>예상 시간 계산</label><select name="cook"><option value="1"' + ((m.cook != null ? m.cook : (m.cat || '와플') === '와플') ? ' selected' : '') + '>🔥 굽는 메뉴</option><option value="0"' + ((m.cook != null ? !m.cook : (m.cat || '와플') !== '와플') ? ' selected' : '') + '>바로 나가는 메뉴</option></select></div></div>' +
-    '<div class="field"><label>옵션 (쉼표로 나눠요 · 값은 +원)</label><input name="opts" maxlength="120" value="' + esc((m.opts || []).map(o => o.n + (+o.p ? '+' + o.p : '')).join(', ')) + '" placeholder="예: 생크림 추가+500, 시럽 많이"></div>' +
+    '<div class="field"><label>옵션 (쉼표로 나눠요 · 값은 +원 · 사과잼/누텔라처럼 /로 묶으면 그중 하나 고르기)</label><input name="opts" maxlength="120" value="' + esc((() => { const out = [], seen = {}; (m.opts || []).forEach(o => { if (o.g){ if (seen[o.g]) return; seen[o.g] = 1; out.push(m.opts.filter(x => x.g === o.g).map(x => x.n + (+x.p ? '+' + x.p : '')).join('/')); } else out.push(o.n + (+o.p ? '+' + o.p : '')); }); return out.join(', '); })()) + '" placeholder="예: 사과잼/누텔라, 생크림 추가+500, 시럽 많이"></div>' +
     '<div class="sheet-foot" style="display:grid;grid-template-columns:' + (id ? '1fr 2fr' : '1fr') + ';gap:8px">' + (id ? '<button type="button" class="btn lg danger" data-act="mdel" data-id="' + id + '">지우기</button>' : '') + '<button class="btn lg block">저장</button></div></form>', 'menu:' + (id || 'new'), 'tall');
 }
 function walkinSheet(){
@@ -262,7 +262,9 @@ document.addEventListener('submit', async e => {
     const data = {name:f.name.value.trim().slice(0, 16), emoji:f.emoji.value.trim().slice(0, 4) || '🧇', price:Math.max(0, Math.min(100000, Math.round(+f.price.value || 0))), cat:f.cat.value.trim().slice(0, 8) || '메뉴', desc:f.desc.value.trim().slice(0, 30), sort:+f.sort.value || 0};
     data.stock = f.stock.value.trim() === '' ? null : Math.max(0, Math.min(9999, Math.round(+f.stock.value || 0)));
     data.cook = f.cook.value === '1';
-    data.opts = f.opts.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 6).map(x => { const mm = x.match(/^(.*?)\s*\+\s*(\d+)\s*원?$/); return mm ? {n:mm[1].trim().slice(0, 14), p:Math.min(20000, +mm[2])} : {n:x.slice(0, 14), p:0}; });
+    // '사과잼/누텔라'처럼 /로 묶으면 그중 하나를 꼭 고르는 토핑이 돼요
+    { let g = 0; const one = x => { const mm = x.match(/^(.*?)\s*\+\s*(\d+)\s*원?$/); return mm ? {n:mm[1].trim().slice(0, 14), p:Math.min(20000, +mm[2])} : {n:x.slice(0, 14), p:0}; };
+      data.opts = [].concat(...f.opts.value.split(',').map(x => x.trim()).filter(Boolean).map(x => { const parts = x.split('/').map(y => y.trim()).filter(Boolean); if (parts.length < 2) return [one(x)]; g++; return parts.map(y => Object.assign(one(y), {g})); })).slice(0, 8); }
     if (data.stock != null && data.stock > 0) data.soldOut = false;
     if (!data.name){ toast('이름을 적어 주세요'); return; }
     const id = sheet && sheet.id; closeSheet(); await act(() => Data.saveMenu(id || null, data), '저장했어요');
