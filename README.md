@@ -18,6 +18,12 @@
 
 가로 화면과 세로 화면은 배치가 달라요. 태블릿을 돌리면 바로 바뀌어요.
 
+## 리허설
+
+https://hanohg2010.github.io/waffle/rehearsal.html 에서 여는 화면은 오픈 전에도 줄서기·주문이 돼요. 진짜 가게 데이터와는 완전히 따로예요 (운영 PIN 1111).
+
+`waffle-only.rules.json`은 와플가게만 쓰는 데이터베이스를 따로 만들었을 때 붙여 넣는 규칙이에요. **Nowa 데이터베이스에는 붙여 넣지 마세요** (Nowa 규칙이 지워져요).
+
 ## 처음 한 번
 
 1. **Firebase 규칙**: `database.rules.json` 내용을 Firebase 콘솔 → Realtime Database → 규칙에 붙여 넣고 게시해요.

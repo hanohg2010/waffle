@@ -1,0 +1,142 @@
+{
+  "rules": {
+    "waffle": {
+      ".read": true,
+      "shop": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 20"
+      },
+      "menu": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['name','price']) && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('price').val() <= 100000"
+        }
+      },
+      "seats": {
+        ".write": true,
+        ".indexOn": [
+          "status"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['name','no','status','createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('size').val() >= 1 && newData.child('size').val() <= 8 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'called' || newData.child('status').val() == 'done' || newData.child('status').val() == 'noshow' || newData.child('status').val() == 'cancelled') && (data.exists() || now >= 1798412400000)"
+        }
+      },
+      "orders": {
+        ".write": true,
+        ".indexOn": [
+          "status"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['items','total','no','status','createdAt']) && newData.child('total').isNumber() && newData.child('total').val() >= 0 && newData.child('total').val() <= 1000000 && (newData.child('status').val() == 'unpaid' || newData.child('status').val() == 'cooking' || newData.child('status').val() == 'ready' || newData.child('status').val() == 'done' || newData.child('status').val() == 'cancelled') && (data.exists() || now >= 1798412400000)"
+        }
+      },
+      "counters": {
+        ".write": true
+      },
+      "pin": {
+        ".write": true
+      },
+      "scores": {
+        ".write": true,
+        "$game": {
+          ".indexOn": [
+            "score"
+          ],
+          "$id": {
+            ".validate": "newData.hasChildren(['name','score']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 99999"
+          }
+        }
+      },
+      "coupons": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['name','used']) && newData.child('name').isString() && newData.child('name').val().length <= 12"
+        }
+      },
+      "reviews": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['mood']) && newData.child('mood').isNumber() && newData.child('mood').val() >= 1 && newData.child('mood').val() <= 5 && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 60))"
+        }
+      },
+      "log": {
+        ".write": true,
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['by','what','t']) && newData.child('by').isString() && newData.child('by').val().length <= 6 && newData.child('what').isString() && newData.child('what').val().length <= 80"
+        }
+      }
+    },
+    "waffleReh": {
+      ".read": true,
+      "shop": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 20"
+      },
+      "menu": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['name','price']) && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('price').val() <= 100000"
+        }
+      },
+      "seats": {
+        ".write": true,
+        ".indexOn": [
+          "status"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['name','no','status','createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('size').val() >= 1 && newData.child('size').val() <= 8 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'called' || newData.child('status').val() == 'done' || newData.child('status').val() == 'noshow' || newData.child('status').val() == 'cancelled') && (data.exists() || now < 1798412400000)"
+        }
+      },
+      "orders": {
+        ".write": true,
+        ".indexOn": [
+          "status"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['items','total','no','status','createdAt']) && newData.child('total').isNumber() && newData.child('total').val() >= 0 && newData.child('total').val() <= 1000000 && (newData.child('status').val() == 'unpaid' || newData.child('status').val() == 'cooking' || newData.child('status').val() == 'ready' || newData.child('status').val() == 'done' || newData.child('status').val() == 'cancelled') && (data.exists() || now < 1798412400000)"
+        }
+      },
+      "counters": {
+        ".write": true
+      },
+      "pin": {
+        ".write": true
+      },
+      "scores": {
+        ".write": true,
+        "$game": {
+          ".indexOn": [
+            "score"
+          ],
+          "$id": {
+            ".validate": "newData.hasChildren(['name','score']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 99999"
+          }
+        }
+      },
+      "coupons": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['name','used']) && newData.child('name').isString() && newData.child('name').val().length <= 12"
+        }
+      },
+      "reviews": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['mood']) && newData.child('mood').isNumber() && newData.child('mood').val() >= 1 && newData.child('mood').val() <= 5 && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 60))"
+        }
+      },
+      "log": {
+        ".write": true,
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['by','what','t']) && newData.child('by').isString() && newData.child('by').val().length <= 6 && newData.child('what').isString() && newData.child('what').val().length <= 80"
+        }
+      }
+    }
+  }
+}

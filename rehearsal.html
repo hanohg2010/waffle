@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>슈의 와플가게 · 리허설</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="waffle.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="tossface.css?v=40">
+<link rel="stylesheet" href="nowa.css?v=40">
+<link rel="stylesheet" href="wf.css?v=40">
+<style>
+.hub{max-width:560px}
+.hub h1{display:flex;align-items:center;gap:12px;margin:0}
+.hub h1 img{width:52px;height:52px;border-radius:50%}
+.apps{display:grid;gap:12px;margin-top:22px}
+.app{display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;background:var(--surface);box-shadow:var(--sh1);text-decoration:none;color:var(--ink)}
+.app img{width:58px;height:58px;border-radius:16px;flex:none}
+.app b{display:block;font-size:1.08rem}
+.app span{font-size:.86rem;color:var(--muted)}
+.app .chip{margin-left:auto;flex:none}
+@media (orientation:landscape) and (min-width:760px){.hub{max-width:980px}.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap hub">
+  <header style="padding:36px 0 6px"><h1 class="lead"><img src="waffle.svg" alt="">리허설</h1><p class="lead-sub" style="color:var(--muted);margin:6px 0 0">오픈 전에도 줄서기와 주문을 끝까지 연습할 수 있어요 · 운영 PIN은 <b>1111</b></p></header>
+  <div class="apps">
+    <a class="app" href="visitor.html?reh=1" target="reh-visitor"><img src="icon-queue-192.png" alt=""><div><b>① 손님 줄서기</b><span>이름을 적고 자리 줄서기</span></div><span class="chip ok">새 탭</span></a>
+    <a class="app" href="kiosk.html?reh=1" target="reh-kiosk"><img src="icon-kiosk-192.png" alt=""><div><b>② 키오스크</b><span>메뉴를 고르고 주문하기</span></div><span class="chip ok">새 탭</span></a>
+    <a class="app" href="staff.html?reh=1" target="reh-staff"><img src="icon-staff-192.png" alt=""><div><b>③ 운영자</b><span>결제 확인, 호출, 자리 부르기</span></div><span class="chip busy">새 탭</span></a>
+    <a class="app" href="kitchen.html?reh=1" target="reh-kitchen"><img src="icon-staff-192.png" alt=""><div><b>④ 주방</b><span>만들 와플 보고 다 되면 호출</span></div><span class="chip busy">새 탭</span></a>
+    <a class="app" href="board.html?reh=1" target="reh-board"><img src="icon-board-192.png" alt=""><div><b>⑤ 전광판</b><span>나온 번호와 부르는 자리 보기</span></div><span class="chip off">새 탭</span></a>
+  </div>
+  <p style="margin:22px 0 0"><button class="btn" id="reset" type="button">리허설 처음부터 다시</button> <span id="msg" role="status" style="margin-left:8px;color:var(--muted)"></span></p>
+  <p class="hint" style="margin-top:20px;color:var(--muted);font-size:.92rem;line-height:1.7">한 컴퓨터의 <b>같은 브라우저</b>에서 탭을 나란히 띄우면 서로 바로 이어져요. 다른 폰이나 태블릿과는 이어지지 않아요.<br>메뉴와 가격은 연습용 예시예요. 여기서 한 일은 진짜 가게에 저장되지 않고, 12월 28일 아침 8시가 되면 리허설은 저절로 꺼져요.</p>
+</div>
+<script>
+document.getElementById('reset').onclick = function(){
+  try { Object.keys(localStorage).filter(function(k){ return k.indexOf('wfreh.') === 0; }).forEach(function(k){ localStorage.removeItem(k); }); document.getElementById('msg').textContent = '지웠어요. 열려 있는 리허설 탭은 새로고침해 주세요.'; } catch(e){}
+};
+</script>
+</body>
+</html>

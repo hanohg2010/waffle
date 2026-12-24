@@ -3,9 +3,15 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '39';
+const WV = '40';
+/* 리허설 모드 (rehearsal.html 에서 여는 화면들, 주소에 ?reh=1): 오픈 전에도 줄서기·주문이 돼요.
+   진짜 서버에는 아무것도 저장하지 않고, 이 브라우저 안에서만 화면끼리 이어져요. 오픈 시각이 되면 저절로 꺼져요. */
+const REH = (() => { try { const on = new URLSearchParams(location.search).get('reh') === '1' || sessionStorage.getItem('wf.reh') === '1'; if (!on || Date.now() >= Date.parse('2026-12-28T08:00:00+09:00')) return false; sessionStorage.setItem('wf.reh', '1'); return true; } catch(e){ return false; } })();
+const SK = REH ? 'wfreh.' : 'wf.';
 const CFG = Object.assign({firebase:null, masterPin:'0000'}, g.QUEUE_CONFIG || {});
-const ROOT = 'waffle';
+// config.js 에 rehearsalLive:true 가 있으면(와플 전용 데이터베이스를 만든 뒤) 리허설도 여러 기기가 이어져요. 진짜 데이터와는 다른 칸(waffleReh)을 써요
+const REH_LIVE = REH && !!CFG.rehearsalLive;
+const ROOT = REH ? 'waffleReh' : 'waffle';
 
 /* ---------- 유틸 ---------- */
 const $ = (s, el) => (el || document).querySelector(s);
@@ -57,9 +63,9 @@ function cyrb53(str, seed){
 }
 const hashPin = pin => String(cyrb53('waffle-pin:' + String(pin).trim()));
 const store = {
-  get(k, d){ try { const v = localStorage.getItem('wf.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
-  set(k, v){ try { localStorage.setItem('wf.' + k, JSON.stringify(v)); } catch(e){} },
-  del(k){ try { localStorage.removeItem('wf.' + k); } catch(e){} }
+  get(k, d){ try { const v = localStorage.getItem(SK + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(SK + k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(SK + k); } catch(e){} }
 };
 
 /* ---------- 오픈 전 잠금 ---------- */
@@ -141,7 +147,7 @@ function derive(shop, menu, seats, orders){
     if (!units(o)) return 1;
     return Math.max(1, Math.round(Math.ceil(u / slots) * cookMin));
   };
-  const preOpen = srvNow() < OPEN_AT;
+  const preOpen = !REH && srvNow() < OPEN_AT;
   const etaNew = n => Math.max(1, Math.round(Math.ceil((O.unpaid.concat(O.cooking).reduce((s, x) => s + units(x), 0) + (n || 1)) / slots) * cookMin));
   return {
     shop, menu:M, eta, etaNew, saleOff,
@@ -210,7 +216,7 @@ function firebaseData(){
   };
 }
 function demoData(){
-  const KEY = 'wf.demo.v1';
+  const KEY = SK + 'demo.v1';
   let st = null, subs = [];
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
@@ -258,7 +264,7 @@ function demoData(){
     async topScores(game, n){ sync(); return toList((st.scores || {})[game] || {}).sort((a, b) => b.score - a.score || a.at - b.at).slice(0, n); }
   };
 }
-const useFb = !!(CFG.firebase && CFG.firebase.databaseURL && CFG.firebase.apiKey);
+const useFb = (!REH || REH_LIVE) && !!(CFG.firebase && CFG.firebase.databaseURL && CFG.firebase.apiKey);
 const Data = useFb ? firebaseData() : demoData();
 
 /* ---------- 누가 바꿨는지 남기기 ----------
@@ -379,7 +385,9 @@ async function qrSvg(text){
   const qr = g.qrcode(0, 'M'); qr.addData(text); qr.make();
   return qr.createSvgTag({cellSize:4, margin:0, scalable:true});
 }
-const pageUrl = (file, qs) => { try { return new URL(file + (qs || ''), location.href).href; } catch(e){ return file; } };
+const pageUrl = (file, qs) => { try { const u = new URL(file + (qs || ''), location.href); if (REH) u.searchParams.set('reh', '1'); return u.href; } catch(e){ return file; } };
+// 리허설 중에는 화면 사이를 옮겨 다녀도 리허설로 이어져요
+if (REH && typeof document !== 'undefined') document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; try { const u = new URL(a.href); if (u.origin === location.origin && /\/(\w+\.html)?$/.test(u.pathname) && !(u.pathname === location.pathname && u.hash)){ u.searchParams.set('reh', '1'); a.href = u.href; } } catch(x){} }, true);
 
 /* ---------- 화면 공통 (Nowa와 같은 모양) ---------- */
 const LOGO = '<img class="markimg" src="waffle.svg" alt="" width="30" height="30">';
@@ -389,9 +397,11 @@ function hdrHtml(sub, actions){
 const conn = {online:true, ever:false, slow:false, fatal:null};
 let connCb = () => {};
 function onConn(cb){ connCb = cb || (() => {}); }
-function connPill(){ return Data.mode === 'demo' ? '<span class="pill demo">데모</span>' : conn.online ? '<span class="pill live">LIVE</span>' : '<span class="pill">연결 끊김</span>'; }
+function connPill(){ return Data.mode === 'demo' ? '<span class="pill demo">' + (REH ? '리허설' : '데모') + '</span>' : conn.online ? '<span class="pill ' + (REH ? 'demo">리허설' : 'live">LIVE') + '</span>' : '<span class="pill">연결 끊김</span>'; }
 function connBanner(){
+  if (REH_LIVE && conn.online && !conn.fatal) return '<div class="banner">🎬 리허설 중이에요. 진짜 손님에게는 보이지 않아요.</div>';
   if (conn.fatal) return '<div class="banner err">' + esc(conn.fatal) + '</div>';
+  if (REH && Data.mode === 'demo') return '<div class="banner">🎬 리허설 중이에요. 진짜 손님에게는 보이지 않아요. 운영 PIN은 1111이에요.</div>';
   if (Data.mode === 'demo') return '<div class="banner">데모 화면이에요. 이 브라우저 안에서만 동작하는 연습용 데이터예요. 데모 PIN은 1111이에요.</div>';
   if (!conn.online) return conn.ever ? '<div class="banner err">연결이 끊겼어요. 자동으로 다시 연결하고 있어요.</div>' : (conn.slow ? '<div class="banner err">서버에 연결하는 중이에요. 와이파이가 약하면 조금 걸릴 수 있어요.</div>' : '');
   return '';

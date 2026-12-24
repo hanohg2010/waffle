@@ -8,20 +8,20 @@
 <meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-board.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-board-180.png?v=39">
+<link rel="apple-touch-icon" href="icon-board-180.png?v=40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 전광판">
 <link rel="manifest" href="manifest-board.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=39">
-<link rel="stylesheet" href="nowa.css?v=39">
-<link rel="stylesheet" href="wf.css?v=39">
+<link rel="stylesheet" href="tossface.css?v=40">
+<link rel="stylesheet" href="nowa.css?v=40">
+<link rel="stylesheet" href="wf.css?v=40">
 </head>
 <body class="board">
 <div id="tv" aria-label="전광판"><p class="empty">불러오는 중…</p></div>
 <script src="config.js"></script>
 <script>window.WF_AUTO_RELOAD = true;</script>
-<script src="wf.js?v=39"></script>
+<script src="wf.js?v=40"></script>
 <script>
 (function(){
 'use strict';
@@ -39,7 +39,7 @@ function render(){
   const called = D.S.called.slice().sort((a, b) => (a.calledAt || 0) - (b.calledAt || 0));
   const cooking = D.O.cooking.concat(D.O.unpaid).sort((a, b) => a.no - b.no);
   const top = '<div class="tv-top"><h2><span class="tvlogo">' + LOGO + '</span>' + esc(s.name) + '<span class="tv-ev">' + esc(s.cls) + '</span></h2><div class="tv-side">' +
-    (Data.mode === 'demo' ? '<span class="pill demo">데모 데이터</span>' : '') + (D.rv && D.rv.length ? '<span class="tv-rv">' + ((WF.MOODS.find(m => m.v === Math.round(D.rv.reduce((t, r) => t + (+r.mood || 0), 0) / D.rv.length)) || {}).e || '') + ' 후기 ' + (D.rv.reduce((t, r) => t + (+r.mood || 0), 0) / D.rv.length).toFixed(1) + ' (' + D.rv.length + ')</span>' : '') + (D.saleOff ? '<span class="tv-sale">⏰ 타임세일 −' + WF.won(D.saleOff) + '</span>' : '') + '<span class="tv-status' + (conn.online ? '' : ' off') + '"><i></i><span id="clk">' + clock() + ' 기준</span></span></div></div>' +
+    (Data.mode === 'demo' ? '<span class="pill demo">연습용 데이터</span>' : '') + (D.rv && D.rv.length ? '<span class="tv-rv">' + ((WF.MOODS.find(m => m.v === Math.round(D.rv.reduce((t, r) => t + (+r.mood || 0), 0) / D.rv.length)) || {}).e || '') + ' 후기 ' + (D.rv.reduce((t, r) => t + (+r.mood || 0), 0) / D.rv.length).toFixed(1) + ' (' + D.rv.length + ')</span>' : '') + (D.saleOff ? '<span class="tv-sale">⏰ 타임세일 −' + WF.won(D.saleOff) + '</span>' : '') + '<span class="tv-status' + (conn.online ? '' : ' off') + '"><i></i><span id="clk">' + clock() + ' 기준</span></span></div></div>' +
     (s.notice ? '<div class="tv-notice" role="status"><span aria-hidden="true">📢</span><span>' + esc(s.notice) + '</span></div>' : '');
   let body;
   if (s.status === 'closed') body = '<div class="empty"><img src="chef.svg" alt="" width="180" height="190"><h2 style="font-size:2.4rem">오늘 영업이 끝났어요</h2><p style="font-size:1.3rem">와 주셔서 고마워요!</p></div>';
