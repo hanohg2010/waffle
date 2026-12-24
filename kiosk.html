@@ -8,21 +8,21 @@
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-kiosk.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-kiosk-180.png?v=40">
+<link rel="apple-touch-icon" href="icon-kiosk-180.png?v=41">
 <link rel="manifest" href="manifest-kiosk.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 키오스크">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=40">
-<link rel="stylesheet" href="nowa.css?v=40">
-<link rel="stylesheet" href="wf.css?v=40">
-<link rel="stylesheet" href="kiosk.css?v=40">
+<link rel="stylesheet" href="tossface.css?v=41">
+<link rel="stylesheet" href="nowa.css?v=41">
+<link rel="stylesheet" href="wf.css?v=41">
+<link rel="stylesheet" href="kiosk.css?v=41">
 </head>
 <body class="kiosk">
 <div class="k-app" id="app"><div class="k-full"><div class="skel big" style="width:60%"></div></div></div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=40"></script>
+<script src="wf.js?v=41"></script>
 <script>
 /* 키오스크: 패스트푸드·카페 키오스크에서 많이 쓰는 흐름을 따랐어요.
    ① 첫 화면(먹고 가기 / 가져가기) → ② 메뉴 고르기(분류 + 큰 그림 버튼, 누르면 수량 창) → ③ 주문 확인 → ④ 결제 방법 → ⑤ 주문 번호
@@ -76,10 +76,25 @@ function cats(){ const c = []; D.menu.forEach(m => { const k = m.cat || '메뉴'
 const unit = (m, opts) => m.eff + (opts || []).reduce((s, n) => { const o = m.opts.find(x => x.n === n); return s + (o ? (+o.p || 0) : 0); }, 0);
 function lines(){ return Object.keys(cart).map(k => { const c = cart[k], m = D.menu.find(x => x.id === c.id); return m ? {k, m, q:c.q, opts:c.opts || [], unit:unit(m, c.opts)} : null; }).filter(Boolean); }
 const qtyOf = id => Object.keys(cart).reduce((s, k) => s + (cart[k].id === id ? cart[k].q : 0), 0);
-const lname = l => esc(l.m.name) + (l.opts.length ? '<small class="kopt">' + esc(l.opts.join(', ')) + '</small>' : '');
+const lname = l => esc(l.m.name) + (l.opts.length ? '<small class="kopt">' + '+ ' + esc(l.opts.map(x => x.replace(/ ?추가$/, '')).join(', ')) + '</small>' : '');
 const total = () => lines().reduce((s, l) => s + l.unit * l.q, 0);
 const count = () => lines().reduce((s, l) => s + l.q, 0);
 const catIco = c => ({'와플':'🧇', '음료':'🥤', '디저트':'🍨', '세트':'🎁'})[c] || '🍽️';
+/* 메뉴가 하나뿐이면 목록 없이 바로 토핑을 골라요 */
+const single = () => D && D.menu.length === 1;
+const TOP_ICO = {'생크림':['🍦','#FFFDF6'], '누텔라':['🌰','#7B4A2B'], '사과':['🍎','#E9A23B'], '초코':['🍫','#4A2A1A'], '딸기':['🍓','#E5484D'], '아이스크림':['🍨','#FFF1D6'], '시럽':['🍯','#E8A317']};
+const topIco = n => { const k = Object.keys(TOP_ICO).find(x => n.indexOf(x) >= 0); return k ? TOP_ICO[k] : ['✨','#F6C36B']; };
+function builder(){
+  const m = D.menu[0]; if (!pick || pick.id !== m.id) pick = {id:m.id, q:1, opts:[]};
+  if (m.out) return '<section class="k-build"><div class="kb-out"><span class="te">🧇</span><h2>지금은 품절이에요</h2><p>조금 뒤에 다시 와 주세요</p></div></section>';
+  // 와플 그림: 고른 토핑이 와플 위에 얹혀 보여요
+  const cells = [0,1,2,3,4,5,6,7,8].map(i => '<i></i>').join('');
+  const drips = pick.opts.map((n, i) => { const t = topIco(n); return '<span class="kb-top t' + (m.opts.findIndex(o => o.n === n) % 4) + '" style="--tc:' + t[1] + '"><b class="te">' + t[0] + '</b></span>'; }).join('');
+  return '<section class="k-build"><div class="kb-left"><div class="kb-waffle" aria-hidden="true"><div class="kb-w">' + cells + '</div>' + drips + '</div>' +
+      '<h2>' + esc(m.name) + '</h2><p class="kb-price">' + (D.saleOff && m.eff < m.price ? '<s>' + won(m.price) + '</s> ' : '') + won(m.eff) + '</p>' + (m.low ? '<p class="kp-low">⚠️ ' + m.stock + '개 남았어요</p>' : '') + '</div>' +
+    '<div class="kb-right">' + (m.opts.length ? '<p class="kb-h">토핑을 골라 주세요 <small>안 골라도, 여러 개 골라도 돼요</small></p><div class="kb-opts">' + m.opts.map((o, i) => { const on = pick.opts.indexOf(o.n) >= 0; return '<button class="kb-opt" data-act="popt" data-o="' + i + '" aria-pressed="' + on + '"><span class="te">' + topIco(o.n)[0] + '</span><b>' + esc(o.n) + '</b><small>' + (+o.p ? '+' + won(o.p) : '무료') + '</small><i class="kb-ck" aria-hidden="true">✓</i></button>'; }).join('') + '</div>' : '') +
+      '<div class="kb-foot"><div class="stepper big"><button data-act="pq" data-d="-1" aria-label="하나 줄이기">–</button><output>' + pick.q + '</output><button data-act="pq" data-d="1" aria-label="하나 늘리기">+</button></div><button class="btn lg" data-act="pickAdd">' + won(unit(m, pick.opts) * pick.q) + ' 담기</button></div></div></section>';
+}
 function menuView(){
   const cs = cats(); if (cat && cs.indexOf(cat) < 0) cat = '';
   const hot = topSellers().slice(0, 2).map(m => m.id);
@@ -89,20 +104,20 @@ function menuView(){
   const grid = '<div class="k-grid">' + list.map((m, i) => '<button class="k-item c' + colorOf(m, D.menu.indexOf(m)) + (m.out ? ' out' : '') + '" data-act="pick" data-id="' + m.id + '"' + (m.out ? ' disabled' : '') + ' aria-label="' + esc(m.name) + ' ' + won(m.price) + (m.out ? ' 품절' : '') + '">' +
       '<span class="ki-pic"><span class="te">' + esc(m.emoji || '🧇') + '</span>' + (hot.indexOf(m.id) >= 0 && !m.out ? '<span class="ki-tag">인기</span>' : '') + (m.low && !m.out ? '<span class="ki-tag low">' + m.stock + '개 남음</span>' : '') + (m.out ? '<span class="ki-out">품절</span>' : '') + (qtyOf(m.id) && !m.out ? '<span class="qbadge">' + qtyOf(m.id) + '</span>' : '') + '</span>' +
       '<b>' + esc(m.name) + '</b><span class="ki-desc">' + esc(m.desc || '') + '</span><span class="ki-price">' + (D.saleOff && m.eff < m.price ? '<s>' + won(m.price) + '</s> ' : '') + won(m.eff) + '</span></button>').join('') + '</div>';
-  const cartList = ls.length ? ls.map(l => '<div class="kc-line"><span class="te">' + esc(l.m.emoji || '🧇') + '</span><span class="nm"><strong>' + esc(l.m.name) + '</strong><small>' + won(l.m.price * l.q) + '</small></span>' +
+  const cartList = ls.length ? ls.map(l => '<div class="kc-line"><span class="te">' + esc(l.m.emoji || '🧇') + '</span><span class="nm"><strong>' + lname(l) + '</strong><small>' + won(l.unit * l.q) + '</small></span>' +
       '<div class="stepper"><button data-act="q" data-id="' + esc(l.k) + '" data-d="-1" aria-label="' + esc(l.m.name) + ' 하나 빼기">–</button><output>' + l.q + '</output><button data-act="q" data-id="' + esc(l.k) + '" data-d="1" aria-label="' + esc(l.m.name) + ' 하나 더하기">+</button></div></div>').join('')
-    : '<div class="kc-empty"><span class="te">🧺</span><p>메뉴를 누르면 여기에 담겨요</p></div>';
+    : '<div class="kc-empty"><span class="te">🧺</span><p>' + (single() ? '토핑을 고르고 담기를 눌러 주세요' : '메뉴를 누르면 여기에 담겨요') + '</p></div>';
   const cartBox = '<aside class="k-cart' + (cartOpen ? ' open' : '') + '"><div class="kc-head" data-act="cartToggle"><b>장바구니</b>' + (count() ? '<span class="qbadge">' + count() + '</span>' : '') + '<span class="kc-where">' + (where === 'here' ? '🍽️ 여기서 먹어요' : '🛍️ 가져갈게요') + '</span><span class="kc-chev">⌃</span></div>' +
     '<div class="kc-list">' + cartList + '</div>' + (ls.length ? '<button class="kc-clear" data-act="clear">전체 삭제</button>' : '') +
-    '<div class="kc-foot"><div class="k-tot"><span>합계</span><b>' + won(total()) + '</b></div><button class="btn lg block" data-act="toConfirm"' + (ls.length ? '' : ' disabled') + '>' + (ls.length ? count() + '개 주문하기' : '메뉴를 골라 주세요') + '</button></div></aside>';
-  return header() + stepbar() + (D.saleOff ? '<div class="k-sale">⏰ 타임세일! 모든 메뉴 ' + won(D.saleOff) + ' 할인 중</div>' : '') + '<div class="k-shop">' + rail + '<section class="k-menu2">' + (cat ? '<h2 class="k-cat-h">' + esc(cat) + '</h2>' : '<h2 class="k-cat-h">전체 메뉴</h2>') + grid + '</section>' + cartBox + '</div>';
+    '<div class="kc-foot"><div class="k-tot"><span>합계</span><b>' + won(total()) + '</b></div><button class="btn lg block" data-act="toConfirm"' + (ls.length ? '' : ' disabled') + '>' + (ls.length ? count() + '개 주문하기' : single() ? '먼저 담아 주세요' : '메뉴를 골라 주세요') + '</button></div></aside>';
+  return header() + stepbar() + (D.saleOff ? '<div class="k-sale">⏰ 타임세일! 모든 메뉴 ' + won(D.saleOff) + ' 할인 중</div>' : '') + (single() ? '<div class="k-shop one">' + builder() + cartBox + '</div>' : '<div class="k-shop">' + rail + '<section class="k-menu2">' + (cat ? '<h2 class="k-cat-h">' + esc(cat) + '</h2>' : '<h2 class="k-cat-h">전체 메뉴</h2>') + grid + '</section>' + cartBox + '</div>');
 }
 function confirmView(){
   const ls = lines();
   return header() + stepbar() + '<div class="k-confirm"><div class="kcf-card"><h2 class="q" style="margin:0 0 4px">주문을 확인해 주세요</h2><p style="color:var(--muted);margin:0 0 14px">' + (where === 'here' ? '🍽️ 여기서 먹어요' : '🛍️ 가져갈게요') + ' · <button class="textbtn" data-act="swapWhere">바꾸기</button></p>' +
-    '<div class="kcf-list">' + ls.map(l => '<div class="kc-line"><span class="te">' + esc(l.m.emoji || '🧇') + '</span><span class="nm"><strong>' + esc(l.m.name) + '</strong><small>' + won(l.m.price) + ' × ' + l.q + '</small></span><div class="stepper"><button data-act="q" data-id="' + esc(l.k) + '" data-d="-1" aria-label="빼기">–</button><output>' + l.q + '</output><button data-act="q" data-id="' + esc(l.k) + '" data-d="1" aria-label="더하기">+</button></div><b class="kcf-sum">' + won(l.m.price * l.q) + '</b></div>').join('') + '</div>' +
+    '<div class="kcf-list">' + ls.map(l => '<div class="kc-line"><span class="te">' + esc(l.m.emoji || '🧇') + '</span><span class="nm"><strong>' + lname(l) + '</strong><small>' + won(l.unit) + ' × ' + l.q + '</small></span><div class="stepper"><button data-act="q" data-id="' + esc(l.k) + '" data-d="-1" aria-label="빼기">–</button><output>' + l.q + '</output><button data-act="q" data-id="' + esc(l.k) + '" data-d="1" aria-label="더하기">+</button></div><b class="kcf-sum">' + won(l.unit * l.q) + '</b></div>').join('') + '</div>' +
     '<div class="k-tot kcf-tot"><span>총 ' + count() + '개</span><b>' + won(total()) + '</b></div></div>' +
-    '<div class="kcf-acts"><button class="btn lg ghost" data-act="back">← 더 고를게요</button><button class="btn lg" data-act="toPay">결제하기</button></div></div>';
+    '<div class="kcf-acts"><button class="btn lg ghost" data-act="back">← ' + (single() ? '하나 더 담을게요' : '더 고를게요') + '</button><button class="btn lg" data-act="toPay">결제하기</button></div></div>';
 }
 function payMethods(){ const p = []; if (D.shop.payCash !== false) p.push('cash'); if (D.shop.payBank && D.shop.bank) p.push('bank'); return p.length ? p : ['cash']; }
 function payView(){
@@ -130,6 +145,7 @@ function pickSheet(id){
   paintPick();
 }
 function paintPick(){
+  if (single()){ if (view === 'menu') render(); return; }
   const m = D.menu.find(x => x.id === pick.id); if (!m){ pick = null; sheetClose(); return; }
   sheetPut('<div class="sheet-head"><div class="sheet-title"><h2>' + esc(m.name) + '</h2></div><button class="x" data-act="pickClose" aria-label="닫기">✕</button></div>' +
     '<div class="kp-pic c' + colorOf(m, D.menu.indexOf(m)) + '"><span class="te">' + esc(m.emoji || '🧇') + '</span></div>' +
@@ -197,7 +213,7 @@ document.addEventListener('click', e => {
   else if (a === 'pq' && pick){ pick.q = Math.max(1, Math.min(20, pick.q + +b.dataset.d)); paintPick(); }
   else if (a === 'pickClose' || a === 'closeSheet'){ pick = null; sheetClose(); }
   else if (a === 'popt' && pick){ const m = D.menu.find(x => x.id === pick.id), o = m && m.opts[+b.dataset.o]; if (o){ const i = pick.opts.indexOf(o.n); if (i >= 0) pick.opts.splice(i, 1); else pick.opts.push(o.n); paintPick(); } }
-  else if (a === 'pickAdd' && pick){ const key = pick.id + '|' + pick.opts.slice().sort().join(','); cart[key] = {id:pick.id, opts:pick.opts.slice().sort(), q:Math.min(20, ((cart[key] || {}).q || 0) + pick.q)}; const m = D.menu.find(x => x.id === pick.id); pick = null; sheetClose(); render(); bumpCart(); if (m) toast(m.name + ' 담았어요'); }
+  else if (a === 'pickAdd' && pick){ const key = pick.id + '|' + pick.opts.slice().sort().join(','); cart[key] = {id:pick.id, opts:pick.opts.slice().sort(), q:Math.min(20, ((cart[key] || {}).q || 0) + pick.q)}; const m = D.menu.find(x => x.id === pick.id); const nm = pick.opts.length ? m && m.name + ' + ' + pick.opts.map(x => x.replace(/ ?추가$/, '')).join(', ') : m && m.name; pick = null; sheetClose(); render(); bumpCart(); if (m) toast(nm + ' 담았어요'); }
   else if (a === 'q'){ const id = b.dataset.id; if (cart[id]){ cart[id].q = Math.min(20, cart[id].q + +b.dataset.d); if (cart[id].q <= 0) delete cart[id]; } if (view === 'confirm' && !count()){ go('menu'); return; } render(); }
   else if (a === 'clear'){ cart = {}; render(); }
   else if (a === 'cartToggle'){ cartOpen = !cartOpen; const c = $('.k-cart'); if (c) c.classList.toggle('open', cartOpen); }

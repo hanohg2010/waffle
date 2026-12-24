@@ -8,14 +8,14 @@
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-staff.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-staff-180.png?v=40">
+<link rel="apple-touch-icon" href="icon-staff-180.png?v=41">
 <link rel="manifest" href="manifest-staff.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="와플 운영자">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=40">
-<link rel="stylesheet" href="nowa.css?v=40">
-<link rel="stylesheet" href="wf.css?v=40">
+<link rel="stylesheet" href="tossface.css?v=41">
+<link rel="stylesheet" href="nowa.css?v=41">
+<link rel="stylesheet" href="wf.css?v=41">
 </head>
 <body class="op">
 <div class="wrap">
@@ -25,7 +25,7 @@
 </div>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=40"></script>
+<script src="wf.js?v=41"></script>
 <script>
 (function(){
 'use strict';
@@ -115,7 +115,7 @@ function menuHtml(){
   return '<section class="st"><div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px"><b style="font-size:1.05rem">메뉴 ' + D.menu.length + '개</b><button class="btn sm" data-act="medit" data-id="">+ 메뉴 추가</button></div>' +
     '<p class="st-h" style="margin-top:0">스위치를 끄면 키오스크에서 바로 품절로 바뀌어요. 가격은 꼭 실제 가격으로 바꿔 주세요.</p>' +
     (D.menu.length ? '<div class="st-card">' + D.menu.map((m, i) => '<div class="st-row"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span class="tile c' + colorOf(m, i) + '" style="width:44px;height:44px">' + ico(m.emoji) + '</span><div style="min-width:0"><b>' + esc(m.name) + '</b><small>' + won(m.price) + ' · ' + esc(m.cat || '메뉴') + (m.stock != null && m.stock !== '' ? ' · <b class="' + (m.out ? 'stk0' : m.low ? 'stklow' : '') + '">재고 ' + m.stock + '</b>' : '') + (m.opts.length ? ' · 옵션 ' + m.opts.length + '개' : '') + (m.cook ? ' · 🔥 굽는 메뉴' : '') + (m.by ? ' · ✍️ ' + esc(m.by) + (m.byAt ? ' ' + hm(m.byAt) : '') : '') + '</small></div></div>' +
-      '<div style="display:flex;gap:10px;align-items:center;flex:none">' + sw('soldout', !m.soldOut, m.name + ' 판매 중', ' data-id="' + m.id + '"') + '<button class="btn ghost sm" data-act="medit" data-id="' + m.id + '">고치기</button></div></div>').join('') + '</div>'
+      '<div style="display:flex;gap:10px;align-items:center;flex:none">' + sw('soldout', !m.soldOut, m.name + ' 판매 중', ' data-id="' + m.id + '"') + '<button class="btn ghost sm" data-act="medit" data-id="' + m.id + '">고치기</button></div></div>').join('') + '</div>' + (D.menu.length === 1 && D.menu[0].name === MENU_DEFAULT[0].name ? '' : '<button class="btn ghost block" data-act="reseed" style="margin-top:12px">🧇 「슈의 와플 + 토핑 4가지」 메뉴로 바꾸기</button>')
       : '<div class="empty"><p>메뉴가 없어요</p><button class="btn" data-act="seed">기본 와플 메뉴 넣기</button></div>') + '</section>';
 }
 function menuSheet(id){
@@ -171,7 +171,7 @@ function settingsHtml(){
       setRow('🔒 오픈 전 잠금', (D.preOpen ? '지금 잠겨 있어요 · ' : '열렸어요 · ') + '12월 28일 아침 8시 전엔 손님 줄서기·주문이 막혀요 (서버 규칙). 리허설은 rehearsal.html 에서 해 주세요', '') +
       setRow('자리 줄서기 받기', 'QR로 들어온 손님이 줄 설 수 있어요', sw('shopsw', s.seatOpen !== false, '자리 줄서기 받기', ' data-k="seatOpen"')) +
       setRow('키오스크 주문 받기', '', sw('shopsw', s.orderOpen !== false, '키오스크 주문 받기', ' data-k="orderOpen"')) +
-      setRow('공지', '손님 화면·키오스크·전광판에 떠요', '') + '<div class="st-row" style="padding-top:0">' + inline('notice', s.notice, '예: 딸기 와플 곧 품절이에요', 'savenotice', '', 60) + '</div></div>' +
+      setRow('공지', '손님 화면·키오스크·전광판에 떠요', '') + '<div class="st-row" style="padding-top:0">' + inline('notice', s.notice, '예: 생크림 곧 떨어져요', 'savenotice', '', 60) + '</div></div>' +
     '<p class="st-h">결제 · 앱에서는 실제 돈이 오가지 않아요</p><div class="st-card">' +
       setRow('💵 현금', '카운터에서 받아요', sw('shopsw', s.payCash !== false, '현금', ' data-k="payCash"')) +
       setRow('🏦 계좌이체', '계좌가 키오스크와 손님 폰에 보여요', sw('shopsw', !!s.payBank, '계좌이체', ' data-k="payBank"')) +
@@ -290,6 +290,7 @@ document.addEventListener('click', e => {
   if (a === 'medit') menuSheet(id || '');
   if (a === 'mdel'){ const m = D.menu.find(x => x.id === id); if (!m || !confirm(m.name + ' 메뉴를 지울까요?')) return; closeSheet(); act(() => Data.delMenu(id), '지웠어요'); }
   if (a === 'soldout'){ const m = D.menu.find(x => x.id === id); if (m) act(() => Data.saveMenu(id, {soldOut:!m.soldOut}), m.soldOut ? '다시 팔아요' : '품절로 바꿨어요'); }
+  if (a === 'reseed'){ if (!confirm('지금 메뉴 ' + D.menu.length + '개를 모두 지우고 「슈의 와플 + 토핑 4가지」로 바꿀까요?')) return; const ids = D.menu.map(m => m.id); act(async () => { await Data.seedMenu(MENU_DEFAULT); for (const x of ids) await Data.delMenu(x); }, '메뉴를 바꿨어요. 가격을 꼭 확인해 주세요'); }
   if (a === 'seed') act(() => Data.seedMenu(MENU_DEFAULT), '기본 메뉴를 넣었어요. 가격을 꼭 확인해 주세요');
   if (a === 'status') act(() => Data.setShop({status:b.dataset.v}), '바꿨어요');
   if (a === 'laySwap'){ const L = WF.layoutOf(D.shop); L.inDoor = L.inDoor === 'L' ? 'R' : 'L'; delete L.tables; act(() => Data.setShop({layout:L}), '문을 바꿨어요'); return; }

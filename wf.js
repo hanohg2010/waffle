@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '40';
+const WV = '41';
 /* 리허설 모드 (rehearsal.html 에서 여는 화면들, 주소에 ?reh=1): 오픈 전에도 줄서기·주문이 돼요.
    진짜 서버에는 아무것도 저장하지 않고, 이 브라우저 안에서만 화면끼리 이어져요. 오픈 시각이 되면 저절로 꺼져요. */
 const REH = (() => { try { const on = new URLSearchParams(location.search).get('reh') === '1' || sessionStorage.getItem('wf.reh') === '1'; if (!on || Date.now() >= Date.parse('2026-12-28T08:00:00+09:00')) return false; sessionStorage.setItem('wf.reh', '1'); return true; } catch(e){ return false; } })();
@@ -100,13 +100,9 @@ const SHOP_DEFAULT = {
   reward:'토핑 하나 무료',    // 게임 1등 쿠폰 내용
   gate:true                 // 오픈 전 잠금 (12/28 8시 전엔 손님 쪽 막기)
 };
+// 메뉴는 '슈의 와플' 하나, 토핑은 원하는 만큼 골라요 (값은 운영자 → 메뉴에서 바꿀 수 있어요)
 const MENU_DEFAULT = [
-  {name:'플레인 와플', emoji:'🧇', price:2000, cat:'와플', desc:'버터와 시럽', sort:1, opts:[{n:'생크림 추가', p:500}, {n:'시럽 많이', p:0}]},
-  {name:'초코 와플', emoji:'🍫', price:2500, cat:'와플', desc:'초코 소스 듬뿍', sort:2, opts:[{n:'생크림 추가', p:500}, {n:'초코칩 추가', p:300}]},
-  {name:'딸기 와플', emoji:'🍓', price:3000, cat:'와플', desc:'딸기잼과 생크림', sort:3, opts:[{n:'생크림 추가', p:500}]},
-  {name:'아이스크림 와플', emoji:'🍨', price:3500, cat:'와플', desc:'바닐라 아이스크림 한 스쿱', sort:4, opts:[{n:'아이스크림 한 스쿱 더', p:1000}]},
-  {name:'아이스티', emoji:'🧊', price:1500, cat:'음료', desc:'복숭아 아이스티', sort:5},
-  {name:'핫초코', emoji:'☕', price:1500, cat:'음료', desc:'따뜻한 코코아', sort:6}
+  {name:'슈의 와플', emoji:'🧇', price:2000, cat:'와플', desc:'갓 구운 와플에 토핑을 골라 얹어요', sort:1, opts:[{n:'생크림 추가', p:500}, {n:'누텔라 추가', p:500}, {n:'사과쨈 추가', p:500}, {n:'초코펜 추가', p:500}]}
 ];
 const SEAT_ST = ['waiting','called','done','noshow','cancelled'];
 const ORDER_ST = ['unpaid','cooking','ready','done','cancelled'];
@@ -216,7 +212,7 @@ function firebaseData(){
   };
 }
 function demoData(){
-  const KEY = SK + 'demo.v1';
+  const KEY = SK + 'demo.v2';
   let st = null, subs = [];
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };

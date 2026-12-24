@@ -8,14 +8,14 @@
 <meta name="theme-color" content="#FFF1D2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-queue.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-queue-180.png?v=40">
+<link rel="apple-touch-icon" href="icon-queue-180.png?v=41">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="슈의 와플가게">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="tossface.css?v=40">
-<link rel="stylesheet" href="nowa.css?v=40">
-<link rel="stylesheet" href="wf.css?v=40">
+<link rel="stylesheet" href="tossface.css?v=41">
+<link rel="stylesheet" href="nowa.css?v=41">
+<link rel="stylesheet" href="wf.css?v=41">
 </head>
 <body class="cust">
 <div class="wrap">
@@ -31,8 +31,8 @@
 </div></nav>
 <div id="sheet"></div>
 <script src="config.js"></script>
-<script src="wf.js?v=40"></script>
-<script src="game.js?v=40"></script>
+<script src="wf.js?v=41"></script>
+<script src="game.js?v=41"></script>
 <script>
 (function(){
 'use strict';
@@ -139,7 +139,7 @@ function homeHtml(){
   const left = hero + cta + '<p class="keepon" style="margin-top:12px">🧇 음식 주문은 부스 앞 키오스크에서 해 주세요</p>' + funHtml(seat) + layCard();
   const menu = D.menu.length ? '<div class="menu-h"><b><img src="waffle.svg" alt="">오늘의 메뉴</b><span>' + D.menu.filter(m => !m.out).length + '가지 판매 중</span></div><div class="bgrid">' + D.menu.map((m, i) =>
     '<div class="bcard c' + colorOf(m, i) + (m.out ? ' off' : '') + '"><span class="bc-top"><span class="bc-st ' + (m.out ? 'off' : 'ok') + '">' + (m.out ? '품절' : m.low ? m.stock + '개 남음' : '판매 중') + '</span><span class="bc-tags"></span><span class="bc-ico">' + ico(m.emoji) + '</span></span>' +
-    '<span class="bc-bot"><b class="bc-name">' + esc(m.name) + '</b><span class="bc-wait"><em class="price">' + (D.saleOff && m.eff < m.price ? '<s>' + won(m.price) + '</s> ' : '') + won(m.eff) + '</em><i>' + esc(m.desc || '') + '</i></span></span></div>').join('') + '</div>' : '';
+    '<span class="bc-bot"><b class="bc-name">' + esc(m.name) + '</b><span class="bc-wait"><em class="price">' + (D.saleOff && m.eff < m.price ? '<s>' + won(m.price) + '</s> ' : '') + won(m.eff) + '</em><i>' + esc(m.opts.length ? '토핑 ' + m.opts.map(o => o.n.replace(/ ?추가$/, '')).join(' · ') : m.desc || '') + '</i></span></span></div>').join('') + '</div>' : '';
   return '<div class="home-grid"><div>' + left + '</div><div>' + menu + '</div></div>';
 }
 
@@ -465,7 +465,7 @@ function answer(t){
   if (has('이름', '누구', '너는', '넌')) return bot('저는 ' + D.shop.cls + ' 와플가게 챗봇이에요 🤖\n줄서기, 메뉴, 대기 시간, 주문 상태를 알려 드려요!');
   if (has('안녕', '하이', 'ㅎㅇ', '반가')) return bot('안녕하세요! 무엇이 궁금해요?');
   if (has('고마', '감사', '땡큐', 'ㄱㅅ')) return bot('저도 고마워요! 💙');
-  if (has('도움', '뭐 할', '뭘 할', '사용법', '도와')) return bot('이런 걸 물어볼 수 있어요!\n• "딸기 와플 얼마야?"\n• "지금 몇 분 기다려?"\n• "12번 주문 나왔어?"\n• "뭐 추천해?" / "품절된 거 있어?"\n• "결제 어떻게 해?" / "어디야?"\n• "줄 설래" / "취소할래"');
+  if (has('도움', '뭐 할', '뭘 할', '사용법', '도와')) return bot('이런 걸 물어볼 수 있어요!\n• "슈의 와플 얼마야?"\n• "지금 몇 분 기다려?"\n• "12번 주문 나왔어?"\n• "뭐 추천해?" / "품절된 거 있어?"\n• "결제 어떻게 해?" / "어디야?"\n• "줄 설래" / "취소할래"');
   return bot(['음… 그 말은 잘 모르겠어요 🤔', '어려운 말이에요… 🥺'][C.length % 2], '"도움말"이라고 치면 제가 할 수 있는 걸 알려 드려요!');
 }
 async function joinStartQuiet(){
