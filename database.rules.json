@@ -119,6 +119,22 @@
       ".read": true,
       ".write": true,
       ".validate": "newData.hasChildren(['on','until']) && newData.child('until').isNumber() && newData.child('until').val() <= now + 10800000 && (now < 1798087800000 || now > 1798113600000)"
+    },
+    "presence": {
+      ".read": true,
+      "$cid": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['t']) && newData.child('t').isNumber() && $cid.length <= 64"
+      }
+    },
+    "opsOnline": {
+      ".read": true,
+      "$bid": {
+        "$cid": {
+          ".write": true,
+          ".validate": "newData.isNumber() && root.child('booths/' + $bid).exists() && $cid.length <= 64"
+        }
+      }
     }
   }
 }
