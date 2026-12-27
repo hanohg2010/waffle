@@ -3,7 +3,7 @@
    Firebase 설정은 저장소 맨 위의 config.js를 그대로 함께 써요. 데이터는 'waffle/' 아래에만 저장돼요. */
 (function (g) {
 'use strict';
-const WV = '44';
+const WV = '45';
 /* 리허설 모드 (rehearsal.html 에서 여는 화면들, 주소에 ?reh=1): 오픈 전에도 줄서기·주문이 돼요.
    진짜 서버에는 아무것도 저장하지 않고, 이 브라우저 안에서만 화면끼리 이어져요. 오픈 시각이 되면 저절로 꺼져요. */
 const REH = (() => { try { const on = new URLSearchParams(location.search).get('reh') === '1'; if (!on || Date.now() >= Date.parse('2026-12-28T08:00:00+09:00')) return false; return true; } catch(e){ return false; } })();
@@ -101,6 +101,7 @@ const SHOP_DEFAULT = {
   saleOn:false, sale:500,   // 타임세일: 메뉴마다 깎아 주는 금액(원)
   voice:true,               // 전광판 음성 호출
   reward:'토핑 하나 무료',    // 게임 1등 쿠폰 내용
+  maxQty:2,                 // 한 번에 주문할 수 있는 와플 수
   gate:true                 // 오픈 전 잠금 (12/28 8시 전엔 손님 쪽 막기)
 };
 // 메뉴는 '슈의 와플' 하나, 토핑은 원하는 만큼 골라요 (값은 운영자 → 메뉴에서 바꿀 수 있어요)
